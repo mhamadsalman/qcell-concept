@@ -138,3 +138,13 @@
   .qp-toast{bottom:44px}
 }
 @media (prefers-reduced-motion:reduce){.qp-hint::after{display:none}}
+/* #still / reduced motion: only the finished, lit state exists. The other phone screen and the other caption are taken out (not faded out),
+   and nothing here cross-fades, so no capture and no reader can catch the two states on top of each other */
+.is-still .qp-stage,.is-still .qp-stage *,.qp-calm,.qp-calm *{transition:none!important}
+.is-still .qp-v-lock,.is-still .qp-cap-idle,.qp-calm .qp-v-lock,.qp-calm .qp-cap-idle{display:none!important}
+.is-still .qp-stage .qp-v-ussd,.is-still .qp-stage .qp-cap-done,.qp-calm .qp-v-ussd,.qp-calm .qp-cap-done{opacity:1!important;transform:none!important}
+@media (prefers-reduced-motion:reduce){
+  .qp-stage,.qp-stage *{transition:none!important}
+  .qp-v-lock,.qp-cap-idle{display:none!important}
+  .qp-stage .qp-v-ussd,.qp-stage .qp-cap-done{opacity:1!important;transform:none!important}
+}

@@ -26,9 +26,10 @@
     var fols = cards.map(function (c) { return c.querySelector('.fi-fol'); });
 
     var HOLD_A = 0.035, HOLD_B = 0.9;              // p before the first move / after the last card has landed
-    var LEAD = 0.5;                                // the orange dot reaches the next milestone at half a step
+    var LEAD = 0.3;                                // the orange dot reaches the next milestone at 30% of a step, as the track turns to it
     var GAP = [26, 46, 66];                        // px each grey dot rests behind the orange one
-    var step = 1, fillW = 1, maxShift = 1, dirty = true, lit = -2, fol = -2, shown = -1, lastP = 0, armed = false, bellT = 0;
+    var TURN = 0.3, HYS = 0.03;                    // the track turns to the next card at 30% of a step (a little before the orange dot lands on it)
+    var step = 1, fillW = 1, maxShift = 1, dirty = true, lit = -2, fol = -2, shown = -1, lastP = 0, armed = false, bellT = 0, T = 0, lastX = null;
     var clamp = QC.clamp, ease = QC.ease;
 
     function measure() {
@@ -63,10 +64,13 @@
       var u = clamp((p - HOLD_A) / (HOLD_B - HOLD_A), 0, 1) * (N - 1);
       var i = Math.min(N - 2, Math.floor(u)), f = u - i;
       var fs = f - 0.5 * Math.sin(6.2832 * f) / 6.2832;         // each card rests a moment where it lands
-      var t = i + fs;                                           // the track, in cards
+      /* the track rests on a WHOLE card at every scroll position: it turns card by card, on a clock (a CSS transition), when the
+         scroll crosses a threshold. The page's own scroll is never touched; the dots still follow the scroll */
+      var up = clamp(Math.floor(u - (TURN + HYS)) + 1, 0, N - 1), dn = clamp(Math.floor(u - (TURN - HYS)) + 1, 0, N - 1);
+      if (up > T) T = up; else if (dn < T) T = dn;
       var end = ease.out(clamp((p - HOLD_B) / (1 - HOLD_B), 0, 1)) * 0.24;   // after the last first the leader keeps going
       var o = i + ease.out(clamp(fs / LEAD, 0, 1)) + end;       // the orange dot, in cards
-      move.style.transform = 'translate3d(' + (-Math.min(t * step, maxShift)).toFixed(1) + 'px,0,0)';
+      var x = -Math.min(T * step, maxShift); if (x !== lastX) { lastX = x; move.style.transform = 'translate3d(' + x.toFixed(1) + 'px,0,0)'; }
       oDot.style.transform = 'translate3d(' + (o * step).toFixed(1) + 'px,0,0)';
       fill.style.transform = 'scaleX(' + clamp(o * step / fillW, 0, 1).toFixed(4) + ')';
       var last = 0;
@@ -75,9 +79,9 @@
         if (k === greys.length - 1) last = m;
         greys[k].style.transform = 'translate3d(' + ((i + m) * step - GAP[k]).toFixed(1) + 'px,0,0)';
       }
-      setLit(Math.floor(o + 0.04));
+      setLit(Math.max(Math.floor(o + 0.04), T));               // the card the track rests on is always lit
       setFol(i + (last > 0.96 ? 1 : 0));
-      var n = Math.round(t) + 1;
+      var n = T + 1;
       if (n !== shown) { shown = n; if (cur) cur.textContent = n; }
       if (hint) hint.classList.toggle('fi-hint-off', p > 0.12);
     }

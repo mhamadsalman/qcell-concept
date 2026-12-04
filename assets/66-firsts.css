@@ -85,3 +85,6 @@
   .fi-g{width:12px;height:12px;margin:-6px 0 0 -6px}
 }
 @media (prefers-reduced-motion:reduce){.fi-o::after,.fi-hint svg{animation:none}}
+/* the track turns card by card on a clock, so a stop at any scroll position shows one whole card */
+.fi-move{transition:transform .62s cubic-bezier(.22,1,.36,1)}
+.is-still .fi-move{transition:none}

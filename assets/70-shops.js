@@ -12,8 +12,8 @@
       k.bell(t + 0.05, 1318.5, 0.09, 1.1, o.pan || 0);
     });
     QSound.define('sh-ink', function (k, t) {             // the line being drawn: one long quiet stroke, left to right
-      k.noise(t, 1.6, 'bandpass', 800, 2400, 0.9, 0.06, 0.6, -0.35);
-      k.noise(t + 0.7, 1.5, 'bandpass', 1300, 3000, 1.1, 0.045, 0.6, 0.35);
+      k.noise(t, 0.8, 'bandpass', 800, 2400, 0.9, 0.06, 0.3, -0.35);
+      k.noise(t + 0.3, 0.75, 'bandpass', 1300, 3000, 1.1, 0.045, 0.3, 0.35);
     });
   }
 

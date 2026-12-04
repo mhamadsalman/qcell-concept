@@ -238,6 +238,10 @@
     var endL = sec.querySelector('.hero-end'), pk = sec.querySelector('.hero-proof-k'), pl = sec.querySelector('.hero-proof'), fb = sec.querySelector('.hero-fb');
     if (!stage || !safe) return;
     var calm = QC.reduced, P = 0;
+    /* the orb's dots ride out in ink over the orange flood (the logo's own 97 dots: x, y, r) */
+    var INK = [0,0.995,0.022,0.208,0.97,0.022,0.787,0.612,0.022,0.393,0.917,0.022,0.917,0.39,0.022,0.607,0.791,0.022,-0.204,0.973,0.023,0.976,-0.203,0.022,0.393,-0.917,0.022,-0.393,0.916,0.022,-0.787,0.612,0.022,-0.787,-0.613,0.022,0,-0.995,0.023,-0.393,-0.917,0.022,0.606,-0.791,0.023,0.976,0.203,0.023,0.787,-0.613,0.022,-0.976,-0.203,0.023,-0.607,-0.791,0.023,0.204,-0.974,0.023,-0.607,0.791,0.023,-0.203,-0.974,0.022,-0.977,0.203,0.023,-0.917,-0.39,0.023,0.918,-0.39,0.023,-0.918,0.39,0.023,0.812,0.417,0.028,-0.815,-0.417,0.028,0.813,-0.417,0.028,-0.811,0.417,0.029,0.422,0.809,0.032,0.422,-0.81,0.033,-0.421,0.809,0.033,-0.421,-0.81,0.033,-1.002,0.001,0.035,0.645,0.643,0.034,1.002,0.001,0.036,0.645,-0.644,0.035,-0.644,0.643,0.035,-0.644,-0.644,0.035,-0.861,0.223,0.036,0.86,-0.223,0.036,-0.86,-0.222,0.036,0.86,0.223,0.037,-0.222,0.858,0.039,0.223,0.859,0.039,0.222,-0.859,0.04,-0.228,-0.851,0.04,0.001,0.874,0.039,0.001,-0.874,0.04,0.446,0.673,0.04,-0.444,-0.673,0.041,-0.445,0.673,0.041,0.444,-0.674,0.041,0.676,-0.445,0.044,0.676,0.445,0.044,-0.676,-0.445,0.044,-0.676,0.445,0.045,0.867,0.001,0.047,-0.867,-0.001,0.048,0,-0.703,0.052,0,0.702,0.053,0.243,0.694,0.053,-0.241,0.694,0.053,0.242,-0.694,0.054,-0.243,-0.694,0.054,0.475,0.474,0.053,-0.475,0.474,0.053,-0.476,-0.474,0.055,0.475,-0.474,0.056,0.695,-0.243,0.056,-0.695,-0.243,0.056,-0.695,0.242,0.057,0.695,0.242,0.057,-0.26,0.493,0.059,0.26,0.493,0.059,-0.26,-0.494,0.058,0.26,-0.494,0.059,0.495,0.259,0.059,0.495,-0.259,0.06,-0.495,0.258,0.06,-0.494,-0.259,0.06,-0.704,0.001,0.061,0.703,-0.001,0.061,0,-0.502,0.063,0,0.499,0.065,-0.272,0.27,0.067,0.273,-0.271,0.068,0.272,0.27,0.067,-0.271,-0.27,0.067,-0.495,0.001,0.077,0.497,0.001,0.078,0,0.266,0.079,0,-0.267,0.079,0.263,0.001,0.1,-0.262,0.001,0.101,0,-0.001,0.117];
+    var ink = d.createElement('canvas'), ictx = ink.getContext ? ink.getContext('2d') : null, inkOn = false, idpr = 1, inkRx = 200, inkRy = 160;
+    ink.className = 'hero-ink'; ink.setAttribute('aria-hidden', 'true'); stage.insertBefore(ink, safe);
 
     /* the proof line lands word by word: wrap its words (whatever is written there, inline tags kept) */
     var pws = [];
@@ -277,11 +281,11 @@
       var gn = p > 0.2; if (gn !== gone) { gone = gn; sec.classList.toggle('hero-gone', gn); }
       var eo = (glOK ? 0 : smooth(map(p, 0.46, 0.76))).toFixed(3);                    // WebGL paints the flood itself
       if (memo.end !== eo) { memo.end = eo; if (endL) endL.style.opacity = eo; }
-      var k = QC.ease.out(map(p, 0.73, 0.82));
+      var k = QC.ease.out(map(p, 0.56, 0.65));                                        // the line starts arriving while the orange is still flooding: never an empty screen
       put('pk', pk, 'translate3d(0,' + (18 * (1 - k)).toFixed(1) + 'px,0)', k.toFixed(3));
       var n = pws.length;
       for (var i = 0; i < n; i++) {
-        var s0 = 0.76 + 0.09 * (n > 1 ? i / (n - 1) : 0), e = QC.ease.out(map(p, s0, s0 + 0.09));
+        var s0 = 0.6 + 0.16 * (n > 1 ? i / (n - 1) : 0), e = QC.ease.out(map(p, s0, s0 + 0.09));
         put('w' + i, pws[i], 'translate3d(0,' + (0.42 * (1 - e)).toFixed(3) + 'em,0) scale(' + (1 + 0.1 * (1 - e)).toFixed(3) + ')', e.toFixed(3));
       }
       /* sound: once per pass, re-armed only well behind the moment */
@@ -304,6 +308,9 @@
       }
       dpr = M.min(W.devicePixelRatio || 1, QC.touch ? 1.5 : 2);
       var cap = M.sqrt(4.4e6 / (sw * sh)); if (dpr > cap) dpr = cap;
+      inkRx = ((pl ? pl.offsetWidth : sw * 0.6) / 2 + 36); inkRy = ((pl ? pl.offsetHeight : 140) / 2 + 74);          // the words' own box, read at rest: the dots keep clear of it
+      idpr = M.min(dpr, 1.25); var iw0 = M.round(sw * idpr), ih0 = M.round(sh * idpr);
+      if (ink.width !== iw0 || ink.height !== ih0) { ink.width = iw0; ink.height = ih0; }
       if (glOK) {
         var w = M.round(sw * dpr), h = M.round(sh * dpr);
         if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; gl.viewport(0, 0, w, h); }
@@ -401,6 +408,24 @@
       var as = smooth(asm), w = cv.width, h = cv.height;
       /* the flood: orange light from the core to the corners */
       var fl = map(p, 0.47, 0.76), far = M.sqrt(w * w + h * h) * 0.5;
+      /* the ink dots: only between the flood's start and the landed line; the middle stays clear for the words */
+      var it = map(p, 0.5, 0.93);
+      if (ictx && it > 0 && it < 1) {
+        if (!inkOn) { inkOn = true; ink.style.opacity = '1'; }
+        var ia = smooth(map(p, 0.52, 0.62)) * (1 - smooth(map(p, 0.82, 0.93))) * 0.8;
+        var mn = M.min(sw, sh) * idpr, S = mn * 0.4 * M.exp(2.25 * it), icx = ink.width / 2, icy = safeH * 0.5 * idpr, erx = inkRx * idpr, ery = inkRy * idpr;
+        var ang = it * 0.55 + time * 0.04, ca = M.cos(ang), sa = M.sin(ang), rmax = 30 * idpr, iw = ink.width, ih = ink.height;
+        ictx.clearRect(0, 0, iw, ih); ictx.fillStyle = '#031624';
+        for (var q = 0; q < INK.length; q += 3) {
+          var ix = (INK[q] * ca - INK[q + 1] * sa) * S, iy = (INK[q] * sa + INK[q + 1] * ca) * S;
+          var ee = M.sqrt(ix * ix / (erx * erx) + iy * iy / (ery * ery)); if (ee < 0.95) continue;
+          var ir = M.min(INK[q + 2] * S, rmax), px = icx + ix, py = icy + iy;
+          if (px < -ir || px > iw + ir || py < -ir || py > ih + ir) continue;
+          var al = ia * smooth(map(ee, 0.95, 1.45)); if (al < 0.012) continue;
+          ictx.globalAlpha = al; ictx.beginPath(); ictx.arc(px, py, ir, 0, 6.2832); ictx.fill();
+        }
+        ictx.globalAlpha = 1;
+      } else if (inkOn) { inkOn = false; ictx.clearRect(0, 0, ink.width, ink.height); ink.style.opacity = '0'; }
 
       gl.disable(gl.BLEND);
       gl.useProgram(bprog);

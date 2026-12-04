@@ -103,7 +103,7 @@
     }
 
     if (calm) {                                                   // no cut: the lit, finished room; the switch only dims it
-      showAll(); stage.classList.remove('qp-idle');
+      stage.classList.add('qp-calm'); showAll(); stage.classList.remove('qp-idle');
       sw.addEventListener('click', function () { var off = !stage.classList.contains('qp-off'); stage.classList.toggle('qp-off', off); sw.setAttribute('aria-pressed', String(off)); });
       return;
     }
