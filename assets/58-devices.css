@@ -1,0 +1,128 @@
+/* 58-devices.css - devices, eSIM, roaming (prefix dv-). Three parts on paper: a white device card with a round picker,
+   a night card for the eSIM, and the roaming number in a ring. Nothing scrolls sideways; only transform / opacity move. */
+.dv [data-rv].rv-in{clip-path:none}
+.dv-wrap{display:grid;gap:clamp(36px,6vw,80px)}
+.dv-head{margin-bottom:0}
+.dv-tag{font:800 .8rem/1 var(--f-text);letter-spacing:.12em;text-transform:uppercase;color:var(--orange-deep)}
+.dv-name{font:800 1.4rem/1.08 var(--f-display);letter-spacing:-.025em;color:#0A1F33}
+.dv-link,.dv-tel{font-weight:700;color:var(--blue);text-decoration:underline;text-underline-offset:3px;white-space:nowrap;display:inline-block;padding:3px 0}
+
+/* ---- 1. devices: three round buttons pick the card (phone); three cards side by side (laptop) ---- */
+.dv-picks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:16px}
+.dv-pick{display:grid;justify-items:center;gap:8px;padding:6px 0 2px;min-height:48px;color:var(--text-soft);font:700 1.0625rem/1.15 var(--f-text);transition:color .3s}
+.dv-pick-pic{position:relative;width:76px;height:76px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 32% 26%,#fff,#FFE9D2 70%,#FFD9B4);box-shadow:inset 0 0 0 1.5px rgba(3,22,36,.1),0 6px 16px rgba(3,22,36,.08);overflow:hidden;transition:transform .5s var(--e-out),box-shadow .3s}
+.dv-pick-pic img{width:76%;height:76%;object-fit:contain}
+.dv-pick-photo img{width:100%;height:100%;object-fit:cover;object-position:60% 30%}
+.dv-pick.dv-on{color:var(--ink)}
+.dv-pick.dv-on .dv-pick-pic{box-shadow:inset 0 0 0 3px var(--orange),0 10px 24px rgba(250,141,37,.4);transform:scale(1.07)}
+.dv-pick:active .dv-pick-pic{transform:scale(.96)}
+.dv-cards{display:grid}
+.dv-card{grid-area:1/1;display:grid;align-content:start;gap:14px;padding:16px 18px 10px 16px;border-radius:var(--r-l);visibility:hidden;opacity:0;transform:translate3d(0,10px,0) scale(.985);transition:opacity .28s,transform .5s var(--e-out),visibility 0s .3s}
+.dv-card.dv-on{visibility:visible;opacity:1;transform:none;transition:opacity .45s .08s,transform .7s var(--e-out) .08s,visibility 0s}
+.dv-top{display:grid;grid-template-columns:124px minmax(0,1fr);gap:16px;align-items:center}
+.dv-stage{position:relative;height:124px;border-radius:22px;overflow:hidden;background:radial-gradient(120% 120% at 50% 110%,#FFD3A6 0,#FFEAD6 52%,#FFF7EE 100%)}
+.dv-stage::before{content:"";position:absolute;left:50%;top:50%;width:150%;aspect-ratio:1;border-radius:50%;transform:translate(-50%,-50%);border:1px solid rgba(250,141,37,.22);box-shadow:inset 0 0 0 26px rgba(250,141,37,.07)}
+.dv-stage img{position:absolute;inset:7%;width:86%;height:86%;object-fit:contain}
+.dv-on .dv-stage img{animation:dv-float 6s ease-in-out infinite}
+@keyframes dv-float{0%,100%{transform:translate3d(0,0,0)}50%{transform:translate3d(0,-5px,0)}}
+.dv-stage-photo{background:#FF8A00}
+.dv-stage-photo::before{display:none}
+.dv-stage-photo img{inset:0;width:100%;height:100%;object-fit:cover;object-position:62% 22%}
+.dv-on .dv-stage-photo img{animation:none}
+.dv-id{display:grid;gap:6px}
+.dv-model{font:600 1.0625rem/1.3 var(--f-text);color:var(--text-soft)}
+.dv-body{display:grid;align-content:start}
+.dv-desc{font-size:1.0625rem;line-height:1.45;color:#0A1F33}
+.dv-facts{display:grid;margin:12px 0 0;border-top:1px solid var(--line)}
+.dv-facts>div{display:grid;grid-template-columns:4.7em minmax(0,1fr);gap:10px;padding:9px 0;border-bottom:1px solid var(--line);font-size:1.0625rem;line-height:1.35}
+.dv-facts>div:last-child{border-bottom:0}
+.dv-facts dt{font-weight:700;color:var(--text-soft)}
+.dv-facts dd{margin:0;font-weight:600;color:#0A1F33}
+
+/* ---- 2. eSIM: a night card, a SIM that turns into dots ---- */
+.dv-esim{position:relative;border-radius:var(--r-l);padding:24px 20px 18px;color:#fff;background:radial-gradient(120% 90% at 100% 0,rgba(27,117,187,.55),rgba(27,117,187,0) 60%),var(--grad-night);overflow:hidden;--text:#fff;--line:rgba(255,255,255,.16)}
+.dv-esim-top{display:grid;grid-template-columns:minmax(0,1fr) 92px;gap:12px 14px;align-items:start}
+.dv-esim-copy{display:contents}
+.dv-esim-k{grid-column:1;font:800 .8rem/1 var(--f-text);letter-spacing:.14em;color:var(--orange)}
+.dv-esim-t{grid-column:1;font:800 clamp(1.7rem,6.2vw,2.6rem)/1 var(--f-display);letter-spacing:-.03em;text-wrap:balance}
+.dv-esim-p{grid-column:1/-1;font-size:1.0625rem;line-height:1.45;color:rgba(255,255,255,.82)}
+.dv-sim{grid-column:2;grid-row:1/3;width:92px;height:auto;overflow:visible}
+.dv-sim-o{fill:rgba(255,255,255,.06);stroke:rgba(255,255,255,.5);stroke-width:1.6}
+.dv-sim-d circle{fill:var(--orange);transform-box:fill-box;transform-origin:50% 50%;animation:dv-dot 3.6s ease-in-out infinite}
+.dv-sim-d circle.dv-out{fill:var(--sun)}
+@keyframes dv-dot{0%,100%{opacity:.35;transform:scale(.8)}45%{opacity:1;transform:scale(1)}}
+.dv-steps{display:grid;margin-top:16px;border-top:1px solid rgba(255,255,255,.16)}
+.dv-steps li{display:grid;grid-template-columns:36px minmax(0,1fr);gap:14px;align-items:center;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.16)}
+.dv-n{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--grad-orange);color:var(--ink);font:800 1.1rem/1 var(--f-display)}
+.dv-steps b{display:block;font:700 1.0625rem/1.2 var(--f-text)}
+.dv-steps div span{display:block;font-size:1rem;line-height:1.3;color:rgba(255,255,255,.74);margin-top:2px}
+.dv-esim-f{font-size:1.0625rem;line-height:1.45;color:rgba(255,255,255,.82);margin-top:12px}
+.dv-esim-f a{color:#fff;font-weight:700;text-decoration:underline;text-underline-offset:3px;display:inline-block;padding:5px 0}
+
+/* ---- 3. roaming ---- */
+.dv-roam{display:grid;gap:20px}
+.dv-roam-big{position:relative;display:grid;gap:10px}
+.dv-ring{position:absolute;right:8px;top:-16px;width:84px;height:84px;border-radius:50%;border:1.5px solid rgba(250,141,37,.45);box-shadow:inset 0 0 0 14px rgba(250,141,37,.07);pointer-events:none}
+.dv-ring::after{content:"";position:absolute;inset:36%;border-radius:50%;background:var(--grad-orange);opacity:.9}
+.dv-ring i{position:absolute;inset:-6px;display:block;animation:dv-orbit 14s linear infinite}
+.dv-ring i::before{content:"";position:absolute;left:50%;top:0;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:var(--navy)}
+@keyframes dv-orbit{to{transform:rotate(360deg)}}
+.dv-230{position:relative;display:flex;align-items:baseline;gap:10px;color:var(--orange-deep)}
+.dv-230 .num{font-size:clamp(5.4rem,25vw,9.5rem);line-height:.8;letter-spacing:-.05em}
+.dv-230-u{font:800 1.35rem/1 var(--f-display);letter-spacing:-.02em;color:#0A1F33}
+.dv-roam-q{font-size:var(--fs-lead);line-height:1.4;color:#0A1F33;max-width:26em;margin-top:4px}
+.dv-roam-how{font-size:1.0625rem;line-height:1.5;color:var(--text-soft);max-width:34em}
+.dv-roam-how a{font-weight:800;color:#0A1F33;text-decoration:underline;text-underline-offset:3px;display:inline-block;padding:2px 3px}
+.dv-offers{display:grid;padding:4px 16px 4px 18px;border-radius:var(--r-l)}
+.dv-offer{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;align-items:center;padding:14px 0;border-bottom:1px solid var(--line)}
+.dv-offer:last-child{border-bottom:0}
+.dv-offer-m{display:grid;gap:6px}
+.dv-offer .dv-name{font-size:1.2rem}
+.dv-offer-p{font-size:1.0625rem;line-height:1.4;color:var(--text-soft)}
+.dv-offer-p b{font-weight:800;color:#0A1F33}
+.dv-code{display:grid;justify-items:center;gap:5px}
+.dv-code small{font:600 .9rem/1.2 var(--f-text);color:var(--text-soft);white-space:nowrap}
+.dv-todial{display:inline-flex;align-items:center;gap:6px;min-height:40px;margin-bottom:-8px;font:700 1.0625rem/1.2 var(--f-text);color:var(--orange-deep);justify-self:start}
+.dv-partners{font-size:1.0625rem;line-height:1.5;color:var(--text-soft)}
+.dv-partners b{color:#0A1F33;font-weight:700}
+
+@media (min-width:700px){
+  .dv-esim{padding:38px 36px 30px}
+  .dv-esim-top{grid-template-columns:minmax(0,1fr) 140px}
+  .dv-sim{width:140px}
+  .dv-steps{grid-template-columns:1fr 1fr;column-gap:28px}
+  .dv-top{grid-template-columns:170px minmax(0,1fr)}
+  .dv-stage{height:170px}
+}
+@media (min-width:1000px){
+  .dv-picks{display:none}
+  .dv-cards{grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
+  .dv-card{grid-area:auto;visibility:visible;opacity:1;transform:none;padding:0 0 14px;overflow:hidden;gap:0;transition:transform .5s var(--e-out),box-shadow .4s}
+  .dv-card.dv-on{transition:transform .5s var(--e-out),box-shadow .4s}
+  .dv-card .dv-stage img{animation:dv-float 6s ease-in-out infinite}
+  .dv-card .dv-stage-photo img{animation:none}
+  .dv-card:nth-child(2) .dv-stage img{animation-delay:-2s}
+  .is-mouse .dv-card:hover{transform:translateY(-6px);box-shadow:var(--shadow-2)}
+  .dv-top{grid-template-columns:1fr;gap:0}
+  .dv-stage{height:260px;border-radius:0}
+  .dv-stage::before{width:300px}
+  .dv-stage img{inset:9% 12%;width:76%;height:82%}
+  .dv-id{padding:24px 26px 0}
+  .dv-name{font-size:1.6rem}
+  .dv-body{padding:12px 26px 8px}
+  .dv-esim{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:18px 56px;padding:52px 56px 44px;align-items:center}
+  .dv-esim-top{grid-template-columns:minmax(0,1fr) 120px;gap:14px}
+  .dv-sim{width:120px}
+  .dv-steps{margin-top:0;grid-template-columns:1fr 1fr;column-gap:32px}
+  .dv-steps li{padding:16px 0}
+  .dv-n{width:44px;height:44px;font-size:1.25rem}
+  .dv-steps li{grid-template-columns:44px minmax(0,1fr)}
+  .dv-esim-f{grid-column:1/-1;margin-top:0}
+  .dv-roam{grid-template-columns:minmax(0,.9fr) minmax(0,1.4fr);gap:24px 64px;align-items:start}
+  .dv-offers{padding:8px 30px}
+  .dv-offer{padding:22px 0;gap:6px 28px}
+  .dv-offer .dv-name{font-size:1.45rem}
+  .dv-partners{grid-column:1/-1}
+  .dv-ring{right:auto;left:372px;top:-22px;width:130px;height:130px}
+}
+@media (prefers-reduced-motion:reduce){.dv-card{transition:none}}

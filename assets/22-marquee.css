@@ -1,0 +1,9 @@
+/* 22-marquee.css - the thin offer strip under the hero (true current offers only) */
+.mq{position:relative;background:var(--ink);color:#fff;overflow:hidden;overflow:clip;border-block:1px solid rgba(255,255,255,.08)}
+.mq-track{display:flex;width:max-content;animation:mqrun 46s linear infinite;will-change:transform}
+.mq-row{display:flex;flex:none}
+.mq-row li{display:flex;align-items:baseline;gap:.55em;padding:15px 0;margin-right:34px;white-space:nowrap;font:500 1.02rem/1.2 var(--f-text);color:rgba(255,255,255,.8)}
+.mq-row li::before{content:"";align-self:center;width:7px;height:7px;border-radius:50%;background:var(--orange);margin-right:10px;flex:none}
+.mq-row b{font:800 1.08rem/1 var(--f-display);letter-spacing:-.01em;color:var(--orange)}
+@keyframes mqrun{to{transform:translate3d(-50%,0,0)}}
+@media (prefers-reduced-motion:reduce){.mq-track{animation:none}}

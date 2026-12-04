@@ -1,0 +1,80 @@
+/* 34-home.css - home internet: a drawn house that lights up room by room as the picked plan gets faster. Prefix hm- */
+.hm-wrap{display:grid;gap:22px}
+.hm-head{display:grid;gap:16px;justify-items:start}
+.hm-title .o{display:block}
+
+/* ---- the house ---- */
+.hm-fig{margin:0;min-width:0}
+.hm-fig.rv-in{clip-path:none}
+.hm-house{display:block;width:100%;height:auto}
+.hm-cap{margin-top:6px;font-size:1.0625rem;line-height:1.35;color:var(--text-soft);text-align:center}
+.hm-on{opacity:0;transition:opacity .7s var(--e-out)}
+.hm-on.hm-lit{opacity:1}
+.hm-ping,.hm-ring,.hm-wave,.hm-fiber-h,.hm-fiber-v{transform-box:fill-box;transform-origin:center}
+.hm-ping.hm-lit{animation:hm-ping 2.2s var(--e-io) infinite}
+@keyframes hm-ping{0%,100%{transform:scale(1)}50%{transform:scale(1.8)}}
+.hm-ring{opacity:0}
+.hm-live .hm-ring{animation:hm-ring 2.4s linear infinite}
+.hm-live .hm-ring2{animation-delay:-1.2s}
+@keyframes hm-ring{0%{transform:scale(.6);opacity:.9}100%{transform:scale(3.6);opacity:0}}
+.hm-wimax,.hm-fiber{opacity:0;transition:opacity .5s var(--e-out)}
+.hm-f-wimax .hm-wimax,.hm-f-fiber .hm-fiber{opacity:1}
+.hm-wave{opacity:0}
+.hm-f-wimax .hm-wave{animation:hm-wave 3s linear infinite}
+.hm-f-wimax .hm-wave2{animation-delay:-1s}.hm-f-wimax .hm-wave3{animation-delay:-2s}
+@keyframes hm-wave{0%{transform:scale(.5);opacity:.85}100%{transform:scale(13);opacity:0}}
+.hm-fiber-h{transform-origin:left center;transform:scaleX(0);transition:transform .75s var(--e-out)}
+.hm-fiber-v{transform-origin:center bottom;transform:scaleY(0);transition:transform .35s var(--e-out)}
+.hm-f-fiber .hm-fiber-h{transform:none}
+.hm-f-fiber .hm-fiber-v{transform:none;transition-delay:.65s}
+.hm-bit{opacity:0}
+.hm-f-fiber .hm-bit{animation:hm-bit 1.8s linear infinite}
+.hm-f-fiber .hm-bit2{animation-delay:-.6s}.hm-f-fiber .hm-bit3{animation-delay:-1.2s}
+@keyframes hm-bit{0%{transform:translate3d(0,0,0);opacity:0}12%{opacity:1}88%{opacity:1}100%{transform:translate3d(146px,0,0);opacity:0}}
+
+/* ---- the picker ---- */
+.hm-pick{min-width:0}
+.hm-tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:5px;border-radius:999px;background:#fff;box-shadow:var(--shadow-1)}
+.hm-tabs.rv-in{clip-path:none}
+.hm-tab{min-height:50px;border-radius:999px;font:700 1.06rem/1 var(--f-text);color:var(--text);transition:background-color .25s,color .25s,transform .3s var(--e-out)}
+.hm-tab:active{transform:scale(.96)}
+.hm-tab.hm-sel{background:var(--ink);color:#fff}
+.hm-tiers{margin-top:14px;min-height:88px}
+.hm-tiers-l{font:700 var(--fs-eyebrow)/1.2 var(--f-text);letter-spacing:.14em;text-transform:uppercase;color:var(--text-soft);margin-bottom:8px}
+.hm-tiers-r{display:flex;gap:4px}
+.hm-tier{flex:1 1 0;min-width:0;min-height:58px;border-radius:16px;background:#fff;box-shadow:inset 0 0 0 1.5px var(--line);font:800 1.36rem/1 var(--f-display);font-variant-numeric:tabular-nums;color:var(--text);transition:background-color .25s,color .25s,box-shadow .25s,transform .3s var(--e-out)}
+.hm-tier:active{transform:scale(.94)}
+.hm-tier.hm-sel{background:var(--grad-orange);color:var(--ink);box-shadow:0 8px 24px rgba(250,141,37,.42)}
+.hm-tiers-facts{display:flex;align-items:center;gap:12px;min-height:88px;padding:0 4px;font-size:1.08rem;line-height:1.4;color:var(--text-soft)}
+.hm-tiers-facts::before{content:"";flex:none;width:14px;height:14px;border-radius:50%;background:var(--orange-deep);box-shadow:0 0 0 6px rgba(242,101,41,.16)}
+.hm-panel{margin-top:14px;padding:22px 20px 22px;border-radius:var(--r-l);background:#fff;box-shadow:var(--shadow-2)}
+.hm-panel.rv-in{clip-path:none}
+.hm-kick{font:700 var(--fs-eyebrow)/1.2 var(--f-text);letter-spacing:.14em;text-transform:uppercase;color:var(--orange-deep)}
+.hm-big{margin-top:8px;font-size:clamp(2.7rem,12.5vw,3.8rem);line-height:.98;color:var(--text)}
+.hm-big small{font:700 .36em/1 var(--f-text);letter-spacing:.06em;margin-left:.3em;color:var(--text-soft)}
+.hm-big.hm-word{font-size:clamp(2.2rem,10vw,3.2rem)}
+.hm-swap{animation:hm-swap .45s var(--e-out) both}
+@keyframes hm-swap{0%{transform:translate3d(0,14px,0);opacity:0}100%{transform:none;opacity:1}}
+.hm-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.hm-chips li{display:inline-flex;align-items:center;min-height:38px;padding:6px 14px;border-radius:999px;background:var(--paper);box-shadow:inset 0 0 0 1.5px var(--line);font:600 1.0625rem/1.2 var(--f-text)}
+.hm-prices{display:flex;flex-wrap:wrap;gap:10px 30px;margin-top:16px}
+.hm-prices:empty{display:none}
+.hm-pr{display:grid;gap:4px}
+.hm-pr i{font:600 1.0625rem/1 var(--f-text);font-style:normal;color:var(--text-soft)}
+.hm-pr .price{font-size:2.3rem;color:var(--orange-deep)}
+.hm-pr-2 .price{color:var(--navy)}
+.hm-note{margin-top:14px;font-size:1.07rem;line-height:1.5;color:var(--text-soft)}
+.hm-acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.hm-acts .btn{flex:1 1 auto;padding-inline:1.1em}
+
+@media (min-width:960px){
+  .hm-wrap{grid-template-columns:minmax(0,1.14fr) minmax(0,1fr);grid-template-areas:"head pick" "fig pick";column-gap:clamp(40px,6vw,90px);row-gap:18px;align-items:start}
+  .hm-head{grid-area:head}.hm-fig{grid-area:fig}.hm-pick{grid-area:pick;align-self:center}
+  .hm-title{font-size:clamp(3.4rem,5.4vw,4.9rem)}
+  .hm-title .o{white-space:nowrap}
+  .hm-house{max-width:600px;margin-inline:auto}
+  .hm-panel{padding:28px 28px}
+  .hm-big{font-size:4.2rem}.hm-big.hm-word{font-size:3.4rem}
+  .hm-acts .btn{flex:0 0 auto}
+}
+@media (prefers-reduced-motion:reduce){.hm-ping.hm-lit,.hm-live .hm-ring,.hm-f-wimax .hm-wave,.hm-f-fiber .hm-bit,.hm-swap{animation:none}}
