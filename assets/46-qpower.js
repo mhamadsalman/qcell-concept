@@ -72,7 +72,7 @@
       if (!local && dark.parentNode !== sec) sec.appendChild(dark);
       y0 = QC.y();
       stage.classList.remove('qp-cutting', 'qp-awake', 'qp-b1', 'qp-b2', 'qp-b3');
-      dark.classList.remove('qp-dark-back'); dark.classList.add('qp-dark-on');
+      dark.classList.remove('qp-dark-back'); dark.classList.remove('qp-o1'); dark.classList.remove('qp-o2'); dark.classList.add('qp-dark-on');
       QC.sfx('qp-cut');
       /* a tube dying: two flickers, then black */
       setDark(.84);
@@ -81,6 +81,8 @@
       at(225, function () { setDark(.42); });
       at(200, function () { duck(0, .25); });
       at(310, function () { setDark(1); });
+      at(620, function () { dark.classList.add('qp-o1'); });            // a human voice in the dark: the line, a beat, the small joke
+      at(1650, function () { dark.classList.add('qp-o2'); });
       at(400, function () {                                      // under full black: lift the lamps and the phone above the dark, lamps off, screen off
         stage.classList.add('qp-cutting'); stage.classList.remove('qp-idle');
         stage.setAttribute('data-view', 'lock'); swap('data-cut'); codeEl.textContent = '';

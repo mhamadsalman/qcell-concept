@@ -182,11 +182,37 @@
     (function f(now) { if (!t0) t0 = now; var k = clamp((now - t0) / dur, 0, 1), e = 1 - M.pow(1 - k, 4); el.textContent = fmt(to * e); if (k < 1) W.requestAnimationFrame(f); })(performance.now());
   }
 
+  /* ---- NO HARD CUTS: where two sections of different grounds meet, the upper one melts into the lower one's top colour (a tall painted feather at its foot)
+     and the lower one starts in that same colour (a feather at its head). Paint only, placed once. base.css: .dl-melt ---- */
+  var GROUND = [['fg-sec', '#02131F'], ['px-sec', '#F26722'], ['st', '#031624'], ['mq', '#031A2C'], ['ftr', '#021A2D'], ['t-night', '#021A2D'], ['t-ink', '#031624'],
+    ['t-orange', '#FFB14E'], ['t-paper', '#FFFAF4'], ['t-white', '#FFFFFF'], ['t-blue', '#04304F']];
+  function topColour(el) { for (var i = 0; i < GROUND.length; i++) if (el.classList.contains(GROUND[i][0])) return GROUND[i][1]; return null; }
+  function feather(hex, up) {
+    var n = parseInt(hex.slice(1), 16), c = function (a) { return 'rgba(' + (n >> 16) + ',' + ((n >> 8) & 255) + ',' + (n & 255) + ',' + a + ')'; };
+    return 'linear-gradient(' + (up ? '0deg' : '180deg') + ',' + c(0) + ' 0%,' + c(0.16) + ' 30%,' + c(0.5) + ' 58%,' + c(0.86) + ' 84%,' + c(1) + ' 100%)';
+  }
+  function melt(host, cls, hex, up, first) {
+    var m = d.createElement('i'); m.className = 'dl-melt ' + cls; m.setAttribute('aria-hidden', 'true'); m.style.background = feather(hex, up);
+    if (first && host.firstChild) host.insertBefore(m, host.firstChild); else host.appendChild(m);
+  }
+  function melts() {
+    var list = Array.prototype.slice.call(d.querySelectorAll('main > section, body > footer'));
+    for (var i = 0; i < list.length - 1; i++) {
+      var a = list[i], b = list[i + 1], hex = topColour(b); if (!hex) continue;
+      var stage = a.classList.contains('hero') ? a.querySelector('.pin-stage') : null;
+      if (stage) { var safe = stage.querySelector('.pin-safe'), hm = d.createElement('i'); hm.className = 'dl-melt dl-melt-b dl-melt-in'; hm.style.background = feather(hex, false); stage.insertBefore(hm, safe); }
+      else if (!b.classList.contains('px-sec')) melt(a, 'dl-melt-b' + (a.classList.contains('qp') ? ' dl-melt-over' : ''), hex, false, false);
+      var bst = b.querySelector('.pin-stage');                     // a pinned scene covers its section: its feather lives inside the stage
+      if (b.classList.contains('px-sec')) { if (bst) melt(bst, 'dl-melt-t', a.classList.contains('t-white') ? '#FCF8F3' : '#FFF4E8', true, true); }   // the campaign art rises out of the paper above it
+      else melt(bst || b, 'dl-melt-t' + (b.classList.contains('qp') ? ' dl-melt-over' : ''), hex, true, true);
+    }
+  }
+
   var readyQ = [], isReady = false;
   function ready(fn) { if (isReady) { try { fn(); } catch (e) { W.console && console.error(e); } } else readyQ.push(fn); }
   function boot() {
     isReady = true; vw = W.innerWidth; vhv = W.innerHeight;
-    reveal(); offscreen();
+    reveal(); offscreen(); try { melts(); } catch (e) { /* the grounds stay as they are */ }
     for (var i = 0; i < readyQ.length; i++) { try { readyQ[i](); } catch (e) { W.console && console.error(e); } }
     readyQ = []; measure();
   }

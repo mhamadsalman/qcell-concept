@@ -66,7 +66,7 @@
       QC.sfx('fg-go');
     }
 
-    var idleT = 0, lampSpr = null;
+    var idleT = 0, lampSpr = null, orbImg = null;
     function lamp(x, y, r) {                                        // a lit dot: white-hot core, orange halo (one sprite, painted once)
       if (!lampSpr) {
         lampSpr = document.createElement('canvas'); lampSpr.width = lampSpr.height = 64; var lx = lampSpr.getContext('2d'), lg = lx.createRadialGradient(32, 32, 0, 32, 32, 32);
@@ -112,7 +112,12 @@
         var nx = cx + Math.cos(ha) * R2 * 1.06, ny = cy + Math.sin(ha) * R2 * 1.06, ng = ctx.createLinearGradient(nx, ny, hx, hy);   // the needle: a blade of light
         ng.addColorStop(0, 'rgba(255,243,220,0)'); ng.addColorStop(1, 'rgba(255,250,240,.95)');
         ctx.globalAlpha = 1; ctx.strokeStyle = ng; ctx.lineWidth = r1 * .9; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(nx, ny); ctx.lineTo(hx, hy); ctx.stroke();
-        lamp(hx, hy, r1 * 2.4);
+        lamp(hx, hy, r1 * 4.6);
+        if (!orbImg) { orbImg = new Image(); orbImg.src = 'assets/orb-white.svg'; }                 // the head is QCell's logo orb: a lit sphere of white dots, turning softly
+        var os = r1 * 4.5, og = ctx.createRadialGradient(hx, hy, 0, hx, hy, os);
+        og.addColorStop(0, '#FFD9A0'); og.addColorStop(0.45, '#FA8D25'); og.addColorStop(1, '#F26529');
+        ctx.globalAlpha = 1; ctx.fillStyle = og; ctx.beginPath(); ctx.arc(hx, hy, os, 0, 6.2832); ctx.fill();
+        if (orbImg.complete && orbImg.naturalWidth) { ctx.save(); ctx.translate(hx, hy); ctx.rotate(now / 1000 * 0.5); ctx.drawImage(orbImg, -os * .9, -os * .9, os * 1.8, os * 1.8); ctx.restore(); }
       }
       // the labels of the four plans
       ctx.globalAlpha = 1; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
