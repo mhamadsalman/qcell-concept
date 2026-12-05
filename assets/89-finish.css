@@ -62,8 +62,8 @@
 
 /* ================= build 1205b: everything basic rebuilt in DOT LIGHT ================= */
 /* ---- hero title: his point 1. The white line blooms cool, the orange line is the light source. ---- */
-.hero-title{text-shadow:0 0 .4em rgba(190,222,255,.34),0 0 1.2em rgba(80,160,245,.3),0 0 2.4em rgba(60,140,235,.16)}
-.hero-title .o{text-shadow:0 0 .3em rgba(255,200,120,.6),0 0 .9em rgba(250,141,37,.55),0 0 2em rgba(242,101,41,.3),0 .16em .55em rgba(242,101,41,.34)}
+.hero-title{text-shadow:none}
+.hero-title .o{text-shadow:0 0 1px rgba(255,190,120,.55),0 0 2px rgba(250,141,37,.35)}
 /* ---- the firsts pane: the one glass, with embossed numerals and a contact shadow ---- */
 .hero-proof::before{background:
     linear-gradient(115deg,rgba(255,255,255,0) 58%,rgba(255,255,255,.3) 68%,rgba(255,255,255,.06) 74%,rgba(255,255,255,0) 84%),
@@ -72,7 +72,7 @@
     linear-gradient(172deg,rgba(255,255,255,.5),rgba(255,255,255,.14) 52%,rgba(255,255,255,.3));
   border:1px solid rgba(255,255,255,.8);
   box-shadow:inset 0 2px 0 #fff,inset 0 0 0 1px rgba(255,255,255,.25),inset 0 -26px 36px -18px rgba(170,60,0,.34),0 30px 40px -28px rgba(120,26,0,.85),0 70px 90px -50px rgba(120,26,0,.6)}
-.hero-proof b,.hero-proof em{text-shadow:0 1px 0 rgba(255,255,255,.55),0 -1px 0 rgba(120,40,0,.16),0 .12em .3em rgba(120,40,0,.12)}
+.hero-proof b,.hero-proof em{text-shadow:0 1px 0 rgba(255,255,255,.6),0 -1px 0 rgba(120,40,0,.2)}
 .hero-proof>span+span{border-top:0;background:radial-gradient(circle,rgba(3,22,36,.5) 0 1.1px,transparent 1.6px) 0 0/10px 3px repeat-x}
 /* ---- lit surfaces: the active choice is always white-hot orange ---- */
 .fg-picked,.hm-tier.hm-sel,.fg-go,.hm-tab.hm-sel,.bd-tabs-thumb,.bd-ussd,.fg-done .fg-clock{background:var(--lit)}
@@ -100,7 +100,8 @@
 .fg-go{color:var(--ink);box-shadow:inset 0 2px 0 rgba(255,255,255,.7),0 0 0 1px rgba(255,217,160,.5),0 0 30px rgba(250,141,37,.75),0 0 90px rgba(250,141,37,.42)}
 .fg-core::after{content:"";position:absolute;inset:7%;border-radius:50%;border:3px dotted rgba(255,196,120,.8);animation:dl-turn 50s linear infinite;pointer-events:none;transition:opacity .4s}
 .fg-run .fg-core::after,.fg-done .fg-core::after{opacity:.25}
-.fg-v{text-shadow:0 0 .3em rgba(255,236,205,.5),0 0 .9em rgba(250,141,37,.5)}
+.fg-v,.fi-yf,.hp-111-n,.fg-plan-v{background:linear-gradient(180deg,#fff 0%,#fff 34%,#C9DCF0 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;text-shadow:none}
+.fg-picked .fg-plan-v{background:none;-webkit-text-fill-color:currentColor}
 .fg-plan,.fg-card,.fg-buy{background:
     radial-gradient(circle,rgba(255,200,130,.2) 0 .8px,rgba(255,200,130,0) 1.3px) 0 0/13px 13px,
     radial-gradient(120% 70% at 18% 0,rgba(120,180,240,.2),rgba(120,180,240,0) 58%),
@@ -134,7 +135,11 @@
     radial-gradient(90% 60% at 60% 110%,rgba(250,141,37,.4),rgba(250,141,37,0) 70%),
     linear-gradient(165deg,#0A3C62,#031624 72%);
   box-shadow:inset 0 2px 0 rgba(255,243,220,.4),inset 0 -16px 30px -10px rgba(250,141,37,.3),0 14px 30px rgba(80,20,0,.5),0 0 0 6px rgba(255,255,255,.2)}
-.bd-price{color:#fff;text-shadow:none;background:radial-gradient(closest-side,rgba(250,141,37,.42),rgba(250,141,37,.12) 60%,rgba(250,141,37,0))}
+.bd-price{color:#fff;background:none;text-shadow:none}
+.bd-ci{background:linear-gradient(180deg,#fff 18%,#FFE9C8 62%,#FFC98A 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+
+.hm-pr .price,.fg-buy-p{background:linear-gradient(180deg,#FFE0A8 0%,#FFB45E 30%,#FA8D25 62%,#F26529 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;text-shadow:none}
+.hm-pr-2 .price{background:linear-gradient(180deg,#1B75BB 0%,#053961 70%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;text-shadow:none}
 .bd-kicker{color:var(--warm);opacity:1}
 .bd-gets{font-weight:600}
 .bd-valid{opacity:.76}

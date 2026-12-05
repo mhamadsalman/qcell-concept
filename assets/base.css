@@ -126,7 +126,10 @@ ul,ol{list-style:none}
    DOT LIGHT NIGHT = lamps on deep navy (.t-night .t-ink .t-blue) · DOT LIGHT DAY = ink dots on warm paper with one lit dot (.t-paper .t-white).
    The pieces:  the dot horizon ground (dl-night.webp / dl-day.webp, in the grounds above) · light on type · white-hot orange (--lit) ·
    the lamp bullet (.dl-dot, --lamp) · the dot rule (.dl-rule) · the dot ring (.dl-ring) · one glass (.glass).
-   All of it is painted once (gradients, text-shadow on static text): no backdrop-filter, no live blur, nothing animated but transform. */
+   All of it is painted once (gradients): no backdrop-filter, no live blur, nothing animated but transform.
+   THE CLEAN GLOW (his pick, 1205c): the light lives INSIDE the letters. A = LIGHT-FILLED TEXT for titles' orange words (a white-hot core fading to the brand
+   orange at the letter edges, a halo of 2 px at most). C = RIM LIGHT for big numerals and prices (solid letter, a 1 px light edge on top, a 1 px dark edge under).
+   Never a bloom: no text-shadow blur over 2 px, no blurred twin, no haze around words. White titles are clean white. site\_qa\t_play.py fails on any of it. */
 :root{
   --hot:#FFF3DC; --warm:#FFD9A0;
   --lit:radial-gradient(130% 150% at 30% 0%,#FFF3DC 0%,#FFD9A0 22%,#FA8D25 60%,#F26529 100%);
@@ -136,12 +139,13 @@ ul,ol{list-style:none}
   --glow-orange:var(--lit-glow);
 }
 /* ---- light on the type: orange words are light sources, white words carry a cool bloom. The glyphs stay razor sharp on top. ---- */
-.t-night .h-hero,.t-night .h1,.t-night .h2,.t-ink .h1,.t-ink .h2,.t-blue .h1,.t-blue .h2,.hero-title,.ftr-slogan{text-shadow:0 0 .55em rgba(160,205,255,.2),0 0 1.5em rgba(70,150,235,.16)}
-.t-night .o,.t-ink .o,.t-blue .o,.ftr-slogan span,.hero-title .o{background:linear-gradient(180deg,#FFF3DC 6%,#FFCF94 30%,#FA8D25 64%,#F26529 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:#FA8D25;-webkit-box-decoration-break:clone;box-decoration-break:clone;text-shadow:0 0 .42em rgba(250,141,37,.42),0 0 1.15em rgba(242,101,41,.34),0 .14em .5em rgba(242,101,41,.22)}
-.t-paper .o,.t-white .o{background:linear-gradient(180deg,#FFAE4A 0%,#FA8D25 46%,#F26529 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:#F26529;-webkit-box-decoration-break:clone;box-decoration-break:clone;text-shadow:0 .09em .42em rgba(250,141,37,.34),0 0 1.1em rgba(250,141,37,.2)}
-.t-orange .o{color:#fff;text-shadow:0 0 .4em rgba(255,243,220,.75),0 0 1.1em rgba(255,217,160,.55)}
-.t-night .price,.t-ink .price,.t-blue .price,.t-night .num,.t-blue .num{text-shadow:0 0 .5em rgba(250,141,37,.4),0 0 1.3em rgba(250,141,37,.2)}
-.t-paper .price,.t-white .price{text-shadow:0 .08em .45em rgba(250,141,37,.3)}
+/* white titles: clean white, no halo */
+.t-night .o,.t-ink .o,.t-blue .o,.ftr-slogan span,.hero-title .o{background:radial-gradient(ellipse 62% 78% at 50% 46%,#FFF6E6 0%,#FFD08A 36%,#FA8D25 72%,#F26529 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;-webkit-box-decoration-break:clone;box-decoration-break:clone;color:#FA8D25;text-shadow:0 0 1px rgba(255,190,120,.55),0 0 2px rgba(250,141,37,.35)}
+.t-paper .o,.t-white .o{background:radial-gradient(ellipse 62% 78% at 50% 46%,#FFC56E 0%,#FA9A32 38%,#FA8D25 66%,#F26529 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;-webkit-box-decoration-break:clone;box-decoration-break:clone;color:#F26529;text-shadow:none}
+.t-orange .o{color:#fff;text-shadow:none}
+/* C = RIM LIGHT on numerals and prices: the letter stays solid and catches light on its top edge (a top-lit fill, set per numeral in 89-finish.css). Never an offset shadow, never a spread. */
+.price,.num{text-shadow:none}
+
 /* ---- white-hot orange: every lit surface runs from a near-white core through the brand orange to the deep orange only at its edge ---- */
 .btn-primary{background:var(--lit);box-shadow:var(--lit-glow)}
 /* ---- the lamp: bullets, eyebrows, live states ---- */
