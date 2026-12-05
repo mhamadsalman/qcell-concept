@@ -96,13 +96,14 @@
     if (!el) return null;
     o = o || {};
     var enter = o.enter == null ? 0.05 : o.enter, leave = o.leave == null ? 0.015 : o.leave, dur = o.duration || 2000, back = o.back || 900;
-    var st = { v: 0, tgt: 0, clock: 0, pin: 0 }, id = 0, lt = 0;
+    var kind = o.kind === 'through' ? 'through' : 'pin';     // 'through': the thresholds count how far the scene has come into sight (0 = its top at the screen's foot)
+    var st = { v: 0, tgt: 0, clock: 0, pin: 0, el: el }, id = 0, lt = 0;
     function draw() { try { render(st.v, el); } catch (e) { /* */ } }
     function step(now) {
       id = 0; var dt = lt ? M.min(64, now - lt) : 16.7; lt = now;
       if (st.tgt > 0) {                                             // forward: the clock, or the scroll if it is further on
         st.clock = M.min(1, st.clock + dt / dur);
-        var goal = M.max(st.clock, st.pin);
+        var goal = kind === 'pin' ? M.max(st.clock, st.pin) : st.clock;
         st.v += (goal - st.v) * (1 - M.exp(-dt / 70)); if (goal - st.v < 0.0015) st.v = goal;
         st.clock = M.max(st.clock, st.v);
       } else { st.clock = st.v = M.max(0, st.v - dt / back); }
@@ -114,7 +115,7 @@
       if (reduced || still) { st.v = st.clock = t; draw(); return; }
       if (st.v !== t && !id) id = W.requestAnimationFrame(step);
     }
-    addScene('pin', el, function (p) { st.pin = p; if (p >= enter) go(1); else if (p <= leave) go(0); else if (st.tgt > 0) go(1); });
+    addScene(kind, el, function (p) { st.pin = p; if (p >= enter) go(1); else if (p <= leave) go(0); else if (st.tgt > 0) go(1); });
     draw(); plays.push(st);
     return st;
   }

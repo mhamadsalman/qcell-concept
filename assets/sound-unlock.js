@@ -1,4 +1,5 @@
-/* sound-unlock.js - website sound that really starts on phones. Plain script, no build.
+/* sound-unlock.js - website sound that really starts on phones. Plain script, no build. Master copy: Websites\tools\sound-unlock.js
+   (copy it into the site as js/sound-unlock.js; LIBRARY page: phone-sound-unlock).
 
    WHAT IT FIXES
    1. A swipe that scrolls is NOT a user activation (iOS Safari, Chrome): a visitor who only scrolls never hears the sound.

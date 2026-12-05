@@ -1,4 +1,5 @@
-/* 42-prefix.js - the 83 prefix. (1) QCell's campaign art as a layered scene: one scroll value moves every layer (transform + opacity only).
+/* 42-prefix.js - the 83 prefix. (1) QCell's campaign art as a layered scene: one value moves every layer (transform + opacity only).
+   NO HALF STATES (law 7g): the value comes from a clock (QC.play). Once half the art is in sight it builds itself to the finished poster and rests there.
    (2) "See your new number": a local tool. The number never leaves the page: no form, no fetch, no storage.
    THE RULE (QCell's campaign art + PURA's national plan, live since 4 September 2026): old 3XX XXXX -> 83 3XX XXXX, old 5XX XXXX -> 83 5XX XXXX. */
 (function (W) {
@@ -30,8 +31,8 @@
     var map = QC.map, out = QC.ease.out, io = QC.ease.inOut, expo = QC.ease.expo;
     var heard = { conf: false };
 
-    function render(p) {
-      var t = p * (2 + PIN), e = QC.clamp(t, 0, 1), k = QC.clamp((t - 1) / PIN, 0, 1), x = QC.clamp(t - 1 - PIN, 0, 1);
+    function render(v) {                                     // v: 0 = the dim ground and a faint 83, 1 = the finished poster
+      var t = .3 + v * (.7 + PIN), p = t / (2 + PIN), e = QC.clamp(t, 0, 1), k = QC.clamp((t - 1) / PIN, 0, 1), x = 0;
       // the ground lights up, the faint 83s drift at their own depths
       lit.style.opacity = (.15 + .85 * map(e, .4, 1)) * (1 - .4 * x);
       for (var i = 0; i < ghosts.length; i++) ghosts[i].el.style.transform = 'translate3d(0,' + ((.5 - p) * H * .34 * ghosts[i].d).toFixed(1) + 'px,0)';
@@ -64,8 +65,8 @@
       // one small sound per moment, once per pass
       if (k > .5 && !heard.conf && x === 0) { heard.conf = true; QC.sfx('px-conf'); } else if (k < .2) heard.conf = false;
     }
-    if (QC.still || QC.reduced) { heard.conf = true; render((1 + PIN) / (2 + PIN)); }
-    else QC.through(pin, render);
+    if (QC.still || QC.reduced) { heard.conf = true; render(1); }
+    else QC.play(pin, { kind: 'through', enter: .19, leave: .06, duration: 2300, back: 700 }, render);   // enters when about half the art is on screen
   });
 
   /* ================= 2. the tool ================= */

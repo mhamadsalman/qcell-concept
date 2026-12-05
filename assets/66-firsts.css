@@ -1,5 +1,6 @@
-/* 66-firsts.css - FIRSTS: a pinned horizontal timeline. One orange dot leads along the line, three grey dots follow a step late.
-   Prefix fi-. The track, the dots and the line move by transform only (66-firsts.js, through QC.pin). */
+/* 66-firsts.css - FIRSTS: a horizontal timeline. One orange dot leads along the line, three grey dots follow a step late.
+   Prefix fi-. The entrance plays on a clock (QC.play); after it the cards are whole cards on a native sideways swipe (scroll-snap) or the arrows,
+   and the dots run to the card in sight on their own clock (CSS transitions on transform). 66-firsts.js. */
 .fi{--fi-edge:max(var(--pad),calc((100vw - var(--max)) / 2 + var(--pad)));--fi-w:min(calc(100vw - var(--pad) * 2 - 34px),400px);--fi-gap:14px;--fi-nx:86px;--fi-rh:clamp(24px,4.2svh,36px);
   --fi-step:calc(var(--fi-w) + var(--fi-gap));--fi-ys:clamp(2.9rem,10.6svh,8.5rem)}
 .fi-bg{position:absolute;inset:0;pointer-events:none;overflow:hidden;
@@ -18,7 +19,9 @@
 .fi-proof span{display:none}
 
 .fi-view{flex:1;min-height:0;position:relative;margin-top:clamp(6px,1.8svh,30px)}
-.fi-move{position:relative;height:100%;width:max-content;display:flex;flex-direction:column;will-change:transform;transform:translate3d(0,0,0)}
+.fi-view{overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scroll-padding-left:var(--fi-edge);overscroll-behavior-x:contain;scrollbar-width:none;-webkit-overflow-scrolling:touch;outline:0}
+.fi-view::-webkit-scrollbar{display:none}
+.fi-move{position:relative;height:100%;width:max-content;display:flex;flex-direction:column}
 .fi-rail{position:absolute;left:0;top:0;width:100%;height:var(--fi-rh);pointer-events:none}
 .fi-line,.fi-fill,.fi-tail{position:absolute;top:50%;height:2px;margin-top:-1px;left:calc(var(--fi-edge) + var(--fi-nx));border-radius:2px}
 .fi-line{width:calc(var(--fi-step) * (var(--fi-n) - 1));background:rgba(255,255,255,.17)}
@@ -32,7 +35,7 @@
 @keyframes fi-halo{0%{transform:scale(.6);opacity:.9}70%,100%{transform:scale(1.9);opacity:0}}
 
 .fi-track{display:flex;gap:var(--fi-gap);flex:1;min-height:0;padding:var(--fi-rh) 62vw 0 var(--fi-edge)}
-.fi-card{position:relative;flex:none;width:var(--fi-w);display:flex;flex-direction:column;min-height:0;opacity:.36;transition:opacity .7s var(--e-out)}
+.fi-card{position:relative;flex:none;width:var(--fi-w);scroll-snap-align:start;display:flex;flex-direction:column;min-height:0;opacity:.36;transition:opacity .7s var(--e-out)}
 .fi-card.fi-lit{opacity:1}
 .fi-node{position:absolute;left:var(--fi-nx);top:calc(var(--fi-rh) / -2);width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:#0A3257;border:2px solid rgba(255,255,255,.42);transition:border-color .4s,background-color .4s}
 .fi-node::before{content:"";position:absolute;left:50%;top:100%;width:2px;margin-left:-1px;height:calc(var(--fi-rh) / 2 - 2px);background:linear-gradient(rgba(255,255,255,.4),transparent)}
@@ -85,6 +88,17 @@
   .fi-g{width:12px;height:12px;margin:-6px 0 0 -6px}
 }
 @media (prefers-reduced-motion:reduce){.fi-o::after,.fi-hint svg{animation:none}}
-/* the track turns card by card on a clock, so a stop at any scroll position shows one whole card */
-.fi-move{transition:transform .62s cubic-bezier(.22,1,.36,1)}
-.is-still .fi-move{transition:none}
+/* after the entrance the dots travel on their own clock: the orange one leads, the grey ones leave late and stop a little behind it */
+.fi-ready .fi-o,.fi-ready .fi-fill{transition:transform .78s cubic-bezier(.22,1,.36,1)}
+.fi-ready .fi-g{transition:transform .9s cubic-bezier(.45,0,.2,1) .26s}
+.fi-ready .fi-g:nth-of-type(5){transition-delay:.34s}.fi-ready .fi-g:nth-of-type(6){transition-delay:.42s}
+.is-still .fi-o,.is-still .fi-g,.is-still .fi-fill{transition:none}
+/* the arrows: the same lit glass as the header's buttons */
+.fi-nav{display:inline-flex;align-items:center;gap:10px}
+.fi-btn{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:#fff;background:linear-gradient(160deg,rgba(255,255,255,.16),rgba(255,255,255,.04));box-shadow:inset 0 0 0 1px rgba(255,255,255,.2),inset 0 1px 0 rgba(255,255,255,.3);transition:opacity .4s,transform .25s var(--e-out)}
+.fi-btn svg{width:13px;height:13px}
+.fi-btn:disabled{opacity:.32}
+.fi-btn:active{transform:scale(.92)}
+.fi-next:not(:disabled){background:linear-gradient(165deg,#FFC46E,#FA8D25 48%,#F26529);color:#031624;box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 10px 22px -10px rgba(250,141,37,.8)}
+.is-mouse .fi-btn:not(:disabled):hover{transform:scale(1.06)}
+.fi-btn:focus-visible,.fi-view:focus-visible{outline:2px solid var(--orange);outline-offset:3px}
