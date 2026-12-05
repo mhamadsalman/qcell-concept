@@ -183,6 +183,7 @@ main>section.qp{isolation:auto}                 /* the power cut lifts its phone
 .dl-melt-b{bottom:0;height:230px}
 .dl-melt-t{top:0;height:170px}
 .dl-melt-in{z-index:auto}
+.dl-melt-short{height:110px}
 .dl-melt-over{z-index:0;height:84px}
 .dl-melt-t.dl-melt-over{height:60px}
 .pin-stage{isolation:isolate}

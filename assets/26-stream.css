@@ -34,36 +34,41 @@
 .st-radio[data-state="play"] .st-state{color:var(--sun)}
 .st-radio[data-state="err"] .st-state{color:#FFB199}
 
-/* ---- the app ---- */
-.st-app{display:grid;gap:22px;margin-top:6px}
-.st-shot{position:relative;height:250px;border-radius:var(--r-l);overflow:hidden;background:radial-gradient(circle 300px at 50% 100%,#FFCB00 0%,rgba(255,203,0,0) 70%),var(--grad-orange)}
-.st-shot::before{content:"";position:absolute;inset:0;background:radial-gradient(rgba(255,255,255,.3) 1.5px,transparent 2px) 0 0/20px 20px;opacity:.6}
-.st-shot img{position:absolute;left:50%;top:26px;width:290px;max-width:none;margin-left:-145px}
-.st-app-t{display:grid;gap:14px}
+/* ---- the app (1206a): a lit product shot. QCell's own screenshot stands in a pool of light with a dot ring behind it; the free data is the hero numeral on glass ---- */
+.st-hero{position:relative;height:min(118vw,500px);display:grid;justify-items:center;margin-top:4px}
+.st-pool{position:absolute;left:50%;top:8%;width:min(120vw,620px);aspect-ratio:1;transform:translateX(-50%);border-radius:50%;background:radial-gradient(circle,rgba(255,206,140,.5) 0,rgba(250,141,37,.3) 28%,rgba(242,101,41,.1) 52%,rgba(242,101,41,0) 68%);pointer-events:none}
+.st-ring{inset:auto;left:50%;top:5%;width:min(92vw,470px);height:min(92vw,470px);margin-left:calc(min(92vw,470px) / -2);border-width:4px;border-color:rgba(255,196,128,.55)}
+.st-phone{position:relative;z-index:1;height:100%;overflow:hidden;-webkit-mask-image:linear-gradient(180deg,#000 80%,rgba(0,0,0,0) 100%);mask-image:linear-gradient(180deg,#000 80%,rgba(0,0,0,0) 100%)}
+.st-phone img{display:block;width:min(86vw,380px);max-width:none;height:auto;will-change:transform}
+.st-gift{position:absolute;z-index:2;right:-4px;bottom:26px;display:grid;gap:6px;width:min(58vw,250px);padding:16px 18px 16px;border-radius:var(--r-m)}
+#stream .st-gift.glass{background:linear-gradient(115deg,rgba(255,255,255,0) 36%,rgba(255,255,255,.1) 45%,rgba(255,255,255,0) 58%),linear-gradient(180deg,#083252,#031A2D)}
+.st-gift b{font-size:clamp(3.4rem,17vw,4.6rem);line-height:.82;letter-spacing:-.05em;color:#fff}
+.st-gift b i{font-style:normal;font-size:.42em;letter-spacing:0;margin-left:.06em;color:var(--orange)}
+.st-gift span{display:grid;gap:4px;font:620 1.15rem/1.2 var(--f-display);color:#fff}
+.st-gift small{font:500 .82rem/1.35 var(--f-text);color:var(--text-soft)}
+.st-app-t{display:grid;gap:16px}
 .st-quote{font:600 var(--fs-lead)/1.35 var(--f-text);color:var(--text-soft)}
-.st-feats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.st-feats li{display:grid;align-content:start;gap:4px;padding:14px 14px 14px;border-radius:var(--r-s);background:rgba(255,255,255,.06);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08);position:relative}
-.st-feats li::before{content:"";width:9px;height:9px;margin-bottom:4px;border-radius:50%;background:var(--orange)}
-.st-feats b{font:620 1.15rem/1.2 var(--f-display);letter-spacing:-.01em}
+.st-feats{display:grid;border-radius:var(--r-m);padding:4px 18px}
+.st-feats li{position:relative;display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);align-items:baseline;gap:12px;padding:15px 0 15px 22px}
+.st-feats li+li{background:radial-gradient(circle,rgba(255,255,255,.34) 0 1px,transparent 1.5px) 0 0/10px 3px repeat-x}
+.st-feats li::before{content:"";position:absolute;left:2px;top:1.45em;width:8px;height:8px;border-radius:50%;background:var(--lamp);box-shadow:var(--lamp-glow)}
+.st-feats b{font:620 1.15rem/1.2 var(--f-display);letter-spacing:-.01em;color:#fff}
 .st-feats span{font-size:1.0625rem;line-height:1.35;color:var(--text-soft)}
-.st-offer{display:grid;gap:5px;padding:16px 18px;border-radius:var(--r-m);background:linear-gradient(140deg,rgba(250,141,37,.2),rgba(250,141,37,.07));box-shadow:inset 0 0 0 1px rgba(250,141,37,.4)}
-.st-offer b{font:640 1.3rem/1.15 var(--f-display);letter-spacing:-.02em;color:#fff}
-.st-offer span{font-size:1.0625rem;line-height:1.35;color:var(--text-soft)}
 .st-stores{display:flex;flex-wrap:wrap;gap:10px}
+/* ---- the radio's own section (27-radio) ---- */
+.rd-grid{display:grid;gap:26px}
+.rd .st-radio{margin-top:4px}
 
 @media (min-width:960px){
-  .st{background:radial-gradient(circle 560px at calc(50% + 330px) 400px,rgba(250,141,37,.22),rgba(250,141,37,0) 70%),var(--ink)}
-  .st-grid{grid-template-columns:minmax(0,1fr) minmax(0,460px);grid-template-areas:"head radio" "app app";column-gap:clamp(48px,6vw,96px);row-gap:72px;align-items:center}
-  .st-head{grid-area:head}
-  .st-radio{grid-area:radio}
+  .st-grid{grid-template-columns:minmax(0,1fr) minmax(0,520px);grid-template-areas:"head hero" "app hero";column-gap:clamp(48px,6vw,96px);row-gap:34px;align-items:center}
+  .st-head{grid-area:head;align-self:end}
+  .st-hero{grid-area:hero;height:620px}
+  .st-phone img{width:440px}
+  .st-gift{right:-70px;bottom:24px;width:270px}
+  .st-app-t{grid-area:app;align-self:start}
+  .rd-grid{grid-template-columns:minmax(0,1fr) minmax(0,460px);column-gap:clamp(48px,6vw,96px);align-items:center}
   .st-disc{width:372px}
   .st-play{width:128px;height:128px;margin:-64px 0 0 -64px}
   .st-play svg{width:52px;height:52px}
   .st-freq{font-size:5.6rem}
-  .st-app{grid-area:app;margin-top:0;grid-template-columns:minmax(0,400px) minmax(0,1fr);gap:clamp(40px,5vw,72px);align-items:center}
-  .st-shot{height:480px}
-  .st-shot img{top:52px;width:340px;margin-left:-170px}
-  .st-app-t{gap:18px}
-  .st-feats{gap:12px}
-  .st-feats li{padding:18px 20px}
 }

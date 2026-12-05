@@ -1,21 +1,39 @@
-/* 50-qmoney.css - QMoney (prefix qm-): a handset drawn in CSS with QMoney's real services; tap a tile, the sheet says what it does.
-   QMoney's own colours: blue #005B9B / #136EA8, orange #F78F21. No PIN, no login, no amount, no balance (a sample screen, and it says so). */
+/* 50-qmoney.css - QMoney (prefix qm-). Four compositions, one per screen:
+   1 the shop (QMoney's own picture, the title standing in it, *323# as the object) · 2 the handset as a product shot (pool of light, rim light,
+   floor reflection) with the twelve services as a ledger that drives it · 3 the agent kiosk and the four steps · 4 the fees as numerals.
+   QMoney's own colours: blue #005B9B / #136EA8, orange #F78F21. No PIN, no login, no amount, no balance (a sample screen, and it says so).
+   Depth: the pictures and the rings move at their own speed through QC.through (transform only). One glass: .glass from base.css. */
 .qm{overflow:hidden;overflow:clip}
-.qm-rings{--c:50% 780px;position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at var(--c),rgba(255,255,255,0) 0 279px,rgba(255,255,255,.075) 280px 282px,rgba(255,255,255,0) 283px 389px,rgba(255,255,255,.055) 390px 392px,rgba(255,255,255,0) 393px 509px,rgba(255,255,255,.04) 510px 512px,rgba(255,255,255,0) 513px)}
+.qm-rings{--c:50% 1180px;position:absolute;inset:-80px 0;pointer-events:none;will-change:transform;background:radial-gradient(circle at var(--c),rgba(255,255,255,0) 0 279px,rgba(255,255,255,.075) 280px 282px,rgba(255,255,255,0) 283px 389px,rgba(255,255,255,.055) 390px 392px,rgba(255,255,255,0) 393px 509px,rgba(255,255,255,.04) 510px 512px,rgba(255,255,255,0) 513px)}
 .qm [data-rv]:not([data-rv="clip"]).rv-in{clip-path:none}   /* base.css clips every revealed element to its box: glows and shadows need air */
-.qm-grid{position:relative;display:grid;gap:28px}
-.qm-head{margin-bottom:0;gap:14px}
-.qm-logo{display:inline-flex;align-items:center;padding:10px 16px;border-radius:16px;background:#fff;box-shadow:0 10px 30px rgba(0,0,0,.22)}
-.qm-logo img{width:150px;height:auto}
-.qm-go{display:flex;align-items:center;gap:14px;font-size:1.0625rem;color:var(--text-soft)}
-.qm-go .ussd{min-height:52px;padding:.6em 1.2em;font-size:1.35rem;background:#F78F21;color:var(--ink);box-shadow:0 10px 34px rgba(247,143,33,.4)}
+.qm-grid{position:relative;display:grid;gap:clamp(56px,9vw,96px)}
 
-/* ---- the handset ---- */
-.qm-device{display:grid;justify-items:center;gap:16px}
-.qm-phone{position:relative;width:min(318px,100%);padding:9px;border-radius:48px;background:#08121C;box-shadow:inset 0 0 0 2px #2B3F54,inset 0 0 0 3.5px #04090F,0 40px 80px rgba(0,0,0,.42),0 6px 16px rgba(0,0,0,.3)}
+/* ---- 1 · the shop ---- */
+.qm-hero{display:grid;gap:22px}
+.qm-shot{position:relative;margin:0 calc(var(--pad) * -1 + 10px);height:min(112vw,470px);border-radius:30px;overflow:hidden;background:#04304F;box-shadow:0 0 0 1px rgba(255,255,255,.14),0 40px 70px -34px rgba(0,8,18,.9)}
+.qm-shot>img{position:absolute;left:0;top:-7%;width:100%;height:114%;object-fit:cover;object-position:46% 30%;will-change:transform}
+.qm-shot::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(3,34,58,.28) 0%,rgba(3,34,58,0) 26%,rgba(3,34,58,0) 46%,rgba(4,44,74,.74) 76%,#04304F 100%);pointer-events:none}
+.qm-logo{position:absolute;left:14px;top:14px;z-index:1;display:inline-flex;align-items:center;padding:9px 14px;border-radius:14px;background:#fff;box-shadow:0 10px 30px rgba(0,0,0,.3)}
+.qm-logo img{width:118px;height:auto}
+.qm-head{position:relative;margin:-148px 0 0;gap:14px}
+.qm-code{position:relative;display:grid;grid-template-columns:auto 1fr;align-items:baseline;column-gap:14px;padding:16px 22px 18px;border-radius:26px;color:#fff;-webkit-tap-highlight-color:transparent;transition:transform .35s var(--e-out)}
+.qm-code:active{transform:scale(.98)}
+.qm-code small{grid-column:1/-1;font:600 var(--fs-eyebrow)/1.2 var(--f-text);letter-spacing:.22em;text-transform:uppercase;color:var(--warm)}
+.qm-code b{font-size:clamp(3.6rem,19vw,5.6rem);line-height:.95;letter-spacing:-.03em;background:linear-gradient(180deg,#FFF3DC 4%,#FFCF94 32%,#F78F21 74%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:#F78F21}
+.qm-code span{font:500 1.0625rem/1.25 var(--f-text);color:var(--text-soft);text-align:right}
+
+/* ---- 2 · the handset, lit like a product shot ---- */
+.qm-device{display:grid;gap:26px}
+.qm-stage{position:relative;display:grid;justify-items:center;padding-top:6px}
+.qm-pool{position:absolute;left:calc(var(--pad) * -1);right:calc(var(--pad) * -1);top:-40px;height:calc(100% + 60px);pointer-events:none;will-change:transform;background:
+  radial-gradient(64% 20% at 50% 84%,rgba(255,236,205,.3),rgba(250,141,37,.1) 55%,rgba(250,141,37,0) 100%),
+  radial-gradient(72% 44% at 50% 34%,rgba(156,200,234,.34),rgba(27,117,187,.14) 56%,rgba(27,117,187,0) 100%)}
+.qm-phone{position:relative;width:min(304px,100%);padding:9px;border-radius:48px;background:linear-gradient(160deg,#16283A,#05090E 46%,#0B1622);box-shadow:inset 0 0 0 1.5px rgba(150,190,230,.5),inset 0 0 0 3.5px #04090F,0 2px 0 rgba(255,236,205,.35),0 44px 60px -26px rgba(0,6,14,.85),0 12px 22px rgba(0,6,14,.35)}
 .qm-phone::before{content:"";position:absolute;left:50%;top:19px;width:84px;height:23px;margin-left:-42px;border-radius:13px;background:#03070C;z-index:3}
+/* the rim light: a cool edge from the top left, a warm one from the floor */
+.qm-phone::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(102deg,rgba(190,225,255,.6) 0,rgba(190,225,255,0) 3.2%),linear-gradient(288deg,rgba(255,170,80,.5) 0,rgba(255,170,80,0) 3%);z-index:4}
 .qm-screen{position:relative;border-radius:40px;overflow:hidden;background:#fff;color:#0A1F33}
-.qm-top{position:relative;padding:0 14px 30px;color:#fff;background:
+.qm-top{position:relative;padding:0 14px 36px;color:#fff;background:
   radial-gradient(circle 190px at 104% 64%,rgba(255,255,255,.1) 0 99.5%,transparent 100%),
   radial-gradient(circle 150px at 88% 8%,rgba(255,255,255,.07) 0 99.5%,transparent 100%),
   linear-gradient(165deg,#005B9B 0%,#136EA8 100%)}
@@ -40,63 +58,96 @@
 .qm-eye{display:grid;place-items:center;width:48px;height:48px;margin:-12px -10px -12px auto;border-radius:50%;color:#fff}
 .qm-eye svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .qm-bal-n{margin-top:7px;font:600 .8rem/1.2 var(--f-text);color:rgba(255,255,255,.76)}
-.qm-tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:12px 4px;margin-top:16px}
-.qm-tile{display:grid;justify-items:center;align-content:start;gap:6px;min-height:76px;padding:0;color:#fff;font:600 .76rem/1.12 var(--f-text);text-align:center}
-.qm-tile i{display:grid;place-items:center;width:50px;height:50px;border-radius:15px;background:rgba(255,255,255,.14);box-shadow:inset 0 0 0 1px rgba(255,255,255,.12);transition:transform .35s var(--e-out),background-color .25s,color .25s}
-.qm-tile svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-.qm-tile span{display:block;max-width:100%}
-.qm-tile.qm-sel i{background:#fff;color:#F17F28;transform:translate3d(0,-3px,0);box-shadow:0 8px 18px rgba(0,0,0,.22)}
-.qm-tile:active i{transform:scale(.93)}
-.is-mouse .qm-tile:hover i{background:rgba(255,255,255,.24)}
-.is-mouse .qm-tile.qm-sel:hover i{background:#fff}
-.qm-sheet{position:relative;margin-top:-22px;padding:22px 20px 20px;min-height:204px;border-radius:24px 24px 0 0;background:#fff}
+.qm-sheet{position:relative;margin-top:-22px;padding:24px 20px 22px;min-height:214px;border-radius:24px 24px 0 0;background:#fff}
 .qm-grab{position:absolute;left:50%;top:9px;width:38px;height:4px;margin-left:-19px;border-radius:2px;background:rgba(3,22,36,.16)}
-.qm-sheet-t{font:640 1.4rem/1.1 var(--f-display);letter-spacing:-.02em;color:#005B9B}
+.qm-sheet-t{font:640 1.5rem/1.1 var(--f-display);letter-spacing:-.02em;color:#005B9B}
 .qm-sheet-l{margin-top:8px;font:500 1.0625rem/1.38 var(--f-text);color:#0A1F33}
 .qm-sheet-f{display:inline-block;margin-top:12px;padding:7px 12px;border-radius:12px;background:#FFF1DF;color:#A8480A;font:600 .92rem/1.25 var(--f-text)}
 .qm-sheet>*{transition:opacity .28s ease,transform .45s var(--e-out)}
 .qm-swap .qm-sheet-t,.qm-swap .qm-sheet-l,.qm-swap .qm-sheet-f{opacity:0;transform:translate3d(0,8px,0);transition:none}
-.qm-tip{display:none;font:600 1.0625rem/1.3 var(--f-text);color:var(--text-soft);text-align:center}
+/* the floor: the handset's own reflection, fading into the ground */
+.qm-refl{display:block;width:min(304px,100%);height:92px;margin-top:5px;border-radius:44px 44px 0 0;padding:0;pointer-events:none;background:linear-gradient(180deg,rgba(255,255,255,.75),rgba(255,255,255,.2) 60%,rgba(255,255,255,0)) content-box,linear-gradient(180deg,#0B1622,#0B1622);border:8px solid #0B1622;border-bottom:0;opacity:.5;-webkit-mask-image:linear-gradient(180deg,rgba(0,0,0,.75),rgba(0,0,0,0) 92%);mask-image:linear-gradient(180deg,rgba(0,0,0,.75),rgba(0,0,0,0) 92%)}
 
-/* ---- start, costs, more ---- */
-.qm-info{display:grid;gap:26px}
-.qm-start{display:grid;gap:10px}
-.qm-steps{display:grid;gap:0;counter-reset:none}
-.qm-steps li{display:grid;grid-template-columns:40px 1fr;gap:14px;align-items:center;min-height:52px;border-bottom:1px solid var(--line)}
-.qm-steps li:last-child{border-bottom:0}
-.qm-steps b{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:#F78F21;color:var(--ink);font-size:1.15rem}
-.qm-steps p{font:600 1.0625rem/1.3 var(--f-text)}
-.qm-fees{padding:20px 18px 16px;border-radius:var(--r-m);display:grid;gap:12px}
-.qm-free{display:flex;align-items:center;gap:12px;font:600 1.0625rem/1.3 var(--f-text)}
-.qm-free b{flex:none;display:grid;place-items:center;min-width:58px;height:32px;padding:0 10px;border-radius:999px;background:#fff;color:#005B9B;font:640 .95rem/1 var(--f-display)}
-.qm-fees-h{margin-top:4px;font:600 var(--fs-eyebrow)/1.2 var(--f-text);letter-spacing:.14em;text-transform:uppercase;color:var(--orange)}
-.qm-bands{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.qm-bands li{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:11px 12px;border-radius:12px;background:rgba(255,255,255,.1);font:600 1.0625rem/1 var(--f-text);font-variant-numeric:tabular-nums;white-space:nowrap}
-.qm-bands b{font:640 1.12rem/1 var(--f-display);color:var(--sun)}
+/* the twelve services: one pane, two quiet columns; a lamp marks the one on the phone */
+.qm-ledger{position:relative;margin-top:-58px;padding:18px 18px 8px;border-radius:26px}
+.qm-ledger-h{display:grid;gap:4px;padding-bottom:12px}
+.qm-ledger-h span{font:600 var(--fs-3)/1.1 var(--f-display);letter-spacing:-.025em}
+.qm-ledger-h small{font:500 1rem/1.2 var(--f-text);color:var(--text-soft)}
+.qm-rows{display:grid;grid-template-columns:1fr 1fr;column-gap:18px}
+.qm-rows li{background:radial-gradient(circle,rgba(255,255,255,.34) 0 1px,transparent 1.5px) 0 0/9px 3px repeat-x}
+.qm-row{position:relative;display:flex;align-items:center;gap:10px;width:100%;min-height:50px;padding:3px 0;text-align:left;font:500 1.0625rem/1.15 var(--f-text);color:rgba(255,255,255,.86);transition:color .25s;-webkit-tap-highlight-color:transparent}
+.qm-row i{flex:none;display:grid;place-items:center;width:24px;height:24px;color:rgba(255,255,255,.62);transition:color .25s,transform .4s var(--e-out)}
+.qm-row svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.qm-row.qm-sel{color:#fff;font-weight:600}
+.qm-row.qm-sel i{color:#FFC27A;transform:scale(1.12)}
+.qm-row::after{content:"";flex:none;margin-left:auto;width:7px;height:7px;border-radius:50%;background:var(--lamp);box-shadow:var(--lamp-glow);opacity:0;transform:scale(.3);transition:opacity .3s,transform .45s var(--e-out)}
+.qm-row.qm-sel::after{opacity:1;transform:none}
+.is-mouse .qm-row:hover{color:#fff}
+
+/* ---- 3 · the agent and the four steps ---- */
+.qm-start{position:relative;display:grid}
+.qm-agent{position:relative;margin:0 calc(var(--pad) * -1 + 10px) 0 calc(var(--pad) * -1 + 10px);height:min(98vw,420px);border-radius:30px;overflow:hidden;background:#04304F;box-shadow:0 0 0 1px rgba(255,255,255,.14),0 40px 70px -34px rgba(0,8,18,.9)}
+.qm-agent img{position:absolute;left:0;top:-7%;width:100%;height:114%;object-fit:cover;object-position:50% 26%;will-change:transform}
+.qm-agent::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(3,34,58,.12) 0%,rgba(3,34,58,0) 40%,rgba(4,44,74,.7) 100%);pointer-events:none}
+.qm-steps-p{position:relative;margin:-96px 0 0;padding:20px 20px 8px;border-radius:26px}
+.t-blue .qm-steps-p.glass{background:radial-gradient(circle,rgba(255,200,130,.2) 0 .8px,rgba(255,200,130,0) 1.3px) 0 0/13px 13px,radial-gradient(120% 70% at 18% 0,rgba(120,180,240,.24),rgba(120,180,240,0) 58%),linear-gradient(172deg,rgba(6,52,88,.94),rgba(4,38,66,.92))}
+.qm-steps-p .h3{margin-bottom:6px}
+.qm-steps li{display:grid;grid-template-columns:44px 1fr;gap:10px;align-items:center;min-height:58px;background:radial-gradient(circle,rgba(255,255,255,.34) 0 1px,transparent 1.5px) 0 0/9px 3px repeat-x}
+.qm-steps b{font-size:2.3rem;line-height:1;letter-spacing:-.04em;background:linear-gradient(180deg,#FFF3DC 6%,#FFCF94 34%,#F78F21 78%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:#F78F21}
+.qm-steps p{font:500 1.0625rem/1.3 var(--f-text)}
+
+/* ---- 4 · what it costs ---- */
+.qm-fees{padding:22px 20px 14px;border-radius:26px;display:grid;gap:8px}
+.qm-free{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:18px;padding:4px 0 12px}
+.qm-free .price{font-size:clamp(5rem,26vw,7.4rem);line-height:.86;letter-spacing:-.05em;background:linear-gradient(180deg,#fff 0%,#fff 38%,#BFD9F0 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:#fff}
+.qm-free .price small{font-size:.3em;vertical-align:1.5em;-webkit-text-fill-color:#FFC27A;color:#FFC27A;opacity:1}
+.qm-free span{font:500 1.0625rem/1.35 var(--f-text);color:var(--text-soft)}
+.qm-fees-h{font:600 var(--fs-eyebrow)/1.2 var(--f-text);letter-spacing:.2em;text-transform:uppercase;color:var(--warm);padding-top:14px;background:radial-gradient(circle,rgba(255,255,255,.34) 0 1px,transparent 1.5px) 0 0/9px 3px repeat-x}
+.qm-bands{display:grid;grid-template-columns:1fr 1fr;column-gap:22px}
+.qm-bands li{display:flex;justify-content:space-between;align-items:baseline;gap:8px;min-height:50px;padding-top:12px;font:500 1.0625rem/1 var(--f-text);font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--text-soft);background:radial-gradient(circle,rgba(255,255,255,.26) 0 1px,transparent 1.5px) 0 100%/9px 3px repeat-x}
+.qm-bands b{font-size:1.9rem;line-height:1;color:#FFC27A}
 .qm-fees-n{font-size:1.0625rem;line-height:1.4;color:var(--text-soft)}
-.qm-fees-n a,.qm-biz a{color:#fff;font-weight:600;text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:3px;display:inline-block;padding:4px 0}
-.qm-more{display:grid;gap:14px}
+.qm-fees-n a,.qm-biz a{color:#fff;font-weight:600;text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:3px;display:inline-block;padding:8px 0}
+.qm-more{display:grid;gap:18px;margin-top:-22px}
 .qm-biz{font-size:1.0625rem;line-height:1.5;color:var(--text-soft)}
 .qm-biz b{color:#fff}
-.qm-apps{display:flex;flex-wrap:wrap;gap:10px}
+.qm-apps{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
 .qm-apps .btn{padding-inline:1.2em}
+.qm-care{display:inline-grid;gap:2px;margin-left:auto;min-height:52px;padding:2px 4px;text-align:right}
+.qm-care small{font:600 .7rem/1 var(--f-text);letter-spacing:.2em;text-transform:uppercase;color:var(--warm)}
+.qm-care b{font-size:2.2rem;line-height:.95;color:#fff}
 
-@media (min-width:960px){
-  .qm-rings{--c:calc(50% + 380px) 52%}
-  .qm-grid{grid-template-columns:minmax(0,1fr) minmax(0,400px);grid-template-areas:"head device" "info device";column-gap:clamp(48px,7vw,110px);row-gap:44px;align-items:start}
-  .qm-head{grid-area:head}.qm-info{grid-area:info}
-  .qm-device{grid-area:device;align-self:center;position:sticky;top:calc(var(--hdr-h) + 24px)}
-  .qm-phone{width:372px;padding:10px;border-radius:54px}
-  .qm-screen{border-radius:45px}
-  .qm-top{padding:0 18px 32px}
-  .qm-tiles{gap:14px 6px}
-  .qm-tile{font-size:.84rem;min-height:86px}
-  .qm-tile i{width:58px;height:58px;border-radius:17px}
-  .qm-tile svg{width:28px;height:28px}
-  .qm-sheet{padding:24px 24px 28px;min-height:198px}
-  .qm-logo img{width:180px}
-  .qm-tip{display:block}
-  .qm-info{grid-template-columns:1fr 1fr;gap:34px 40px}
-  .qm-more{grid-column:1/-1}
-  .qm-steps li{min-height:60px}
+@media (min-width:600px) and (max-width:959px){
+  .qm-shot,.qm-agent{margin-inline:0}
+  .qm-shot{height:440px}.qm-agent{height:400px}
+  .qm-ledger,.qm-steps-p{max-width:520px;margin-inline:auto;width:100%}
 }
+@media (min-width:960px){
+  .qm-rings{--c:calc(50% + 330px) 1010px}
+  .qm-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:clamp(40px,5vw,80px);row-gap:clamp(72px,8vw,120px);align-items:center}
+  .qm-hero{grid-column:1/-1;grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);grid-template-areas:"head shot" "code shot";column-gap:clamp(40px,5vw,80px);row-gap:28px;align-items:center}
+  .qm-shot{grid-area:shot;margin:0;height:560px;border-radius:36px}
+  .qm-shot>img{object-position:50% 30%}
+  .qm-shot::after{background:linear-gradient(180deg,rgba(3,34,58,.2) 0%,rgba(3,34,58,0) 30%,rgba(3,34,58,0) 70%,rgba(4,44,74,.4) 100%)}
+  .qm-logo{left:22px;top:22px;padding:12px 18px}.qm-logo img{width:150px}
+  .qm-head{grid-area:head;margin:0;align-self:end}
+  .qm-code{grid-area:code;align-self:start;justify-self:start;padding:20px 30px 22px;column-gap:22px}
+  .qm-code b{font-size:6.4rem}
+  .qm-device{grid-column:1/-1;grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);column-gap:clamp(40px,5vw,80px);align-items:center}
+  .qm-stage{order:2}
+  .qm-phone,.qm-refl{width:340px}
+  .qm-phone{padding:10px;border-radius:54px}.qm-screen{border-radius:45px}
+  .qm-top{padding:0 18px 38px}
+  .qm-sheet{padding:26px 24px 28px;min-height:210px}
+  .qm-ledger{margin:0;padding:28px 32px 16px}
+  .qm-row{min-height:58px;font-size:1.12rem}
+  .qm-start{grid-template-columns:1fr;align-self:stretch}
+  .qm-agent{margin:0;height:100%;min-height:520px;border-radius:36px}
+  .qm-steps-p{position:absolute;left:24px;right:24px;bottom:24px;margin:0;padding:24px 26px 10px}
+  .qm-fees{padding:34px 36px 22px;align-self:stretch;align-content:center}
+  .qm-free .price{font-size:9rem}
+  .qm-bands li{min-height:58px}.qm-bands b{font-size:2.2rem}
+  .qm-more{grid-column:1/-1;margin-top:-40px;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:40px}
+  .qm-biz{max-width:34em}
+}
+@media (prefers-reduced-motion:reduce){.qm-shot>img,.qm-agent img{transform:none!important}}

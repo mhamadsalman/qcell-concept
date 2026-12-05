@@ -185,7 +185,7 @@
 
   /* ---- NO HARD CUTS: where two sections of different grounds meet, the upper one melts into the lower one's top colour (a tall painted feather at its foot)
      and the lower one starts in that same colour (a feather at its head). Paint only, placed once. base.css: .dl-melt ---- */
-  var GROUND = [['fg-sec', '#02131F'], ['px-sec', '#F26722'], ['st', '#031624'], ['mq', '#031A2C'], ['ftr', '#021A2D'], ['t-night', '#021A2D'], ['t-ink', '#031624'],
+  var GROUND = [['fg-sec', '#02131F'], ['st', '#031624'], ['mq', '#031A2C'], ['ftr', '#021A2D'], ['t-night', '#021A2D'], ['t-ink', '#031624'],
     ['t-orange', '#FFB14E'], ['t-paper', '#FFFAF4'], ['t-white', '#FFFFFF'], ['t-blue', '#04304F']];
   function topColour(el) { for (var i = 0; i < GROUND.length; i++) if (el.classList.contains(GROUND[i][0])) return GROUND[i][1]; return null; }
   function feather(hex, up) {
@@ -196,15 +196,37 @@
     var m = d.createElement('i'); m.className = 'dl-melt ' + cls; m.setAttribute('aria-hidden', 'true'); m.style.background = feather(hex, up);
     if (first && host.firstChild) host.insertBefore(m, host.firstChild); else host.appendChild(m);
   }
+  /* ---- LIGHT ON THE TYPE (1206a): marks what the glow file (assets/glow-a.css = his thumbnail bloom, glow-b.css = ours) lights. One read pass at ready.
+     .tg = a light title on a dark ground · .tg-o / .tg-od = an orange key word on dark / on a light ground · .tg-n = a big numeral on dark. ---- */
+  function litType() {
+    function lum(col) { var m = /rgba?\(([\d.]+)[, ]+([\d.]+)[, ]+([\d.]+)/.exec(col || ''); return m ? (0.2126 * m[1] + 0.7152 * m[2] + 0.0722 * m[3]) / 255 : 0; }
+    var marks = [], i, e, cs;
+    var T = d.querySelectorAll('.h-hero,.h1,.h2');
+    for (i = 0; i < T.length; i++) { e = T[i]; if (e.closest('.hero')) continue; cs = W.getComputedStyle(e); if (lum(cs.color) > 0.8) marks.push([e, 'tg']); }
+    var O = d.querySelectorAll('.o');
+    for (i = 0; i < O.length; i++) {
+      e = O[i]; if (e.closest('.hero') || e.closest('.t-orange') && !e.closest('.t-night,.t-ink,.t-blue')) continue;
+      marks.push([e, e.parentNode && lum(W.getComputedStyle(e.parentNode).color) > 0.8 ? 'tg-o' : 'tg-od']);
+    }
+    var N = d.querySelectorAll('.price,.num');
+    for (i = 0; i < N.length; i++) {
+      e = N[i]; cs = W.getComputedStyle(e);
+      if (parseFloat(cs.fontSize) < 40) continue;
+      var c2 = cs.webkitTextFillColor && cs.webkitTextFillColor !== cs.color ? (e.parentNode ? W.getComputedStyle(e.parentNode).color : cs.color) : cs.color;
+      var dark = e.closest('.t-night,.t-ink,.t-blue'), light = e.closest('.t-paper,.t-white,.t-orange,.card');
+      if (dark && (!light || dark.contains(light) === false || light.contains(dark)) && (lum(c2) > 0.45 || cs.webkitTextFillColor !== cs.color)) marks.push([e, 'tg-n']);
+    }
+    for (i = 0; i < marks.length; i++) marks[i][0].classList.add(marks[i][1]);
+  }
   function melts() {
     var list = Array.prototype.slice.call(d.querySelectorAll('main > section, body > footer'));
     for (var i = 0; i < list.length - 1; i++) {
       var a = list[i], b = list[i + 1], hex = topColour(b); if (!hex) continue;
       var stage = a.classList.contains('hero') ? a.querySelector('.pin-stage') : null;
-      if (stage) { var safe = stage.querySelector('.pin-safe'), hm = d.createElement('i'); hm.className = 'dl-melt dl-melt-b dl-melt-in'; hm.style.background = feather(hex, false); stage.insertBefore(hm, safe); }
+      if (stage) { var safe = stage.querySelector('.pin-safe'), hm = d.createElement('i'), pxn = b.classList.contains('px-sec'); hm.className = 'dl-melt dl-melt-b dl-melt-in' + (pxn ? ' dl-melt-short' : ''); hm.style.background = feather(pxn ? '#04304F' : hex, false); stage.insertBefore(hm, safe); }   // the 83 section opens in the hero's own night (its head), so the stage only settles to that one colour
       else if (!b.classList.contains('px-sec')) melt(a, 'dl-melt-b' + (a.classList.contains('qp') ? ' dl-melt-over' : ''), hex, false, false);
       var bst = b.querySelector('.pin-stage');                     // a pinned scene covers its section: its feather lives inside the stage
-      if (b.classList.contains('px-sec')) { if (bst) melt(bst, 'dl-melt-t', a.classList.contains('t-white') ? '#FCF8F3' : '#FFF4E8', true, true); }   // the campaign art rises out of the paper above it
+      if (b.classList.contains('px-sec')) { /* its head paints its own night (24-prefix.css) */ }
       else melt(bst || b, 'dl-melt-t' + (b.classList.contains('qp') ? ' dl-melt-over' : ''), hex, true, true);
     }
   }
@@ -214,6 +236,7 @@
   function boot() {
     isReady = true; vw = W.innerWidth; vhv = W.innerHeight;
     reveal(); offscreen(); try { melts(); } catch (e) { /* the grounds stay as they are */ }
+    try { litType(); } catch (e) { /* the type stays clean */ }
     for (var i = 0; i < readyQ.length; i++) { try { readyQ[i](); } catch (e) { W.console && console.error(e); } }
     readyQ = []; measure();
   }

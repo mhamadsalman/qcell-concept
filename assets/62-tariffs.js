@@ -1,4 +1,4 @@
-/* 62-tariffs.js - the Pre-paid / Post-paid switch and the day bars. All the copy and the rates are in parts/62-tariffs.html. */
+/* 62-tariffs.js - the Pre-paid / Post-paid switch, the day bars and the caller's drift. All the copy and the rates are in parts/62-tariffs.html. */
 (function (W) {
   'use strict';
   var QC = W.QC, d = document; if (!QC) return;
@@ -25,6 +25,9 @@
       var cur = sec.querySelector('.tf-tab[aria-selected="true"]'), nx = cur === tabs[0] ? tabs[1] : tabs[0];
       show(nx.getAttribute('data-tf')); nx.focus();
     });
+    /* depth: the caller drifts inside his circle (transform only) */
+    var shot = sec.querySelector('.tf-shot'), pic = shot && shot.querySelector('img');
+    if (pic && !QC.reduced) QC.through(shot, function (p) { pic.style.transform = 'translate3d(0,' + ((p - .5) * 30).toFixed(1) + 'px,0)'; });
     /* the day bars fill once, when they are seen */
     var hours = sec.querySelector('.tf-hours');
     if (hours) {

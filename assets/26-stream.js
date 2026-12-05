@@ -10,7 +10,7 @@
   }
   if (!window.QC) return;
   QC.ready(function () {
-    var d = document, sec = d.getElementById('stream'); if (!sec) return;
+    var d = document, sec = d.getElementById('radio') || d.getElementById('stream'); if (!sec) return;
     var radio = sec.querySelector('.st-radio'), btn = sec.querySelector('.st-play'), cv = sec.querySelector('.st-eq'), stateEl = sec.querySelector('.st-state');
     if (!radio || !btn || !cv || !stateEl) return;
     var URL_ = radio.getAttribute('data-stream'), audio = null, state = 'idle', loadT = 0, ducked = false;

@@ -3,7 +3,7 @@
    Every glow here is PAINTED (gradients, a grain tile): no backdrop-filter, no live blur. Only transform moves, and only while its section is on screen. */
 
 /* ---- header: a pane of night glass with a hairline of orange light under it ---- */
-.hdr::before{background:linear-gradient(180deg,rgba(3,32,54,.97),rgba(2,26,45,.97));border-bottom:0;box-shadow:0 12px 30px -18px rgba(0,10,20,.8)}
+.hdr::before{background:linear-gradient(180deg,#032036,#021A2D);border-bottom:0;box-shadow:0 12px 30px -18px rgba(0,10,20,.8)}
 .hdr::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;background:linear-gradient(90deg,rgba(250,141,37,0),rgba(250,141,37,.55) 30%,rgba(255,203,0,.5) 50%,rgba(250,141,37,.55) 70%,rgba(250,141,37,0));opacity:0;transition:opacity .35s;pointer-events:none}
 .hdr-solid::after,.menu-open .hdr::after{opacity:1}
 .snd,.hdr-menu{height:42px;min-width:42px;background:linear-gradient(180deg,rgba(255,255,255,.1),rgba(255,255,255,.04));border:1px solid rgba(255,255,255,.14);box-shadow:inset 0 1px 0 rgba(255,255,255,.1)}
@@ -20,10 +20,11 @@
 /* ---- the phone bar: a floating pane; orange is its light, not its paint ---- */
 @media (max-width:859px){
   .bar{left:10px;right:10px;bottom:calc(10px + var(--safe-b));padding:6px;gap:6px;border-radius:22px;border:1px solid rgba(255,255,255,.12);border-top-color:rgba(255,255,255,.2);
-    background:linear-gradient(180deg,rgba(10,50,82,.97),rgba(3,26,44,.97));box-shadow:0 18px 36px -14px rgba(0,10,20,.75),0 2px 6px rgba(0,10,20,.3);transform:translate3d(0,150%,0)}
+    background:linear-gradient(180deg,#0A3252,#031A2C);box-shadow:0 18px 36px -14px rgba(0,10,20,.75),0 2px 6px rgba(0,10,20,.3);transform:translate3d(0,150%,0)}
   .bar a{min-height:46px;border-radius:16px;background:none;font-weight:600;font-size:.98rem;color:rgba(255,255,255,.92)}
   .bar a.bar-main{background:linear-gradient(180deg,rgba(250,141,37,.24),rgba(250,141,37,.1));color:#FFC27A;box-shadow:inset 0 0 0 1px rgba(250,141,37,.55),inset 0 1px 0 rgba(255,214,150,.35),0 0 22px -4px rgba(250,141,37,.55)}
   .bar small{font-weight:500;opacity:.7}
+  .bar::before{content:"";position:absolute;z-index:-1;left:-11px;right:-11px;top:-26px;bottom:calc(-11px - var(--safe-b));background:linear-gradient(180deg,rgba(2,19,31,0) 0,rgba(2,19,31,.5) 34%,rgba(2,19,31,.9) 70%,#02131F 100%);pointer-events:none}   /* the bar closes the screen: nothing peeks out under it */
   .ftr{padding-bottom:calc(92px + var(--safe-b))}
 }
 
@@ -44,10 +45,6 @@
 @media (prefers-reduced-motion:reduce){.bd-sky::before,.bd-sky::after,.hp::before,.hp::after{animation:none}}
 
 /* ---- 5G: QCell's own campaign picture, standing in its own light ---- */
-.fg-pic{position:relative;width:calc(100% + var(--pad));margin:-6px calc(var(--pad) * -1) -18px 0;justify-self:stretch}
-.fg-pic::before{content:"";position:absolute;inset:-8% 0 -6% 8%;background:radial-gradient(closest-side,rgba(250,141,37,.34),rgba(27,117,187,.16) 58%,rgba(27,117,187,0) 100%);pointer-events:none}
-.fg-pic img{position:relative;width:100%;height:auto;-webkit-mask-image:linear-gradient(180deg,#000 72%,transparent 100%);mask-image:linear-gradient(180deg,#000 72%,transparent 100%)}
-@media (min-width:960px){.fg-pic{width:min(100%,560px);margin:8px 0 0}}
 
 /* ---- firsts: the 2026 card shows the house itself ---- */
 .fi-pic{flex:1 1 0!important;min-height:0;height:0;width:100%;max-height:230px;object-fit:cover;object-position:50% 40%;border-radius:16px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.16),0 18px 34px -18px rgba(0,0,0,.6);margin-block:4px}
@@ -61,32 +58,14 @@
 .fi-yo{-webkit-text-stroke-width:1px}
 
 /* ================= build 1205b: everything basic rebuilt in DOT LIGHT ================= */
-/* ---- hero title: his point 1. The white line blooms cool, the orange line is the light source. ---- */
-.hero-title{text-shadow:none}
-.hero-title .o{text-shadow:0 0 1px rgba(255,190,120,.55),0 0 2px rgba(250,141,37,.35)}
-/* ---- the firsts pane: the one glass, with embossed numerals and a contact shadow ---- */
-.hero-proof::before{background:
-    linear-gradient(115deg,rgba(255,255,255,0) 58%,rgba(255,255,255,.3) 68%,rgba(255,255,255,.06) 74%,rgba(255,255,255,0) 84%),
-    radial-gradient(circle,rgba(255,255,255,.6) 0 .8px,rgba(255,255,255,0) 1.3px) 0 0/13px 13px,
-    radial-gradient(120% 70% at 18% 0,rgba(255,255,255,.85),rgba(255,255,255,0) 58%),
-    linear-gradient(172deg,rgba(255,255,255,.5),rgba(255,255,255,.14) 52%,rgba(255,255,255,.3));
-  border:1px solid rgba(255,255,255,.8);
-  box-shadow:inset 0 2px 0 #fff,inset 0 0 0 1px rgba(255,255,255,.25),inset 0 -26px 36px -18px rgba(170,60,0,.34),0 30px 40px -28px rgba(120,26,0,.85),0 70px 90px -50px rgba(120,26,0,.6)}
-.hero-proof b,.hero-proof em{text-shadow:0 1px 0 rgba(255,255,255,.6),0 -1px 0 rgba(120,40,0,.2)}
-.hero-proof>span+span{border-top:0;background:radial-gradient(circle,rgba(3,22,36,.5) 0 1.1px,transparent 1.6px) 0 0/10px 3px repeat-x}
 /* ---- lit surfaces: the active choice is always white-hot orange ---- */
-.fg-picked,.hm-tier.hm-sel,.fg-go,.hm-tab.hm-sel,.bd-tabs-thumb,.bd-ussd,.fg-done .fg-clock{background:var(--lit)}
-.fg-picked,.hm-tier.hm-sel,.hm-tab.hm-sel,.bd-tabs-thumb{box-shadow:var(--lit-glow)}
-.hm-tab.hm-sel{color:var(--ink)}
+.fg-go,.bd-tabs-thumb,.bd-ussd,.fg-done .fg-clock{background:var(--lit)}
+.fg-picked .fg-plan-v{background:none;-webkit-text-fill-color:currentColor}
+.bd-tabs-thumb{box-shadow:var(--lit-glow)}
 .bd-tab[aria-selected="true"],.is-mouse .bd-tab[aria-selected="true"]:hover{color:var(--ink)}
 .bd-ussd{color:var(--ink);box-shadow:var(--lit-glow)}
-.hm-tier{background:linear-gradient(180deg,#fff,#FFF6EA);box-shadow:inset 0 0 0 1px rgba(3,22,36,.1),inset 0 1.5px 0 #fff,0 8px 14px -10px rgba(150,70,10,.5)}
-.hm-tabs,.hm-panel{background:radial-gradient(circle,rgba(3,22,36,.05) 0 .8px,rgba(3,22,36,0) 1.3px) 0 0/13px 13px,linear-gradient(180deg,#fff,#FFF8EF);box-shadow:inset 0 1.5px 0 #fff,inset 0 -18px 28px -18px rgba(250,141,37,.16),0 26px 44px -26px rgba(150,70,10,.5)}
-.hm-pr .price{background:linear-gradient(180deg,#FFAE4A 0%,#FA8D25 46%,#F26529 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
-.hm-pr-2 .price{background:none;-webkit-text-fill-color:currentColor}
-.hm-tiers-facts::before{background:var(--lamp);box-shadow:var(--lamp-glow)}
 /* ---- lamps for every bullet ---- */
-.mq-row li::before,.fg-list li::before,.fg-places li::before,.menu-list a::after,.sh-card-k i{background:var(--lamp);box-shadow:var(--lamp-glow)}
+.mq-row li::before,.fg-places li::before,.menu-list a::after{background:var(--lamp);box-shadow:var(--lamp-glow)}
 .menu-list a::after{transform:none;opacity:1;width:7px;height:7px}
 @media (max-width:859px){.bar a.bar-main::before{content:"";flex:none;width:8px;height:8px;border-radius:50%;background:var(--lamp);box-shadow:var(--lamp-glow)}}
 .chip{border:0;background:linear-gradient(180deg,rgba(255,255,255,.12),rgba(255,255,255,.04));box-shadow:inset 0 0 0 1px var(--line)}
@@ -96,26 +75,15 @@
 .fg-hz{position:absolute;left:0;right:0;top:150px;height:520px;background:url(dl-night.webp) center top/max(100%,820px) auto no-repeat;will-change:transform}
 .fg-sec::after{content:"";position:absolute;left:0;right:0;bottom:0;height:520px;background:url(dl-night.webp) center bottom/max(100%,760px) auto no-repeat;pointer-events:none}
 .fg-sec>.wrap{position:relative;z-index:1}
-.fg-pic::before{inset:-4% 0 2% 10%;background:radial-gradient(closest-side,rgba(255,236,205,.42),rgba(250,141,37,.24) 44%,rgba(27,117,187,.1) 72%,rgba(27,117,187,0) 100%)}
 .fg-go{color:var(--ink);box-shadow:inset 0 2px 0 rgba(255,255,255,.7),0 0 0 1px rgba(255,217,160,.5),0 0 30px rgba(250,141,37,.75),0 0 90px rgba(250,141,37,.42)}
 .fg-core::after{content:"";position:absolute;inset:7%;border-radius:50%;border:3px dotted rgba(255,196,120,.8);animation:dl-turn 50s linear infinite;pointer-events:none;transition:opacity .4s}
 .fg-run .fg-core::after,.fg-done .fg-core::after{opacity:.25}
 .fg-v,.fi-yf,.hp-111-n,.fg-plan-v{background:linear-gradient(180deg,#fff 0%,#fff 34%,#C9DCF0 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;text-shadow:none}
-.fg-picked .fg-plan-v{background:none;-webkit-text-fill-color:currentColor}
-.fg-plan,.fg-card,.fg-buy{background:
-    radial-gradient(circle,rgba(255,200,130,.2) 0 .8px,rgba(255,200,130,0) 1.3px) 0 0/13px 13px,
-    radial-gradient(120% 70% at 18% 0,rgba(120,180,240,.2),rgba(120,180,240,0) 58%),
-    linear-gradient(172deg,rgba(255,255,255,.12),rgba(255,255,255,.03) 52%,rgba(255,255,255,.06));
-  border:1px solid rgba(255,255,255,.14);border-top-color:rgba(255,236,205,.5);
-  box-shadow:inset 0 1px 0 rgba(255,243,220,.3),inset 0 -22px 34px -18px rgba(250,141,37,.18),0 30px 50px -28px rgba(0,8,18,.9)}
-.fg-plan.fg-picked{background:var(--lit);border-color:transparent;color:var(--ink);box-shadow:var(--lit-glow)}
-.fg-buy-p{background:linear-gradient(180deg,#FFF3DC 6%,#FFCF94 30%,#FA8D25 70%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
 /* the 14 places: a constellation of lamps on dotted lines, not grey chips */
 .fg-places{display:grid;grid-template-columns:1fr 1fr;gap:0 18px}
 .fg-places li{display:flex;min-height:44px;padding:0;border-radius:0;background:radial-gradient(circle,rgba(255,255,255,.3) 0 1px,transparent 1.5px) 0 100%/9px 3px repeat-x;font-weight:500;gap:11px}
 .fg-places li::before{width:7px;height:7px}
 .fg-note{border-top:0;background:radial-gradient(circle,rgba(255,255,255,.3) 0 1px,transparent 1.5px) 0 0/9px 3px repeat-x}
-.fg-router-img{background:radial-gradient(closest-side,rgba(255,236,205,.4),rgba(250,141,37,.2) 52%,rgba(250,141,37,0) 100%)}
 @media (min-width:960px){.fg-places{grid-template-columns:1fr 1fr 1fr}}
 
 /* ---- the Q dial, futuristic: a halo of light dots, a living orb of the logo's dots, a core of night glass, a tail of light ---- */
@@ -138,8 +106,6 @@
 .bd-price{color:#fff;background:none;text-shadow:none}
 .bd-ci{background:linear-gradient(180deg,#fff 18%,#FFE9C8 62%,#FFC98A 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
 
-.hm-pr .price,.fg-buy-p{background:linear-gradient(180deg,#FFE0A8 0%,#FFB45E 30%,#FA8D25 62%,#F26529 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;text-shadow:none}
-.hm-pr-2 .price{background:linear-gradient(180deg,#1B75BB 0%,#053961 70%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;text-shadow:none}
 .bd-kicker{color:var(--warm);opacity:1}
 .bd-gets{font-weight:600}
 .bd-valid{opacity:.76}
@@ -148,18 +114,7 @@
 
 /* ================= build 1205d ================= */
 /* the hero's end frame: the app QCell is promoting now, on the same glass */
-.hero-proof.hero-app{font-size:clamp(2rem,9.5vw,4.2rem);width:min(86vw,560px)}
-.hero-proof.hero-app i{font-size:.24em;transform:translateY(-.7em)}
-.hero-proof-s{max-width:26em;font:500 clamp(.92rem,1.3vw,1.02rem)/1.4 var(--f-text);color:rgba(3,22,36,.78);opacity:0;transform:translate3d(0,10px,0);transition:opacity .7s var(--e-out) .5s,transform .9s var(--e-out) .5s}
-.hdr-flood .hero-proof-s{opacity:1;transform:none}
-@media (min-width:700px) and (min-aspect-ratio:1/1){.hero-proof.hero-app{font-size:clamp(2.4rem,min(4.6vw,9.4vh),4.6rem);width:min(46vw,640px)}}
 /* the app section, now second: the gift and the stores up front */
-.st-gift{display:flex;align-items:center;gap:14px;padding:14px 16px;border-radius:20px;background:radial-gradient(circle,rgba(255,200,130,.2) 0 .8px,rgba(255,200,130,0) 1.3px) 0 0/13px 13px,linear-gradient(172deg,rgba(255,255,255,.12),rgba(255,255,255,.03) 52%,rgba(255,255,255,.06));border:1px solid rgba(255,255,255,.14);border-top-color:rgba(255,236,205,.5);box-shadow:inset 0 1px 0 rgba(255,243,220,.3),inset 0 -22px 34px -18px rgba(250,141,37,.18)}
-.st-gift b{flex:none;font-size:clamp(2rem,9vw,2.8rem);line-height:1;background:linear-gradient(180deg,#FFE0A8 0%,#FFB45E 30%,#FA8D25 62%,#F26529 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
-.st-gift span{font-size:1.06rem;line-height:1.35;color:#fff}
-.st-gift small{display:block;font-size:.9rem;color:rgba(255,255,255,.66);margin-top:2px}
-.st-stores-top{display:flex;gap:10px;flex-wrap:wrap}
-@media (max-width:959px){.st-head{order:1}.st-app{order:2}.st-radio{order:3}}
 /* the firsts ledger, as it was, now opening the firsts timeline */
 .lg-wrap{display:grid;justify-items:center;gap:clamp(14px,2.2vw,26px);text-align:center}
 .lg-k{font:600 clamp(.74rem,1.05vw,.9rem)/1.2 var(--f-text);letter-spacing:.26em;text-transform:uppercase;display:inline-flex;align-items:center;gap:.7em;color:var(--ink)}
@@ -186,6 +141,4 @@
 .qp-oops span{font:500 1.12rem/1.3 var(--f-text);color:rgba(255,255,255,.72);opacity:0;transform:translate3d(0,8px,0);transition:opacity .6s var(--e-out),transform .8s var(--e-out)}
 .qp-o1 .qp-oops b,.qp-o2 .qp-oops span{opacity:1;transform:none}
 .qp-local .qp-oops{top:14px}
-.px-83{overflow:visible}
 .sec.lg{padding-bottom:calc(var(--sec-y,72px) + 96px)}   /* the pane's shadow dies before the section melts into the night below */
-.px-stage::after{content:"";position:absolute;left:0;right:0;bottom:0;height:170px;z-index:6;pointer-events:none;background:linear-gradient(180deg,rgba(255,250,244,0) 0%,rgba(255,250,244,.16) 30%,rgba(255,250,244,.5) 58%,rgba(255,250,244,.86) 84%,#FFFAF4 100%)}   /* the campaign art melts into the paper under it: no hard cut inside the section either */

@@ -11,6 +11,10 @@
       k.osc(t, 'sine', 500, 840, 0.07, 0.003, 0.22, 0.12, o.pan || 0);
       k.bell(t + 0.05, 1318.5, 0.09, 1.1, o.pan || 0);
     });
+    QSound.define('sh-fold', function (k, t, o) {         // a list unfolding: paper, then one low note (higher when it closes)
+      k.noise(t, 0.09, 'bandpass', 1400, 2600, 1.2, 0.07, 0.01);
+      k.osc(t + 0.02, 'sine', o.up ? 392 : 523, o.up ? 523 : 392, 0.12, 0.006, 0.12, 0.14);
+    });
     QSound.define('sh-ink', function (k, t) {             // the line being drawn: one long quiet stroke, left to right
       k.noise(t, 0.8, 'bandpass', 800, 2400, 0.9, 0.06, 0.3, -0.35);
       k.noise(t + 0.3, 0.75, 'bandpass', 1300, 3000, 1.1, 0.045, 0.3, 0.35);
@@ -23,7 +27,7 @@
     var dots = [].slice.call(sec.querySelectorAll('.sh-dot'));
     var rows = [].slice.call(sec.querySelectorAll('.sh-row'));
     var card = sec.querySelector('.sh-card'), zoom = sec.querySelector('.sh-zoom');
-    var list = sec.querySelector('.sh-list'), tabs = [].slice.call(sec.querySelectorAll('.sh-tab')), groups = [].slice.call(sec.querySelectorAll('.sh-group'));
+    var list = sec.querySelector('.sh-list'), accs = [].slice.call(sec.querySelectorAll('.sh-acc')), groups = [].slice.call(sec.querySelectorAll('.sh-group'));
     if (!card) return;
     var el = {
       k: card.querySelector('.sh-k'), n: card.querySelector('.sh-card-n'), a: card.querySelector('.sh-card-a'),
@@ -42,9 +46,11 @@
       }
       return null;
     }
-    function setGroup(g) {
-      for (var i = 0; i < tabs.length; i++) { var on = tabs[i].getAttribute('data-g') === g; tabs[i].classList.toggle('sh-tab-cur', on); tabs[i].setAttribute('aria-selected', on ? 'true' : 'false'); }
-      for (var j = 0; j < groups.length; j++) groups[j].classList.toggle('sh-group-cur', groups[j].getAttribute('data-g') === g);
+    /* the two areas fold: a tap on a head opens or closes its list (the other stays as it is) */
+    function fold(group, open) {
+      group.classList.toggle('sh-group-cur', open);
+      var b = group.querySelector('.sh-acc'); if (b) b.setAttribute('aria-expanded', open ? 'true' : 'false');
+      QC.measure();                                         // the page changed height: every scene below re-measures
     }
     function select(id, how) {
       var s = info(id); if (!s) return;
@@ -57,7 +63,6 @@
         card.classList.remove('sh-swap'); void card.offsetWidth; card.classList.add('sh-swap');
         cur = id;
       }
-      if (how !== 'list') setGroup(s.g);
       if (how) QC.sfx('sh-pin', { pan: how.pan || 0 });
     }
 
@@ -84,8 +89,14 @@
       r.addEventListener('click', function (ev) { if (ev.target.closest && ev.target.closest('a')) return; select(r.getAttribute('data-id'), 'list'); });
       if (!QC.touch) r.addEventListener('mouseenter', function () { select(r.getAttribute('data-id'), null); });
     });
-    tabs.forEach(function (t) { t.addEventListener('click', function () { setGroup(t.getAttribute('data-g')); }); });
-    if (list && tabs.length) list.classList.add('sh-tabbed');
+    accs.forEach(function (b) {
+      b.addEventListener('click', function () { var g = b.closest('.sh-group'), open = !g.classList.contains('sh-group-cur'); fold(g, open); QC.sfx('sh-fold', { up: open }); });
+    });
+    if (list && accs.length) list.classList.add('sh-folds');
+
+    // depth: the Customer Care front drifts behind its pane of glass (transform only)
+    var shot = sec.querySelector('.sh-shot'), pic = shot && shot.querySelector('img');
+    if (pic && !QC.reduced) QC.through(shot, function (p) { pic.style.transform = 'translate3d(0,' + ((p - .5) * 40).toFixed(1) + 'px,0)'; });
 
     // the drawing starts when a map is really on screen
     var sung = false;

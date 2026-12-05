@@ -1,0 +1,12 @@
+/* glow-a.css - TYPE GLOW, VERSION A = HIS YOUTUBE THUMBNAIL GLOW (YouTube LIBRARY: thumbnail-look-white-glow-bloom · THUMBTEXT-MASTER, THE BLOOM).
+   White glow only, no colour: the sharp word (warm white #F3F0E6) over two blurred copies of itself - tight r4 at 100%, wide r10 at 80%,
+   per 130 px of letter height - at his GLOW AMOUNT (80%: his hand 77-87). Here a letter is .70 em tall, so the two blurs are
+   sigma .0215 em and .054 em (a text-shadow blur is 2 sigma: .043 em and .108 em), alphas .80 and .64. Scales with every size by itself.
+   .tg = a light title on a dark ground · .tg-o = an orange key word on dark · .tg-n = a big numeral on dark (core.js marks them at ready;
+   the hero's own lines are named here so the first paint already has its light). A gradient-filled word takes the same bloom as
+   filter:drop-shadow (a text-shadow would paint over the fill). On paper a white glow cannot show: ink titles stay clean. */
+.hero-title,.hero-83-t{color:#F3F0E6;letter-spacing:-.04em}
+.tg{letter-spacing:-.032em}                               /* a bloom needs air between the letters: his thumbnails are never set this tight */
+.hero-title,.hero-83-t,.ftr-slogan,.tg{text-shadow:0 0 .043em rgba(255,255,255,.8),0 0 .108em rgba(255,255,255,.64)}
+.hero-title .o,.hero-83-t .o,.ftr-slogan span,.o.tg-o,.tg-n{text-shadow:none;filter:drop-shadow(0 0 .0215em rgba(255,255,255,.8)) drop-shadow(0 0 .054em rgba(255,255,255,.64))}
+.t-orange .o{text-shadow:0 0 .043em rgba(255,255,255,.8),0 0 .108em rgba(255,255,255,.64);filter:none}

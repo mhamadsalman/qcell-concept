@@ -1,4 +1,4 @@
-/* 20-hero.css - THE ORB (prefix: hero-). The first paint is this file alone: the night ground, nothing else.
+/* 20-hero.css - THE ORB, a lit 3D scene since 1206a (prefix: hero-). The first paint is this file alone: the night ground, nothing else.
    The canvas, the words and the proof line come in over it; the scroll (20-hero.js) only ever sets transform and opacity. */
 .hero{background:#021E33}
 .hero-stage{background:radial-gradient(120% 70% at 50% 36%,rgba(11,79,134,.42) 0,rgba(11,79,134,0) 62%),linear-gradient(180deg,#021E33 0%,#032B49 58%,#053961 100%)}
@@ -7,7 +7,7 @@
 .hero-fb{position:absolute;left:0;top:0;width:10px;height:10px;display:none;will-change:transform;pointer-events:none}
 .hero-nogl .hero-fb{display:block}
 .hero-nogl .hero-cv{display:none}
-.hero-end{position:absolute;inset:0;background:var(--grad-orange);opacity:0;will-change:opacity;pointer-events:none}
+.hero-end{position:absolute;inset:0;background:radial-gradient(60% 40% at 50% 34%,rgba(250,141,37,.3),rgba(250,141,37,0) 70%),url(../img/20-hero/83.webp) 50% 30%/min(92vw,620px) auto no-repeat,linear-gradient(180deg,#021E33,#053961);opacity:0;will-change:opacity;pointer-events:none}
 .hero-orbcv{display:block;width:100%;height:100%}
 
 /* ---- the words: phone = the bottom of the screen, under the orb ---- */
@@ -17,11 +17,12 @@
 .hero-g1,.hero-g2{display:grid;justify-items:start;will-change:transform,opacity}
 .hero-g1{gap:14px}
 .hero-g2{gap:20px}
-.hero-title{font-size:clamp(2.6rem,13.1vw,6rem);white-space:nowrap;color:#fff}
+.hero-title,.hero-83-t{font-size:clamp(2.7rem,14.3vw,6rem);white-space:nowrap;color:#fff;letter-spacing:-.055em;line-height:.9;font-weight:680}
 .hero-title .hero-w{display:inline-block}
 .hero-lead{color:rgba(255,255,255,.84);max-width:30em}
 .hero-cta{display:flex;align-items:center;gap:10px;width:100%;pointer-events:auto}
 .hero-cta .btn{min-height:54px;padding-inline:1.35em}
+.hero-cta2{display:none}
 .hero-cta .btn-ghost{border-color:rgba(255,255,255,.34);background:rgba(2,30,51,.35)}
 .hero-gone .hero-words{visibility:hidden}
 
@@ -31,63 +32,51 @@
 @keyframes hero-in{from{opacity:0;transform:translate3d(0,26px,0)}to{opacity:1;transform:none}}
 .is-still .hero-w{animation:none}
 
-/* the scroll cue: three dots falling (dots are the site's vocabulary) */
-.hero-cue{margin-left:auto;display:grid;gap:5px;padding:4px 6px;will-change:opacity}
-.hero-cue i{display:block;width:5px;height:5px;border-radius:50%;background:var(--orange);animation:hero-cue 1.8s ease-in-out infinite}
-.hero-cue i:nth-child(2){animation-delay:.22s}.hero-cue i:nth-child(3){animation-delay:.44s}
-@keyframes hero-cue{0%,100%{opacity:.18;transform:translate3d(0,-2px,0)}45%{opacity:1;transform:translate3d(0,2px,0)}}
+/* THE SCROLL CUE (1206a): a column of dots with one lamp falling through it like a signal + "Scroll" in small caps.
+   It arrives 1.5 s after load and leaves for good on the first move (.hero-moved, set by 20-hero.js). The 83 frame carries its twin. */
+.hero-scroll{margin-left:auto;display:inline-flex;align-items:center;gap:11px;padding:2px 4px 2px 0;opacity:0;animation:hero-cue-in .9s var(--e-out) 1.5s forwards;pointer-events:none}
+.hero-scroll b{font:600 .7rem/1 var(--f-text);letter-spacing:.34em;text-transform:uppercase;color:rgba(255,255,255,.82)}
+.hero-scroll i{position:relative;display:block;width:7px;height:45px;background:radial-gradient(circle,rgba(255,196,128,.55) 0 1.5px,rgba(255,196,128,0) 2.1px) 50% 0/7px 9px repeat-y}
+.hero-scroll i::after{content:"";position:absolute;left:0;top:0;width:7px;height:7px;border-radius:50%;background:var(--lamp);box-shadow:var(--lamp-glow);animation:hero-fall 1.7s cubic-bezier(.5,0,.6,1) infinite}
+@keyframes hero-cue-in{from{opacity:0;transform:translate3d(0,-8px,0)}to{opacity:1;transform:none}}
+@keyframes hero-fall{0%{transform:translate3d(0,-3px,0);opacity:0}16%{opacity:1}78%{opacity:1}100%{transform:translate3d(0,39px,0);opacity:0}}
+.hero-moved .hero-words .hero-scroll{animation:none;opacity:0}
+.is-still .hero-scroll{animation:none;opacity:1}
 
-/* ---- the proof line: ink on the orange flood ---- */
-.hero-proofbox{position:absolute;inset:0;display:grid;align-content:center;justify-items:center;text-align:center;gap:clamp(14px,2.2vw,26px);padding:var(--hdr-h) var(--pad) clamp(28px,6vh,64px);color:var(--ink)}
-.hero-proof-k{font:600 clamp(.84rem,1.2vw,1rem)/1.2 var(--f-text);letter-spacing:.2em;text-transform:uppercase;display:inline-flex;align-items:center;gap:.7em;opacity:0;will-change:transform,opacity}
-.hero-proof-k::before,.hero-proof-k::after{content:"";width:.5em;height:.5em;border-radius:50%;background:currentColor}
-.hero-proof{font:640 clamp(2.5rem,11.4vw,7.2rem)/.93 var(--f-display);letter-spacing:-.045em;max-width:min(12.5em,1180px);text-wrap:balance;opacity:0}
-.hero-proof.hero-split{opacity:1}
-.hero .hero-proof .o{color:#fff}
-.hero-pw{display:inline-block;opacity:0;will-change:transform,opacity}
+/* ---- the end frame: the orb's beads have landed as the 83; its words stand where the first words stood ---- */
+.hero-83{position:absolute;z-index:0;left:0;right:0;bottom:0;padding:0 var(--pad) calc(22px + var(--safe-b));display:grid;justify-items:start;gap:14px;visibility:hidden}
+.hero-landed .hero-83{visibility:visible}
+.hero-83 .hero-lead{max-width:30em}
+.hero-83 .eyebrow{display:inline-flex}
+.hero-l{display:inline-block;opacity:0;transform:translate3d(0,22px,0);transition:opacity .25s linear,transform .25s linear}
+.hero-landed .hero-l{opacity:1;transform:none;transition:opacity .8s var(--e-out),transform .95s var(--e-out)}
+.hero-landed .hero-l2{transition-delay:.08s}.hero-landed .hero-l3{transition-delay:.2s}.hero-landed .hero-l4{transition-delay:.34s}.hero-landed .hero-l5{transition-delay:1.1s}
+.hero-83 .hero-scroll{margin-left:0;animation:none}
+.hero-83 .hero-scroll2{position:absolute;right:var(--pad);top:-30px}
 
 /* ---- 1440: words left, the orb large on the right ---- */
 @media (min-width:700px) and (min-aspect-ratio:1/1){
   .hero-scrim{display:none}
-  .hero-words{top:0;right:auto;width:min(60vw,900px);padding:var(--hdr-h) 0 0 clamp(40px,6.6vw,112px);align-content:center;gap:26px}
+  .hero-words,.hero-83{top:0;right:auto;width:min(60vw,900px);padding:var(--hdr-h) 0 0 clamp(40px,6.6vw,112px);align-content:center;gap:26px}
   .hero-g1{gap:22px}
   .hero-g2{gap:30px}
-  .hero-title{font-size:clamp(2.4rem,min(7.2vw,14.5vh),8.4rem)}
+  .hero-title,.hero-83-t{font-size:clamp(2.4rem,min(7.4vw,14.8vh),8.6rem)}
   .hero-lead{max-width:min(23em,31vw);font-size:clamp(1.06rem,1.5vw,1.45rem)}
   .hero-cta{gap:14px;width:auto}
   .hero-cta .btn{min-height:58px;padding-inline:1.7em;font-size:1.08rem}
-  .hero-cue{margin-left:8px}
+  .hero-cta2{display:inline-flex}
+  .hero-scroll{margin-left:18px}
+  .hero-83 .hero-scroll2{position:static}
 }
 @media (max-height:560px) and (max-aspect-ratio:1/1){
   .hero-lead{display:none}
 }
 @media (max-height:520px) and (min-aspect-ratio:1/1){
-  .hero-words{gap:14px;padding-top:calc(var(--hdr-h) - 8px)}
+  .hero-words,.hero-83{gap:14px;padding-top:calc(var(--hdr-h) - 8px)}
   .hero-g1{gap:10px}.hero-g2{gap:14px}
   .hero-cta .btn{min-height:48px;font-size:1rem}
 }
 @media (prefers-reduced-motion:reduce){
-  .hero-cue i{animation:none;opacity:.7}
+  .hero-scroll i::after{animation:none;opacity:1}
+  .hero-scroll{animation:none;opacity:1}
 }
-.hero-proof span{display:inline-block;white-space:nowrap}
-.hero-ink{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:0}
-.hero-proof>span{display:block}
-
-/* ---- 1205a: the second screen is a set-piece. The three firsts stand as a ledger on a pane of glass lit by the orange (painted glass: no live blur) ---- */
-.hero-end{background:radial-gradient(70% 50% at 78% 20%,rgba(255,214,120,.6),rgba(255,203,0,0) 70%),radial-gradient(80% 60% at 10% 86%,rgba(196,48,6,.55),rgba(196,48,6,0) 70%),linear-gradient(168deg,#FA962E,#F57A22 42%,#EA5A1A)}
-.hero-proof-k{font-weight:600;letter-spacing:.26em;font-size:clamp(.74rem,1.05vw,.9rem)}
-.hero-proof-k::before,.hero-proof-k::after{width:.42em;height:.42em}
-.hero-proof{position:relative;z-index:0;width:min(84vw,600px);max-width:none;font-size:clamp(2.7rem,14.4vw,5.9rem);line-height:1;font-weight:680;letter-spacing:-.05em;text-wrap:normal;padding:.1em 0}
-.hero-proof::before{content:"";position:absolute;z-index:-1;inset:-.18em -.42em -.14em;border-radius:.52em;
-  background:radial-gradient(120% 80% at 20% 0,rgba(255,255,255,.5) 0,rgba(255,255,255,0) 55%),linear-gradient(160deg,rgba(255,255,255,.3),rgba(255,255,255,.08) 52%,rgba(255,255,255,.2));
-  border:1px solid rgba(255,255,255,.5);box-shadow:inset 0 1px 0 rgba(255,255,255,.85),inset 0 -1px 0 rgba(255,255,255,.25),0 44px 70px -34px rgba(110,26,0,.7),0 6px 14px rgba(110,26,0,.1);
-  opacity:0;transform:translate3d(0,22px,0) scale(.97);transition:opacity .7s var(--e-out),transform .9s var(--e-out)}
-.hdr-flood .hero-proof::before{opacity:1;transform:none}
-.hero-proof>span{display:flex;align-items:baseline;justify-content:space-between;gap:.2em;padding:.13em 0 .1em;white-space:nowrap}
-.hero-proof>span+span{border-top:1px solid rgba(3,22,36,.2)}
-.hero-proof b{font-weight:680}
-.hero-proof i{font:500 .2em/1 var(--f-text);font-style:normal;letter-spacing:.24em;text-transform:uppercase;opacity:.7;transform:translateY(-.9em)}
-.hero-proof em{font-style:normal;font-weight:500;letter-spacing:-.055em}
-.hero-title{font-weight:680}
-.hero-lead{font-weight:400}
-@media (min-width:700px) and (min-aspect-ratio:1/1){.hero-proof{font-size:clamp(3.4rem,min(7vw,13.6vh),6.6rem);width:min(46vw,660px)}}

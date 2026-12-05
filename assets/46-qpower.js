@@ -19,9 +19,14 @@
       k.bell(t + 1.0, 880, .1, 1.2, 0);
     });
   }
+    if (window.QSound && QSound.define) QSound.define('qp-dial', function (k, t) { k.osc(t, 'sine', 941, 941, .07, .004, .1, .05); k.osc(t, 'sine', 1209, 1209, .07, .004, .08, .05); k.osc(t + .1, 'sine', 697, 697, .07, .004, .1, .05); k.osc(t + .1, 'sine', 1477, 1477, .07, .004, .08, .05); });
   if (!window.QC) return;
   QC.ready(function () {
     var d = document, root = d.documentElement, sec = d.getElementById('qpower'); if (!sec) return;
+    var numA = sec.querySelector('.qp-num'); if (numA) numA.addEventListener('click', function () { QC.sfx('qp-dial'); });
+    /* depth: the picture of the room drifts behind the lamps and the phone (transform only; it is a sibling of the phone, never its ancestor) */
+    var pic = sec.querySelector('.qp-pic'), stg = sec.querySelector('.qp-stage');
+    if (pic && stg && !QC.reduced) QC.through(stg, function (p) { pic.style.transform = 'translate3d(0,' + ((p - .5) * 36).toFixed(1) + 'px,0)'; });
     var stage = sec.querySelector('.qp-stage'), phone = sec.querySelector('.qp-phone'), dark = sec.querySelector('.qp-dark'), toast = sec.querySelector('.qp-toast');
     var sw = sec.querySelector('.qp-switch'), codeEl = sec.querySelector('.qp-code'), lines = sec.querySelectorAll('.qp-log li'), dial = sec.querySelector('.qp-dial');
     var swaps = sec.querySelectorAll('[data-idle][data-cut]');

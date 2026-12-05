@@ -143,6 +143,10 @@
     pick(TOP);
     if (QC.still || QC.reduced) finish(true);
 
+    // depth: the campaign art drifts behind the dial, the photograph behind its pane (transform only, through the engine)
+    var art = $('.fg-art'), scene = $('.fg-scene'), where = $('.fg-where'), shot = $('.fg-shot-img');
+    if (art && scene && !QC.reduced && !QC.still) QC.through(scene, function (p) { art.style.transform = 'translate3d(0,' + ((p - .5) * -56).toFixed(1) + 'px,0)'; });
+    if (where && shot && !QC.reduced && !QC.still) QC.through(where, function (p) { shot.style.transform = 'translate3d(0,' + ((p - .5) * 44).toFixed(1) + 'px,0)'; });
     // the big rings behind drift with the page
     var o1 = $('.fg-orbit1'), o2 = $('.fg-orbit2'), o3 = $('.fg-orbit3');
     var hz = $('.fg-hz'); if (hz && !QC.reduced && !QC.still) QC.through(sec, function (p) { hz.style.transform = 'translate3d(0,' + ((0.32 - p) * 150).toFixed(1) + 'px,0)'; });   // the dot horizon drifts behind the picture
