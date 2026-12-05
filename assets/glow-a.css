@@ -1,12 +1,26 @@
-/* glow-a.css - TYPE GLOW, VERSION A = HIS YOUTUBE THUMBNAIL GLOW (YouTube LIBRARY: thumbnail-look-white-glow-bloom · THUMBTEXT-MASTER, THE BLOOM).
-   White glow only, no colour: the sharp word (warm white #F3F0E6) over two blurred copies of itself - tight r4 at 100%, wide r10 at 80%,
-   per 130 px of letter height - at his GLOW AMOUNT (80%: his hand 77-87). Here a letter is .70 em tall, so the two blurs are
-   sigma .0215 em and .054 em (a text-shadow blur is 2 sigma: .043 em and .108 em), alphas .80 and .64. Scales with every size by itself.
-   .tg = a light title on a dark ground · .tg-o = an orange key word on dark · .tg-n = a big numeral on dark (core.js marks them at ready;
-   the hero's own lines are named here so the first paint already has its light). A gradient-filled word takes the same bloom as
-   filter:drop-shadow (a text-shadow would paint over the fill). On paper a white glow cannot show: ink titles stay clean. */
-.hero-title,.hero-83-t{color:#F3F0E6;letter-spacing:-.04em}
-.tg{letter-spacing:-.032em}                               /* a bloom needs air between the letters: his thumbnails are never set this tight */
-.hero-title,.hero-83-t,.ftr-slogan,.tg{text-shadow:0 0 .043em rgba(255,255,255,.8),0 0 .108em rgba(255,255,255,.64)}
-.hero-title .o,.hero-83-t .o,.ftr-slogan span,.o.tg-o,.tg-n{text-shadow:none;filter:drop-shadow(0 0 .0215em rgba(255,255,255,.8)) drop-shadow(0 0 .054em rgba(255,255,255,.64))}
-.t-orange .o{text-shadow:0 0 .043em rgba(255,255,255,.8),0 0 .108em rgba(255,255,255,.64);filter:none}
+/* glow-a.css - TYPE GLOW = "THE 7" (HIS PICK 2026-12-06: sample 2 of _reports\glow-samples, «that's what I am talking about»).
+   The recipe is the liked Mbps digit of the home plans (34-home.css .hm-big), on every lit headline, key word and big numeral:
+   - the letter is FILLED with light: white to 38% of its height, then falling to a pale tint at its foot (never blurred: the edge stays razor sharp);
+   - behind it ONE tight white halo in two layers, as filter:drop-shadow (a text-shadow would paint over the fill):
+     sigma .0215 em at .80 and sigma .054 em at .64. In em: it scales with every size by itself.
+   ON NIGHT (navy, ink, blue):  white words + numerals = #fff -> #BFD6EE + the halo · the orange key word = #FFD9A0 -> #FA8D25 -> #F26529, NO halo.
+   ON ORANGE:  ink words = #031624 -> #0A4A7C + the halo · the white key word, a white title and numerals = #fff -> #FFE3BC + the halo.
+   On paper a white halo cannot show: ink titles and their orange word stay as base.css sets them.
+   core.js (litType) marks them at ready: .tg/.tg-on/.tg-i titles, their own words wrapped as .tgw (so every LINE gets the fill and the key word
+   beside them is not haloed twice), .tg-o key words, .tg-n/.tg-nk numerals. The hero's lines are named here, so the first paint already has its light.
+   site\_qa\t_play.py (GLOW) accepts exactly this recipe. Do not tune a number here without his word. */
+.hero-title,.hero-83-t{letter-spacing:-.04em;text-shadow:none}
+.ftr-slogan,.tg,.tg-i{text-shadow:none}
+/* white light on night */
+.hero-title .hero-w:not(.o),.hero-83-t .hero-l:not(.o),.tg .tgw,.ftr-slogan .tgw,.tg-n:not(.fi-year),.fi-year .fi-yf{background:linear-gradient(180deg,#fff 0%,#fff 38%,#BFD6EE 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;-webkit-box-decoration-break:clone;box-decoration-break:clone;text-shadow:none}
+.hero-title .hero-w:not(.o),.hero-83-t .hero-l:not(.o),.tg .tgw,.ftr-slogan .tgw,.tg-n{filter:drop-shadow(0 0 .0215em rgba(255,255,255,.8)) drop-shadow(0 0 .054em rgba(255,255,255,.64))}
+/* the white key word, a white title and numerals on orange */
+.t-orange .o,.tg.tg-on .tgw,.tg-n.tg-on:not(.fi-year){background:linear-gradient(180deg,#fff 0%,#fff 38%,#FFE3BC 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;-webkit-box-decoration-break:clone;box-decoration-break:clone;text-shadow:none;filter:drop-shadow(0 0 .0215em rgba(255,255,255,.8)) drop-shadow(0 0 .054em rgba(255,255,255,.64))}
+/* ink words on orange */
+.tg-i .tgw{background:linear-gradient(180deg,#031624 0%,#031624 38%,#0A4A7C 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;-webkit-box-decoration-break:clone;box-decoration-break:clone;text-shadow:none;filter:drop-shadow(0 0 .0215em rgba(255,255,255,.8)) drop-shadow(0 0 .054em rgba(255,255,255,.64))}
+/* the orange key word and an orange numeral on night: lit from inside, no halo */
+.tg-nk{background-image:linear-gradient(180deg,#FFD9A0 0%,#FA8D25 45%,#F26529 100%)!important;filter:none!important}   /* !important: these prices carry their own fill under an id */
+.hero-title .o,.hero-83-t .o,.ftr-slogan span:not(.tgw),.o.tg-o,.tg-nk{background:linear-gradient(180deg,#FFD9A0 0%,#FA8D25 45%,#F26529 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;-webkit-box-decoration-break:clone;box-decoration-break:clone;text-shadow:none;filter:none}
+/* the bundle dial's price: its digits roll inside their own cells, so the fill sits on each digit and the halo on the whole price */
+.bd-price.tg-n{background:none;-webkit-text-fill-color:currentColor}
+.bd-price.tg-n .bd-ci,.bd-price.tg-n small{background:linear-gradient(180deg,#fff 0%,#fff 38%,#BFD6EE 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}

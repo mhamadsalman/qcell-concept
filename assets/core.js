@@ -196,13 +196,34 @@
     var m = d.createElement('i'); m.className = 'dl-melt ' + cls; m.setAttribute('aria-hidden', 'true'); m.style.background = feather(hex, up);
     if (first && host.firstChild) host.insertBefore(m, host.firstChild); else host.appendChild(m);
   }
-  /* ---- LIGHT ON THE TYPE (1206a): marks what the glow file (assets/glow-a.css = his thumbnail bloom, glow-b.css = ours) lights. One read pass at ready.
-     .tg = a light title on a dark ground · .tg-o / .tg-od = an orange key word on dark / on a light ground · .tg-n = a big numeral on dark. ---- */
+  /* ---- LIGHT ON THE TYPE (1206c: his pick, sample 2 "THE 7" - assets/glow-a.css): marks what the glow file lights. One read pass at ready.
+     .tg = a lit title (white on a dark ground; with .tg-on = white on the orange ground) · .tg-i = an ink title on the orange ground ·
+     .tgw = the title's own words, wrapped so each LINE carries the fill and the halo and the key word beside them keeps its own ·
+     .tg-o / .tg-od = an orange key word on dark / on a light ground · .tg-n = a big numeral (on dark; with .tg-on = on orange) · .tg-nk = an orange numeral on dark. ---- */
   function litType() {
-    function lum(col) { var m = /rgba?\(([\d.]+)[, ]+([\d.]+)[, ]+([\d.]+)/.exec(col || ''); return m ? (0.2126 * m[1] + 0.7152 * m[2] + 0.0722 * m[3]) / 255 : 0; }
-    var marks = [], i, e, cs;
-    var T = d.querySelectorAll('.h-hero,.h1,.h2');
-    for (i = 0; i < T.length; i++) { e = T[i]; if (e.closest('.hero')) continue; cs = W.getComputedStyle(e); if (lum(cs.color) > 0.8) marks.push([e, 'tg']); }
+    function rgb(col) { var m = /rgba?\(([\d.]+)[, ]+([\d.]+)[, ]+([\d.]+)/.exec(col || ''); return m ? [+m[1], +m[2], +m[3]] : [0, 0, 0]; }
+    function lum(col) { var m = rgb(col); return (0.2126 * m[0] + 0.7152 * m[1] + 0.0722 * m[2]) / 255; }
+    function ground(e) {                                             // what the word really stands on: a dark panel inside an orange section is night
+      var n = e.parentNode, cs, m, re, t;
+      while (n && n.nodeType === 1) {
+        t = n.classList.contains('t-orange') ? 'orange' : n.classList.contains('t-paper') || n.classList.contains('t-white') ? 'paper' : n.classList.contains('t-night') || n.classList.contains('t-ink') || n.classList.contains('t-blue') ? 'dark' : '';
+        if (t) return t;
+        cs = W.getComputedStyle(n); re = /rgba?\(([\d.]+), ([\d.]+), ([\d.]+)(?:, ([\d.]+))?\)/g;
+        while ((m = re.exec(cs.backgroundColor + ' ' + cs.backgroundImage))) {
+          if (m[4] !== undefined && +m[4] < 0.6) continue;
+          return (0.2126 * m[1] + 0.7152 * m[2] + 0.0722 * m[3]) / 255 < 0.45 ? 'dark' : +m[1] > 200 && +m[3] < 150 && +m[2] < 215 ? 'orange' : 'paper';
+        }
+        n = n.parentNode;
+      }
+      return '';
+    }
+    var marks = [], wraps = [], i, e, cs, g, l;
+    var T = d.querySelectorAll('.h-hero,.h1,.h2,.fi-title,.ftr-slogan');
+    for (i = 0; i < T.length; i++) {
+      e = T[i]; if (e.closest('.hero')) continue; cs = W.getComputedStyle(e); l = lum(cs.color); g = e.classList.contains('ftr-slogan') ? 'dark' : ground(e);
+      if (l > 0.8 && g !== 'paper') { marks.push([e, g === 'orange' ? 'tg tg-on' : 'tg']); wraps.push(e); }
+      else if (l < 0.2 && g === 'orange' && !e.closest('.card,.glass')) { marks.push([e, 'tg-i']); wraps.push(e); }
+    }
     var O = d.querySelectorAll('.o');
     for (i = 0; i < O.length; i++) {
       e = O[i]; if (e.closest('.hero') || e.closest('.t-orange') && !e.closest('.t-night,.t-ink,.t-blue')) continue;
@@ -214,9 +235,15 @@
       if (parseFloat(cs.fontSize) < 40) continue;
       var c2 = cs.webkitTextFillColor && cs.webkitTextFillColor !== cs.color ? (e.parentNode ? W.getComputedStyle(e.parentNode).color : cs.color) : cs.color;
       var dark = e.closest('.t-night,.t-ink,.t-blue'), light = e.closest('.t-paper,.t-white,.t-orange,.card');
-      if (dark && (!light || dark.contains(light) === false || light.contains(dark)) && (lum(c2) > 0.45 || cs.webkitTextFillColor !== cs.color)) marks.push([e, 'tg-n']);
+      var c = rgb(cs.color), orange = c[0] > 215 && c[1] > 80 && c[1] < 200 && c[2] < 110 || /rgb\(2[45]\d, 1[34]\d, [23]\d\)/.test(cs.backgroundImage);   // an orange numeral: by its colour or its orange fill
+      if (dark && (!light || dark.contains(light) === false || light.contains(dark)) && (lum(c2) > 0.45 || cs.webkitTextFillColor !== cs.color)) marks.push([e, orange ? 'tg-nk' : 'tg-n']);
+      else if (lum(cs.color) > 0.8 && (g = ground(e)) && g !== 'paper') marks.push([e, g === 'orange' ? 'tg-n tg-on' : 'tg-n']);
     }
-    for (i = 0; i < marks.length; i++) marks[i][0].classList.add(marks[i][1]);
+    for (i = 0; i < marks.length; i++) { var cl = marks[i][1].split(' '); for (var k = 0; k < cl.length; k++) marks[i][0].classList.add(cl[k]); }
+    for (i = 0; i < wraps.length; i++) {                             // the title's own words (its direct text) become .tgw spans; the key word (.o) stays beside them
+      var n = wraps[i].firstChild, nx, sp;
+      while (n) { nx = n.nextSibling; if (n.nodeType === 3 && /\S/.test(n.nodeValue)) { sp = d.createElement('span'); sp.className = 'tgw'; wraps[i].insertBefore(sp, n); sp.appendChild(n); } n = nx; }
+    }
   }
   function melts() {
     var list = Array.prototype.slice.call(d.querySelectorAll('main > section, body > footer'));

@@ -159,3 +159,10 @@
     linear-gradient(155deg,rgba(255,255,255,.58),rgba(255,247,238,.26) 52%,rgba(255,255,255,.44))}
 }
 @media (prefers-reduced-motion:reduce){.bd-fam{animation:none}}
+/* 1206c - his picked type glow (sample 2 "THE 7", judged on full orange) needs orange behind the headline: the cream light over the section's head is turned down, the orange itself is untouched */
+.bd.t-orange{background-image:var(--grain),radial-gradient(760px 600px at 78% 60px,rgba(255,243,220,.06),rgba(255,217,160,.03) 38%,rgba(255,203,0,0) 70%),radial-gradient(860px 720px at -140px 52%,rgba(242,101,41,.34),rgba(242,101,41,0) 68%),radial-gradient(900px 760px at 108% 100%,rgba(242,101,41,.4),rgba(242,101,41,0) 66%),linear-gradient(168deg,#FA9230 0%,#FA8D25 46%,#F26F22 100%)}
+.bd .bd-sky{background:
+    radial-gradient(circle at 50% 46%,rgba(255,255,255,0) 0,rgba(255,255,255,0) min(74vw,548px),rgba(255,255,255,.2) min(74vw,548px),rgba(255,255,255,.2) calc(min(74vw,548px) + 1px),rgba(255,255,255,0) calc(min(74vw,548px) + 1.5px)),
+    radial-gradient(min(60vw,450px) min(60vw,450px) at 92% 18%,rgba(255,203,0,.1),rgba(255,203,0,0)),
+    radial-gradient(min(52vw,380px) min(52vw,380px) at 4% 86%,rgba(233,72,15,.5),rgba(233,72,15,0))}
+.bd .bd-sky::before{opacity:.25}
