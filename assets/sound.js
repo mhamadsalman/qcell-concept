@@ -9,7 +9,8 @@
    VOLUMES LIVE IN ONE PLACE: `gain` (master dB) + `bus` (dB per bus) + DB (dB per sound) + `mix` (the paste from ?mix=1).
    THE CHECK: python Websites\tools\sound_mix.py clients\qcell-concept\site\index.html  -> SOUND MIX PASS.
    The sound starts on the visitor's first swipe (the inline first-swipe script, window.__fsEngine = 'SND', + sound-unlock.js): the air fades in
-   over 1.8 s (the smooth start), no hello, no cue in the first second. No ConvolverNode. */
+   (the smooth start) and QCell's hello plays: the hello and the hero's rising air and bloom are FIRST-TOUCH CUES (unlock: true), so they pass the
+   engine's first-second calm and the master rises to full in ~250 ms under them. No ConvolverNode. */
 (function (W) {
   'use strict';
   if (W.QSound || !W.SiteSound) return;
@@ -20,8 +21,10 @@
   /* ---- THE LEVEL TABLE (dB per sound, on top of its bus) ---- */
   var DB = { whoosh: -3, 'hero-dive': 0, 'hero-bloom': 0, 'bd-tick': -1, 'px-tick': 0, 'fg-stop': -1, 'fi-bell': -2, 'qp-cut': 1, 'px-conf': -2, 'hp-ring': -1 };
   /* how long each rings (s): a short tick must not hold the ui bus's two voices */
-  var RING = { tick: .05, 'bd-tick': .05, 'px-tick': .06, 'fg-stop': .08, tap: .12, pop: .15, 'dv-pick': .12, 'tf-flip': .1, 'qp-switch': .08,
+  var RING = { hello: 2, tick: .05, 'bd-tick': .05, 'px-tick': .06, 'fg-stop': .08, tap: .12, pop: .15, 'dv-pick': .12, 'tf-flip': .1, 'qp-switch': .08,
                whoosh: .9, 'hero-dive': 1.4, 'hero-bloom': 2.2, chime: 2, swell: 3, 'fi-bell': 1.2, 'px-chime': 1.2, 'fg-done': 1.2, 'qp-on': 1.6 };
+  /* the first-touch cues: the unlock gesture's own sounds (they pass the first-second calm; the engine's header) */
+  var FIRST = { hello: 1, 'hero-dive': 1, 'hero-bloom': 1 };
   /* sounds that carry their own pitch step (a rising run of digits, the dial): the engine's random pitch stays off */
   var OWN = { 'bd-tick': 1, 'px-tick': 1, 'fg-stop': 1 };
 
@@ -32,7 +35,8 @@
     phone: { hp: 150, presence: 2.5, on: 'touch' },         // a phone speaker plays almost nothing under 150 Hz
     duck: { db: -6, hold: 0.35, release: 0.8 },             // the air dips under every accent
     space: { time: 0.14, fb: 0.28, lp: 2400, wet: 0.3, send: { amb: 0.1, ui: 0.3, accent: 0.38, music: 0.3 } },   // the short echo QCell always had
-    calm: 1.0,                                              // no cue in the first second (the hero's bloom, at ~1.3 s of the play-through, is the first one heard)
+    hello: 'hello',                                         // QCell's first-touch hello (a first-touch cue: see FIRST)
+    calm: 1.0,                                              // no other cue in the first second
     cueGap: 0.16, maxUi: 3,                                 // a typed number and a turning dial keep their run of ticks
     layers: {
       air: { bus: 'amb', bed: { n: 'pink', type: 'bandpass', f: 880, q: 0.55, v: 0.5, lfo: [[0.05, 0.16], [0.13, 0.08]] } }   // warm air: the welcome that fades in on the first swipe
@@ -88,6 +92,7 @@
     var o = { bus: UI[name] ? 'ui' : 'accent', db: DB[name] || 0 };
     if (RING[name]) o.ring = RING[name];
     if (OWN[name]) o.jit = false;
+    if (FIRST[name]) o.unlock = true;
     if (UI[name] && RING[name] && RING[name] < 0.1) o.gap = 0.024;
     SND.define(name, function (t, K, arg) { fn(kit(K, arg), t, arg || {}); }, o);
   };
@@ -124,6 +129,7 @@
   ['touchend', 'pointerup', 'click', 'keydown'].forEach(function (n) { d.addEventListener(n, follow, { capture: true, passive: true }); });
 
   /* ---- the built-in effects (warm, round, small: QCell's orange in sound) ---- */
+  S.define('hello', function (k, t) { k.noise(t, 1.0, 'bandpass', 220, 1800, 1.1, 0.2, 0.16, 0); k.bell(t + 0.16, 880, 0.26, 1.8, -0.12); k.bell(t + 0.3, 1318.5, 0.2, 2.1, 0.16); k.osc(t, 'sine', 110, 165, 0.7, 0.2, 0.12, 0.9); });
   S.define('tap', function (k, t) { k.osc(t, 'sine', 880, 600, 0.06, 0.002, 0.3, 0.09); k.noise(t, 0.018, 'highpass', 4200, 4200, 0.7, 0.05, 0.001); });
   S.define('tick', function (k, t) { k.noise(t, 0.016, 'bandpass', 2700, 2400, 2.2, 0.22, 0.001); k.osc(t, 'sine', 1700, 1700, 0, 0.001, 0.06, 0.03); });
   S.define('pop', function (k, t) { k.osc(t, 'sine', 420, 760, 0.07, 0.003, 0.3, 0.12); });

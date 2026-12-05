@@ -52,6 +52,10 @@
    built silently at touchstart (ac()), begin only once the clock RUNS, the master fades in over fadeIn (1.8 s), no cue in the
    first calm (1.6 s), one cue per cueGap (0.3 s: an accent waits up to 0.5 s, a ui cue drops), each cue ~60 ms ahead, layer
    levels at most 4 times a second. No hello by default (the bed's ramp is the welcome). No cricket / chirp / insect, ever
+   THE FIRST-TOUCH CUE (QCell 1205f, his words: the first touch is the moment he judges the sound): a sound marked unlock: true
+   (in the recipe: sounds.x.unlock, or define(name, fn, {unlock: true}), or play(name, {unlock: true})) is the unlock gesture's own
+   cue: it passes the first-second calm, and when it lands inside the fade-in the master rises from where it is to full in ~250 ms
+   (a curve from silence, never a click). Use it for the hello and for the first screen's own moment (a hero's rising air), nothing else.
    (site_check SHRILL); cues live in 300 Hz-4 kHz.
    SMART BEHAVIOUR (built in): ducking under accents · scenes crossfade 1.2 s on the section in view · taps/hovers rate-limited
    (gap, max 2 ringing, a repeat inside 0.4 s at half level, +-1.5 semitone / +-1.5 dB variation, hovers and section whooshes
@@ -262,13 +266,21 @@
       t = t || ctx.currentTime;
       pv1.frequency.setTargetAtTime(on ? 150 : 10, t, 0.02); pv2.frequency.setTargetAtTime(on ? 150 : 10, t, 0.02); pv3.frequency.setTargetAtTime(on ? 8000 : 20000, t, 0.02);
     };
-    E.begin = function (t) { fade.gain.cancelScheduledValues(t); fade.gain.setValueAtTime(0, t); fade.gain.linearRampToValueAtTime(1, t + (cfg.fadeIn == null ? 1.8 : cfg.fadeIn)); };   /* the smooth start: the bed fades in over ~1.8 s */
+    var beganAt = -1e9;
+    E.begin = function (t) { beganAt = t; fade.gain.cancelScheduledValues(t); fade.gain.setValueAtTime(0, t); fade.gain.linearRampToValueAtTime(1, t + (cfg.fadeIn == null ? 1.8 : cfg.fadeIn)); };
+    /* the first-touch cue: inside the fade-in, the master goes from where it is to full in ~250 ms (a curve, never a step) */
+    E.rise = function (t) {
+      if (t - beganAt > (cfg.fadeIn == null ? 1.8 : cfg.fadeIn) || E._rose === beganAt) return; E._rose = beganAt;
+      var k = (t - beganAt) / (cfg.fadeIn == null ? 1.8 : cfg.fadeIn); k = k < 0 ? 0 : k > 1 ? 1 : k;
+      fade.gain.cancelScheduledValues(t); fade.gain.setValueAtTime(k, t); fade.gain.setTargetAtTime(1, t, 0.08);
+    };   /* the smooth start: the bed fades in over ~1.8 s */
     E.fadeTo = function (v, t, tau) { fade.gain.cancelScheduledValues(t); fade.gain.setTargetAtTime(v, t, tau); };
     E.play = function (name, t, k) {
       var S = cfg.sounds && cfg.sounds[name]; if (!S) return;
       S = normSound(S); var bus = B[S.bus || 'ui'] || B.ui;
       if ((S.bus || 'ui') === 'accent' && S.duck !== false) E.duck((k && k.at) || t, null, S.ring);
       t = (k && k.at) || t;
+      if (S.unlock || (k && k.unlock)) E.rise(t);
       if (S.fn) {                         // a define()d sound: its own function, through the same bus, limiter, mixer slider
         var rt = (k && k.rate) || 1, dest = G(db((S.db || 0) + ((mix.sound || {})[name] || 0)) * (k && k.gain != null ? k.gain : 1)); dest.connect(bus.mix);
         try { S.fn(t, {ctx: ctx, out: dest, rate: rt, rnd: r, noise: nbuf, voice: function (V, at) { voice(V, at == null ? t : at, dest, {rate: rt}); }}, k && k.arg); } catch (e) { /* a broken sound never breaks the page */ }
@@ -338,7 +350,7 @@
         if (x.cmd === 'begin') { t0 = tt; breathAt = tt; lastIn = tt; scene = x.scene || x.arg || firstScene(cfg); e.begin(tt); e.scene(scene, tt, true);
           if (cfg.hello && x.hello !== false && (!cfg.helloIn || cfg.helloIn.indexOf(scene) >= 0)) e.play(cfg.hello, tt + 0.05); }
         else if (x.cmd === 'scene') { if (x.arg !== scene) { scene = x.arg; lastScene = tt; e.scene(scene, tt); if (breath && tt - breathAt >= 8) { breath = 0; breathAt = tt; } } }
-        else if (x.cmd === 'play') { lastIn = tt; if (t0 !== null && tt - t0 < calm) continue; var k = lim(x.arg, tt); if (k) e.play(x.arg, tt, ext(k, x.o || {})); }
+        else if (x.cmd === 'play') { lastIn = tt; if (t0 !== null && tt - t0 < calm && !isUnlock(cfg, x.arg, x.o)) continue; var k = lim(x.arg, tt); if (k) e.play(x.arg, tt, ext(k, x.o || {})); }
         else if (x.cmd === 'level') e.level(x.arg[0], x.arg[1], tt);
         else if (x.cmd === 'input') lastIn = tt;
       }
@@ -350,6 +362,7 @@
     }
     return oc.startRendering();
   }
+  function isUnlock(cfg, name, o) { var S = cfg.sounds && cfg.sounds[name]; return !!((o && o.unlock) || (S && normSound(S).unlock)); }
   function firstScene(cfg) { return Object.keys(cfg.scenes || {home: 1})[0]; }
   function sceneEvents(cfg, name, secs) {        // one scene, sat in: its beds, its pulse, its demo accents
     var ev = [{t: 0, cmd: 'begin', scene: name, hello: false}], sc = (cfg.scenes || {})[name] || {};
@@ -459,7 +472,7 @@
       if (!S.on || S.muted) return;
       if (logMode) { log('play', name, o ? {o: o} : null); return; }
       if (!eng || !begun || ctx.state !== 'running') return;
-      var t = now(); if (t - t0 < (cfg.calm == null ? 1.6 : cfg.calm)) return;   /* no cue in the first ~1.6 s: the unlocking glide's cues drop */
+      var t = now(); if (t - t0 < (cfg.calm == null ? 1.6 : cfg.calm) && !isUnlock(cfg, name, o)) return;   /* no cue in the first ~1.6 s: the unlocking glide's cues drop */
       var k = lim(name, t); if (!k) return;
       lastIn = t; eng.play(name, t, ext(k, o || {}));
     };

@@ -2,7 +2,9 @@
    NO HALF STATES (law 7g). Two clocks, never the scroll position:
    1. THE ENTRANCE (QC.play, entered once about half the scene is in sight): the line fills, the ORANGE dot comes in and lands on the first
       milestone, its card lights, the three GREY dots (the others) arrive late and stop a little behind it. Rest frame: card 1 of 7, lit.
-   2. THE CARDS: a native sideways swipe with scroll-snap (always a whole card) or the two arrows. When the card in sight changes, the orange
+   2. THE TOUR: once the entrance has landed, the timeline plays itself through on a clock, one card every 1.1 s (the dot leading, the grey dots
+      following), to the last card, and rests there. A visitor who only scrolls down sees all seven. A touch on the cards or an arrow stops the tour.
+   3. THE CARDS: a native sideways swipe with scroll-snap (always a whole card) or the two arrows, for anyone who wants to go back. When the card in sight changes, the orange
       dot runs ahead to its milestone and the grey dots follow, on CSS transitions (66-firsts.css). Transform and opacity only. */
 (function (W) {
   'use strict';
@@ -77,10 +79,10 @@
       if (dirty) measure();
       V = v;
       if (v >= 1) {
-        if (!ready) { ready = true; place(idx); void oDot.offsetWidth; sec.classList.add('fi-ready'); setLit(idx, false); setFol(idx); }
+        if (!ready) { ready = true; place(idx); void oDot.offsetWidth; sec.classList.add('fi-ready'); setLit(idx, false); setFol(idx); tour(); }
         return;
       }
-      if (ready) { ready = false; sec.classList.remove('fi-ready'); clearTimeout(folT); }
+      if (ready) { ready = false; sec.classList.remove('fi-ready'); clearTimeout(folT); clearTimeout(tourT); }
       var x0 = idx * step;
       var a = ease.out(clamp(v / 0.62, 0, 1));                    // the orange dot comes in along the line
       oDot.style.transform = 'translate3d(' + (x0 - (1 - a) * 150).toFixed(1) + 'px,0,0)';
@@ -94,12 +96,19 @@
       setLit(v > 0.58 ? idx : -1, v > 0.58);                      // its card lights as the dot lands (one bell per pass)
       setFol(v > 0.96 ? idx : idx - 1);
     }
+    /* 2. the tour: one card every STEP ms until the last one; it waits while the scene is out of sight and ends for good at the first touch */
+    var STEP = 1100, tourT = 0, toured = false, hands = false;
+    function tour() {
+      clearTimeout(tourT); if (hands || toured) return;
+      tourT = setTimeout(function () { if (!ready || hands) return; if (idx >= N - 1) { toured = true; return; } go(idx + 1); if (idx >= N - 1) toured = true; else tour(); }, STEP);
+    }
+    function mine() { hands = true; clearTimeout(tourT); }      // the visitor took the cards
     function settle() { oDot.style.opacity = ''; for (var k = 0; k < greys.length; k++) greys[k].style.opacity = ''; }
 
     if (QC.still || QC.reduced) { measure(); ready = true; settle(); place(0); setLit(0, false); setFol(0); buttons(); }
     else QC.play(sec, { kind: 'through', enter: .2, leave: .07, duration: 1900, back: 600 }, function (v) { render(v); if (v >= 1) settle(); });
 
-    /* 2. the cards: the native sideways scroll says which card is in sight */
+    /* 3. the cards: the native sideways scroll says which card is in sight */
     var sT = 0, tgt = -1;                                         // tgt: the card an arrow asked for (the glide to it must not walk the dots back)
     function fromScroll(rest) {
       if (dirty) measure();
@@ -114,10 +123,11 @@
       try { view.scrollTo({ left: left, behavior: smooth ? 'smooth' : 'auto' }); } catch (e) { view.scrollLeft = left; }
       tgt = n; setIdx(n);
     }
-    if (prev) prev.addEventListener('click', function () { go(idx - 1); });
-    if (next) next.addEventListener('click', function () { go(idx + 1); });
+    if (prev) prev.addEventListener('click', function () { mine(); go(idx - 1); });
+    if (next) next.addEventListener('click', function () { mine(); go(idx + 1); });
+    ['touchstart', 'pointerdown', 'wheel'].forEach(function (n) { view.addEventListener(n, function (ev) { if (n !== 'wheel' || Math.abs(ev.deltaX) > Math.abs(ev.deltaY)) mine(); }, { passive: true }); });
     view.addEventListener('keydown', function (ev) {
-      if (ev.key === 'ArrowRight') { ev.preventDefault(); go(idx + 1); } else if (ev.key === 'ArrowLeft') { ev.preventDefault(); go(idx - 1); }
+      if (ev.key === 'ArrowRight') { ev.preventDefault(); mine(); go(idx + 1); } else if (ev.key === 'ArrowLeft') { ev.preventDefault(); mine(); go(idx - 1); }
     });
     buttons();
     if (hint && W.matchMedia && matchMedia('(hover:hover) and (pointer:fine)').matches) { var hs = hint.querySelector('span'); if (hs) hs.textContent = 'Use the arrows'; }
