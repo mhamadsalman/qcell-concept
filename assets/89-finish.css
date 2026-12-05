@@ -1,0 +1,61 @@
+/* 89-finish.css - build 1205a: the finish layer. Loaded after every section, it raises the whole class at once:
+   the chrome (header, phone bar, footer), the light that drifts on the orange grounds, the two real pictures.
+   Every glow here is PAINTED (gradients, a grain tile): no backdrop-filter, no live blur. Only transform moves, and only while its section is on screen. */
+
+/* ---- header: a pane of night glass with a hairline of orange light under it ---- */
+.hdr::before{background:linear-gradient(180deg,rgba(3,32,54,.97),rgba(2,26,45,.97));border-bottom:0;box-shadow:0 12px 30px -18px rgba(0,10,20,.8)}
+.hdr::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;background:linear-gradient(90deg,rgba(250,141,37,0),rgba(250,141,37,.55) 30%,rgba(255,203,0,.5) 50%,rgba(250,141,37,.55) 70%,rgba(250,141,37,0));opacity:0;transition:opacity .35s;pointer-events:none}
+.hdr-solid::after,.menu-open .hdr::after{opacity:1}
+.snd,.hdr-menu{height:42px;min-width:42px;background:linear-gradient(180deg,rgba(255,255,255,.1),rgba(255,255,255,.04));border:1px solid rgba(255,255,255,.14);box-shadow:inset 0 1px 0 rgba(255,255,255,.1)}
+.hdr-menu{font-weight:500;letter-spacing:.02em}
+.hdr-nav a{font-weight:500}
+.menu{background:radial-gradient(700px 520px at 100% 0,rgba(250,141,37,.16),rgba(250,141,37,0) 66%),radial-gradient(700px 600px at -100px 70%,rgba(27,117,187,.3),rgba(27,117,187,0) 66%),var(--night)}
+.menu-list a{font-weight:560}
+
+/* ---- the offer strip: quieter, lit by a hairline ---- */
+.mq{background:linear-gradient(180deg,#031A2C,#02131F);border-block:0;box-shadow:inset 0 1px 0 rgba(250,141,37,.38),inset 0 -1px 0 rgba(255,255,255,.06)}
+.mq-row li{font-weight:400;color:rgba(255,255,255,.72);padding:14px 0}
+.mq-row li::before{width:5px;height:5px;box-shadow:0 0 10px rgba(250,141,37,.9)}
+
+/* ---- the phone bar: a floating pane; orange is its light, not its paint ---- */
+@media (max-width:859px){
+  .bar{left:10px;right:10px;bottom:calc(10px + var(--safe-b));padding:6px;gap:6px;border-radius:22px;border:1px solid rgba(255,255,255,.12);border-top-color:rgba(255,255,255,.2);
+    background:linear-gradient(180deg,rgba(10,50,82,.97),rgba(3,26,44,.97));box-shadow:0 18px 36px -14px rgba(0,10,20,.75),0 2px 6px rgba(0,10,20,.3);transform:translate3d(0,150%,0)}
+  .bar a{min-height:46px;border-radius:16px;background:none;font-weight:600;font-size:.98rem;color:rgba(255,255,255,.92)}
+  .bar a.bar-main{background:linear-gradient(180deg,rgba(250,141,37,.24),rgba(250,141,37,.1));color:#FFC27A;box-shadow:inset 0 0 0 1px rgba(250,141,37,.55),inset 0 1px 0 rgba(255,214,150,.35),0 0 22px -4px rgba(250,141,37,.55)}
+  .bar small{font-weight:500;opacity:.7}
+  .ftr{padding-bottom:calc(92px + var(--safe-b))}
+}
+
+/* ---- footer: the same night as the hero, with light ---- */
+.ftr{background:url(grain.png),radial-gradient(760px 560px at 100% 0,rgba(250,141,37,.2),rgba(250,141,37,0) 64%),radial-gradient(760px 700px at -140px 60%,rgba(27,117,187,.3),rgba(27,117,187,0) 66%),linear-gradient(180deg,#021A2D,#02131F);background-repeat:repeat,no-repeat,no-repeat,no-repeat}
+.ftr-slogan{font-weight:640}
+.ftr h3{font-weight:600;letter-spacing:.22em;font-size:.74rem}
+.ftr-soc a{font-weight:500;border:1px solid var(--line);background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.02))}
+.ftr-end b{font-weight:600}
+
+/* ---- light that drifts on the orange (two painted orbs: transform only, paused off screen by .offscr) ---- */
+.bd-sky::before,.bd-sky::after,.hp::before,.hp::after{content:"";position:absolute;border-radius:50%;pointer-events:none;will-change:transform}
+.bd-sky::before,.hp::before{left:-18%;top:6%;width:min(92vw,620px);aspect-ratio:1;background:radial-gradient(closest-side,rgba(255,224,150,.5),rgba(255,214,120,.2) 46%,rgba(255,203,0,0) 100%);animation:lx-drift-a 26s ease-in-out infinite alternate}
+.bd-sky::after,.hp::after{right:-26%;top:44%;width:min(104vw,700px);aspect-ratio:1;background:radial-gradient(closest-side,rgba(190,44,4,.46),rgba(196,48,6,.2) 50%,rgba(196,48,6,0) 100%);animation:lx-drift-b 32s ease-in-out infinite alternate}
+@keyframes lx-drift-a{from{transform:translate3d(0,0,0) scale(1)}to{transform:translate3d(34%,22%,0) scale(1.18)}}
+@keyframes lx-drift-b{from{transform:translate3d(0,0,0) scale(1.1)}to{transform:translate3d(-30%,-24%,0) scale(.92)}}
+.hp>.wrap{position:relative}
+@media (prefers-reduced-motion:reduce){.bd-sky::before,.bd-sky::after,.hp::before,.hp::after{animation:none}}
+
+/* ---- 5G: QCell's own campaign picture, standing in its own light ---- */
+.fg-pic{position:relative;width:calc(100% + var(--pad));margin:-6px calc(var(--pad) * -1) -18px 0;justify-self:stretch}
+.fg-pic::before{content:"";position:absolute;inset:-8% 0 -6% 8%;background:radial-gradient(closest-side,rgba(250,141,37,.34),rgba(27,117,187,.16) 58%,rgba(27,117,187,0) 100%);pointer-events:none}
+.fg-pic img{position:relative;width:100%;height:auto;-webkit-mask-image:linear-gradient(180deg,#000 72%,transparent 100%);mask-image:linear-gradient(180deg,#000 72%,transparent 100%)}
+@media (min-width:960px){.fg-pic{width:min(100%,560px);margin:8px 0 0}}
+
+/* ---- firsts: the 2026 card shows the house itself ---- */
+.fi-pic{flex:1 1 0!important;min-height:0;height:0;width:100%;max-height:230px;object-fit:cover;object-position:50% 40%;border-radius:16px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.16),0 18px 34px -18px rgba(0,0,0,.6);margin-block:4px}
+@media (max-height:719px){.fi-pic{display:none}}
+
+/* ---- finish: cards, chips and numerals across the page ---- */
+.lead{font-weight:400}
+.sec-head{gap:18px}
+.fi-pic+.fi-fol{margin-top:0}
+.fi-year{font-weight:540}
+.fi-yo{-webkit-text-stroke-width:1px}

@@ -39,9 +39,9 @@
 
 /* ---- the proof line: ink on the orange flood ---- */
 .hero-proofbox{position:absolute;inset:0;display:grid;align-content:center;justify-items:center;text-align:center;gap:clamp(14px,2.2vw,26px);padding:var(--hdr-h) var(--pad) clamp(28px,6vh,64px);color:var(--ink)}
-.hero-proof-k{font:700 clamp(.84rem,1.2vw,1rem)/1.2 var(--f-text);letter-spacing:.2em;text-transform:uppercase;display:inline-flex;align-items:center;gap:.7em;opacity:0;will-change:transform,opacity}
+.hero-proof-k{font:600 clamp(.84rem,1.2vw,1rem)/1.2 var(--f-text);letter-spacing:.2em;text-transform:uppercase;display:inline-flex;align-items:center;gap:.7em;opacity:0;will-change:transform,opacity}
 .hero-proof-k::before,.hero-proof-k::after{content:"";width:.5em;height:.5em;border-radius:50%;background:currentColor}
-.hero-proof{font:800 clamp(2.5rem,11.4vw,7.2rem)/.93 var(--f-display);letter-spacing:-.045em;max-width:min(12.5em,1180px);text-wrap:balance;opacity:0}
+.hero-proof{font:640 clamp(2.5rem,11.4vw,7.2rem)/.93 var(--f-display);letter-spacing:-.045em;max-width:min(12.5em,1180px);text-wrap:balance;opacity:0}
 .hero-proof.hero-split{opacity:1}
 .hero .hero-proof .o{color:#fff}
 .hero-pw{display:inline-block;opacity:0;will-change:transform,opacity}
@@ -72,3 +72,22 @@
 .hero-proof span{display:inline-block;white-space:nowrap}
 .hero-ink{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:0}
 .hero-proof>span{display:block}
+
+/* ---- 1205a: the second screen is a set-piece. The three firsts stand as a ledger on a pane of glass lit by the orange (painted glass: no live blur) ---- */
+.hero-end{background:radial-gradient(70% 50% at 78% 20%,rgba(255,214,120,.6),rgba(255,203,0,0) 70%),radial-gradient(80% 60% at 10% 86%,rgba(196,48,6,.55),rgba(196,48,6,0) 70%),linear-gradient(168deg,#FA962E,#F57A22 42%,#EA5A1A)}
+.hero-proof-k{font-weight:600;letter-spacing:.26em;font-size:clamp(.74rem,1.05vw,.9rem)}
+.hero-proof-k::before,.hero-proof-k::after{width:.42em;height:.42em}
+.hero-proof{position:relative;z-index:0;width:min(84vw,600px);max-width:none;font-size:clamp(2.7rem,14.4vw,5.9rem);line-height:1;font-weight:680;letter-spacing:-.05em;text-wrap:normal;padding:.1em 0}
+.hero-proof::before{content:"";position:absolute;z-index:-1;inset:-.18em -.42em -.14em;border-radius:.52em;
+  background:radial-gradient(120% 80% at 20% 0,rgba(255,255,255,.5) 0,rgba(255,255,255,0) 55%),linear-gradient(160deg,rgba(255,255,255,.3),rgba(255,255,255,.08) 52%,rgba(255,255,255,.2));
+  border:1px solid rgba(255,255,255,.5);box-shadow:inset 0 1px 0 rgba(255,255,255,.85),inset 0 -1px 0 rgba(255,255,255,.25),0 44px 70px -34px rgba(110,26,0,.7),0 6px 14px rgba(110,26,0,.1);
+  opacity:0;transform:translate3d(0,22px,0) scale(.97);transition:opacity .7s var(--e-out),transform .9s var(--e-out)}
+.hdr-flood .hero-proof::before{opacity:1;transform:none}
+.hero-proof>span{display:flex;align-items:baseline;justify-content:space-between;gap:.2em;padding:.13em 0 .1em;white-space:nowrap}
+.hero-proof>span+span{border-top:1px solid rgba(3,22,36,.2)}
+.hero-proof b{font-weight:680}
+.hero-proof i{font:500 .2em/1 var(--f-text);font-style:normal;letter-spacing:.24em;text-transform:uppercase;opacity:.7;transform:translateY(-.9em)}
+.hero-proof em{font-style:normal;font-weight:500;letter-spacing:-.055em}
+.hero-title{font-weight:680}
+.hero-lead{font-weight:400}
+@media (min-width:700px) and (min-aspect-ratio:1/1){.hero-proof{font-size:clamp(3.4rem,min(7vw,13.6vh),6.6rem);width:min(46vw,660px)}}

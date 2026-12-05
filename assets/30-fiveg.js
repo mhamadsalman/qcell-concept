@@ -66,9 +66,11 @@
       QC.sfx('fg-go');
     }
 
+    var idleT = 0;
     function dot(x, y, r, col, a) { ctx.globalAlpha = a; ctx.fillStyle = col; ctx.beginPath(); ctx.arc(x, y, r, 0, 6.2832); ctx.fill(); }
     function draw(now) {
       if (!S) { size(); if (!S) return; }
+      if (state === 'idle') { if (now - idleT < 30) return; idleT = now; }
       if (state === 'ramp') {
         var u = (now - t0) / RAMP;
         sv = Math.max(0, Math.min(v * 1.035, v * back(Math.min(1, u))));

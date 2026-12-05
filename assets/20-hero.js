@@ -61,6 +61,7 @@
     }
     function draw(now) {
       if (dead || !w) return;
+      if (o.gate && last && !o.gate(now)) return;
       if (last && now - last < 30) return;                       // 30 fps is plenty for a small orb
       var dt = last ? M.min(0.1, (now - last) / 1000) : 0.033; last = now;
       ang += dt * speed * 0.42;
@@ -132,10 +133,10 @@
     'attribute vec3 aPos;attribute vec2 aCorner;attribute vec3 aScat;attribute vec3 aMisc;',
     'uniform mat3 uRot,uRotF;uniform vec2 uRes,uC,uPulse;',
     'uniform float uCam,uFocal,uAsm,uPass,uStreak,uBase,uDive,uEnd,uFarA;',
-    'varying vec2 vUv;varying vec3 vCol;varying float vA,vHalo,vAa,vL;',
+    'varying vec2 vUv;varying vec3 vCol;varying float vA,vHalo,vAa,vL,vSoft;',
     'void main(){',
     ' float kind=aMisc.y;vec3 w;float facing=1.0,front=0.0,e=1.0,tin=1.0;',
-    ' vUv=vec2(0.0);vCol=vec3(0.0);vA=0.0;vHalo=0.0;vAa=1.0;vL=0.0;',
+    ' vUv=vec2(0.0);vCol=vec3(0.0);vA=0.0;vHalo=0.0;vAa=1.0;vL=0.0;vSoft=uEnd;',
     ' if(kind<0.5){',
     '  vec3 hm=uRot*aPos;',
     '  float t=clamp(uAsm*1.6-aMisc.x*0.6,0.0,1.0);e=1.0-pow(1.0-t,4.0);tin=smoothstep(0.0,0.3,t);',
@@ -172,8 +173,8 @@
     ' }',
     ' vec2 sp=uC+uFocal*w.xy*inv;',
     ' float edge=smoothstep(0.4,0.9,abs(sp.y-uC.y)/(0.5*uRes.y));',                // on the orange the dots stay as a faint band above and below the line
-    ' a*=smoothstep(0.05,0.5,depth)*mix(1.0,kind<0.5?0.2*edge:0.0,uEnd);',
-    ' col=mix(col,vec3(1.0,0.76,0.44),uEnd);halo*=1.0-uEnd;',
+    ' a*=smoothstep(0.05,0.5,depth)*mix(1.0,kind<0.5?0.34*edge:0.0,uEnd);',
+    ' col=mix(col,vec3(1.0,0.84,0.52),uEnd);halo*=1.0-uEnd;',
     ' float r=min(uBase*s*uFocal*inv,0.45*uRes.y);',
     ' float rr=max(r,0.8);a*=(r/rr)*(r/rr);',
     ' vec2 dir=sp-uC;float dl=length(dir);dir=dl>0.5?dir/dl:vec2(0.0,1.0);',
@@ -186,10 +187,11 @@
     '}'].join('\n');
   var FS = [
     'precision mediump float;',
-    'varying vec2 vUv;varying vec3 vCol;varying float vA,vHalo,vAa,vL;',
+    'varying vec2 vUv;varying vec3 vCol;varying float vA,vHalo,vAa,vL,vSoft;',
     'void main(){',
     ' float dy=max(abs(vUv.y)-vL,0.0);float dd=length(vec2(vUv.x,dy));',
     ' float disc=1.0-smoothstep(1.0-vAa,1.0+vAa,dd);',           // a sharp dot: one pixel of edge
+    ' disc=mix(disc,exp(-dd*dd*1.5),vSoft);',                    // on the orange flood: a soft light
     ' float hh=clamp(1.0-(dd-0.55)/1.75,0.0,1.0);float halo=hh*hh*hh*vHalo;',
     ' vec3 c=vCol*(1.0+0.14*(1.0-min(dd,1.0)));',
     ' float a=disc*vA*(1.0-0.85*clamp(abs(vUv.y)/(vL+1.0),0.0,1.0)*step(0.02,vL));',   // a streak fades towards its two ends
@@ -203,7 +205,7 @@
     'precision mediump float;',
     '#endif',
     'uniform vec2 uRes,uC,uFC;uniform vec4 uRing;',
-    'uniform float uRs,uGc,uGlow,uLift,uNight,uFlood,uFw,uRim,uPx;',
+    'uniform float uRs,uGc,uGlow,uLift,uNight,uFlood,uFw,uRim,uPx,uT;',
     'void main(){',
     ' vec2 xy=gl_FragCoord.xy;vec2 uv=xy/uRes;',
     ' float g=1.0-uv.y;',
@@ -221,7 +223,16 @@
     ' if(uFlood>0.0){',
     '  float fd=length(xy-uFC);',
     '  float gt=clamp(((xy.x-0.5*uRes.x)*0.6428-(xy.y-0.5*uRes.y)*0.766)/(uRes.x*0.6428+uRes.y*0.766)+0.5,0.0,1.0);',
-    '  vec3 og=mix(vec3(0.9804,0.5529,0.1451),vec3(0.9490,0.3961,0.1608),gt);',       // their gradient, as css paints it at 140deg
+    '  vec3 og=mix(vec3(0.980,0.588,0.180),vec3(0.918,0.353,0.102),gt);',             // their gradient, lit orange to ember
+    '  vec2 q=(xy-uFC)/uRes.y;float asp=uRes.x/uRes.y;',
+    '  vec2 s1=q-vec2(0.34*asp+0.05*sin(uT*0.11),0.31+0.04*cos(uT*0.09));',
+    '  og=mix(og,vec3(1.0,0.83,0.46),0.62*exp(-dot(s1,s1)*5.0));',                    // a sun bloom, drifting
+    '  vec2 s2=q-vec2(-0.42*asp+0.06*cos(uT*0.07),-0.33+0.05*sin(uT*0.1));',
+    '  og=mix(og,vec3(0.86,0.29,0.04),0.36*exp(-dot(s2,s2)*3.6));',                    // an ember shade, drifting
+    '  vec2 s3=q-vec2(-0.3*asp+0.07*sin(uT*0.05),0.2+0.05*sin(uT*0.08));',
+    '  og=mix(og,vec3(1.0,0.68,0.27),0.3*exp(-dot(s3,s3)*8.0));',                     // a small warm orb
+    '  og*=1.0-0.2*dot(q,q);',                                                       // the corners fall to ember
+    '  og+=(fract(sin(dot(xy,vec2(39.346,11.135)))*43758.5453)-0.5)*0.022;',          // film grain
     '  float m=smoothstep(uFlood+uFw,uFlood-uFw,fd);',
     '  float rim=(fd-uFlood)/(uFw*1.5);',
     '  col=mix(col,og,m)+vec3(1.0,0.62,0.2)*exp(-rim*rim)*uRim;',
@@ -309,7 +320,7 @@
       dpr = M.min(W.devicePixelRatio || 1, QC.touch ? 1.5 : 2);
       var cap = M.sqrt(4.4e6 / (sw * sh)); if (dpr > cap) dpr = cap;
       inkRx = ((pl ? pl.offsetWidth : sw * 0.6) / 2 + 36); inkRy = ((pl ? pl.offsetHeight : 140) / 2 + 74);          // the words' own box, read at rest: the dots keep clear of it
-      idpr = M.min(dpr, 1.25); var iw0 = M.round(sw * idpr), ih0 = M.round(sh * idpr);
+      idpr = QC.touch ? 1 : M.min(dpr, 1.25); var iw0 = M.round(sw * idpr), ih0 = M.round(sh * idpr);
       if (ink.width !== iw0 || ink.height !== ih0) { ink.width = iw0; ink.height = ih0; }
       if (glOK) {
         var w = M.round(sw * dpr), h = M.round(sh * dpr);
@@ -354,7 +365,7 @@
       prog = link(VS, FS, ['aPos', 'aCorner', 'aScat', 'aMisc']);
       bprog = link(BVS, BFS, ['aP']);
       U = unis(prog, ['uRot', 'uRotF', 'uRes', 'uC', 'uPulse', 'uCam', 'uFocal', 'uAsm', 'uPass', 'uStreak', 'uBase', 'uDive', 'uEnd', 'uFarA']);
-      BU = unis(bprog, ['uRes', 'uC', 'uFC', 'uRing', 'uRs', 'uGc', 'uGlow', 'uLift', 'uNight', 'uFlood', 'uFw', 'uRim', 'uPx']);
+      BU = unis(bprog, ['uRes', 'uC', 'uFC', 'uRing', 'uRs', 'uGc', 'uGlow', 'uLift', 'uNight', 'uFlood', 'uFw', 'uRim', 'uPx', 'uT']);
       buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW);
       ibuf = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ibuf); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, idx, gl.STATIC_DRAW);
       qbuf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, qbuf); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
@@ -432,7 +443,7 @@
       gl.bindBuffer(gl.ARRAY_BUFFER, qbuf); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
       gl.disableVertexAttribArray(1); gl.disableVertexAttribArray(2); gl.disableVertexAttribArray(3);
       gl.uniform2f(BU.uRes, w, h); gl.uniform2f(BU.uC, cx, cy); gl.uniform2f(BU.uFC, w / 2, (sh - safeH / 2) * dpr);
-      gl.uniform1f(BU.uRs, Rs); gl.uniform1f(BU.uGc, Gc); gl.uniform1f(BU.uPx, dpr);
+      gl.uniform1f(BU.uRs, Rs); gl.uniform1f(BU.uGc, Gc); gl.uniform1f(BU.uPx, dpr); gl.uniform1f(BU.uT, time);
       gl.uniform1f(BU.uGlow, as * (0.85 + 0.15 * M.sin(time * 0.9)) * (1 + 0.5 * dive));
       gl.uniform1f(BU.uLift, 1 - 0.7 * dive); gl.uniform1f(BU.uNight, 1 - 0.8 * dive);
       /* two signal pulses: each crosses the dots from the middle to the rim, then leaves the orb as a thin ring */

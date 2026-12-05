@@ -18,32 +18,32 @@
 .fg-core::before{content:"";position:absolute;inset:0;border-radius:50%;background:radial-gradient(closest-side,rgba(250,141,37,.26),rgba(250,141,37,.08) 62%,rgba(250,141,37,0));opacity:.9;transition:opacity .5s}
 .fg-go,.fg-read{grid-area:1/1;position:relative;display:grid;justify-items:center;transition:opacity .35s var(--e-out),transform .5s var(--e-out)}
 .fg-go{width:74%;aspect-ratio:1;border-radius:50%;align-content:center;gap:2px;background:var(--grad-orange);color:var(--ink);box-shadow:0 0 0 10px rgba(250,141,37,.16),0 14px 44px rgba(250,141,37,.5)}
-.fg-go b{font:800 clamp(2rem,9.5vw,2.9rem)/1 var(--f-display);letter-spacing:-.03em}
-.fg-go i{font:700 1rem/1.1 var(--f-text);font-style:normal;letter-spacing:.02em}
+.fg-go b{font:640 clamp(2rem,9.5vw,2.9rem)/1 var(--f-display);letter-spacing:-.03em}
+.fg-go i{font:600 1rem/1.1 var(--f-text);font-style:normal;letter-spacing:.02em}
 .fg-idle .fg-go{animation:fg-beat 2.4s var(--e-io) infinite}
 @keyframes fg-beat{0%,100%{transform:scale(1)}50%{transform:scale(1.055)}}
 .fg-core:active .fg-go{transform:scale(.95)}
 .fg-read{opacity:0;transform:scale(.8);align-content:center;gap:0}
 .fg-v{font-size:clamp(3.6rem,20vw,5.6rem);line-height:.88;letter-spacing:-.05em}
-.fg-unit{font:700 1.02rem/1 var(--f-text);letter-spacing:.14em;text-transform:uppercase;color:var(--orange);margin-top:6px}
+.fg-unit{font:600 1.02rem/1 var(--f-text);letter-spacing:.14em;text-transform:uppercase;color:var(--orange);margin-top:6px}
 .fg-clock{margin-top:10px;padding:5px 14px;border-radius:999px;background:rgba(255,255,255,.1);font-size:1.16rem;line-height:1.1;letter-spacing:0;color:#fff;min-width:4.6em;text-align:center}
 .fg-run .fg-go,.fg-done .fg-go{opacity:0;transform:scale(.6);pointer-events:none}
 .fg-run .fg-read,.fg-done .fg-read{opacity:1;transform:none}
 .fg-run .fg-core::before,.fg-done .fg-core::before{opacity:.45}
 .fg-done .fg-clock{background:var(--sun);color:var(--ink)}
 .fg-res{margin-top:-11%;position:relative;min-height:3.1em;text-align:center;font-size:1.14rem;line-height:1.35;color:var(--text-soft);max-width:22em;text-wrap:balance}
-.fg-res b{display:block;font:800 clamp(1.7rem,7.4vw,2.3rem)/1.05 var(--f-display);letter-spacing:-.03em;color:#fff}
+.fg-res b{display:block;font:640 clamp(1.7rem,7.4vw,2.3rem)/1.05 var(--f-display);letter-spacing:-.03em;color:#fff}
 .fg-math{text-align:center;font-size:1.0625rem;line-height:1.35;color:rgba(255,255,255,.62);min-height:2.7em;max-width:22em;text-wrap:balance}
 
 /* ---- the plans ---- */
 .fg-side{display:grid;gap:14px;min-width:0}
-.fg-side-t{font:700 var(--fs-eyebrow)/1.2 var(--f-text);letter-spacing:.16em;text-transform:uppercase;color:var(--orange)}
+.fg-side-t{font:600 var(--fs-eyebrow)/1.2 var(--f-text);letter-spacing:.16em;text-transform:uppercase;color:var(--orange)}
 .fg-plans{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
-.fg-plan{position:relative;display:grid;gap:6px;align-content:center;justify-items:center;min-height:78px;padding:10px 4px;border-radius:var(--r-m);background:rgba(255,255,255,.07);border:1.5px solid rgba(255,255,255,.14);color:#fff;text-align:left;transition:background-color .25s,border-color .25s,color .25s,transform .35s var(--e-out)}
+.fg-plan{position:relative;display:grid;gap:6px;align-content:center;justify-items:center;min-height:78px;padding:10px 4px;border-radius:var(--r-m);background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);color:#fff;text-align:left;transition:background-color .25s,border-color .25s,color .25s,transform .35s var(--e-out)}
 .fg-plan:active{transform:scale(.97)}
 .fg-plan-v{font-size:1.75rem;line-height:1}
-.fg-plan-v small{display:none;font:700 .5em/1 var(--f-text);letter-spacing:.04em;margin-left:.28em;opacity:.8}
-.fg-plan-p{font-size:1.02rem;font-weight:700;letter-spacing:-.02em;color:rgba(255,255,255,.8)}
+.fg-plan-v small{display:none;font:600 .5em/1 var(--f-text);letter-spacing:.04em;margin-left:.28em;opacity:.8}
+.fg-plan-p{font-size:1.02rem;font-weight:600;letter-spacing:-.02em;color:rgba(255,255,255,.8)}
 .fg-plan-p small{margin-right:.1em}
 .fg-plan::after{content:"";display:none;position:absolute;right:14px;top:14px;width:12px;height:12px;border-radius:50%;border:2px solid rgba(255,255,255,.4);transition:background-color .25s,border-color .25s,box-shadow .25s}
 .fg-picked{background:var(--grad-orange);border-color:transparent;color:var(--ink)}

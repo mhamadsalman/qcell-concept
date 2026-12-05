@@ -17,7 +17,7 @@
 /* ---- the family switch: a glass track, an ink thumb that slides ---- */
 .bd-tabs{position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%;max-width:430px;padding:5px;border-radius:var(--r-pill);--bd-i:0;justify-self:center}
 .bd-tabs-thumb{position:absolute;left:5px;top:5px;bottom:5px;width:calc((100% - 10px) / 3);border-radius:var(--r-pill);background:linear-gradient(160deg,#0B3552,var(--ink));box-shadow:0 6px 16px rgba(3,22,36,.35),inset 0 1px 0 rgba(255,255,255,.22);transform:translate3d(calc(var(--bd-i) * 100%),0,0);transition:transform .55s var(--e-out)}
-.bd-tab{position:relative;z-index:1;min-height:48px;padding:0 6px;border-radius:var(--r-pill);font:700 1.0625rem/1 var(--f-text);color:var(--ink);transition:color .3s}
+.bd-tab{position:relative;z-index:1;min-height:48px;padding:0 6px;border-radius:var(--r-pill);font:600 1.0625rem/1 var(--f-text);color:var(--ink);transition:color .3s}
 .bd-tab[aria-selected="true"]{color:#fff}
 
 /* ---- the dial ---- */
@@ -71,13 +71,13 @@
     linear-gradient(160deg,rgba(255,255,255,.93),rgba(255,246,234,.8) 60%,rgba(255,236,214,.86));
   border:1px solid rgba(255,255,255,.95);
   box-shadow:inset 0 2px 0 #fff,inset 0 -18px 34px rgba(250,141,37,.2),0 12px 26px rgba(110,34,0,.26),0 2px 5px rgba(110,34,0,.16)}
-.bd-kicker{font:700 12px/1.2 var(--f-text);font-size:3.4cqw;letter-spacing:.12em;text-transform:uppercase;opacity:.72;white-space:nowrap}
+.bd-kicker{font:600 12px/1.2 var(--f-text);font-size:3.4cqw;letter-spacing:.12em;text-transform:uppercase;opacity:.72;white-space:nowrap}
 .bd-price{font-size:66px;font-size:18.8cqw;color:var(--ink);white-space:nowrap;display:flex;align-items:flex-start;justify-content:center}
 .bd-price small{font-size:.4em;margin:.2em .1em 0 0;vertical-align:0;opacity:.78}
 .bd-num{display:inline-flex}
 .bd-c{display:inline-grid;overflow:hidden;height:1.02em;line-height:1.02;padding:0 .01em}
 .bd-ci{grid-area:1/1;display:block;will-change:transform}
-.bd-gets{font:800 18px/1.2 var(--f-text);font-size:5.1cqw;letter-spacing:-.01em;white-space:nowrap}
+.bd-gets{font:650 18px/1.2 var(--f-text);font-size:5.1cqw;letter-spacing:-.01em;white-space:nowrap}
 .bd-valid{font:600 17px/1.2 var(--f-text);font-size:4.8cqw;opacity:.8;white-space:nowrap}
 .bd-roll{display:inline-grid;justify-items:center;overflow:hidden;padding:.08em .1em;margin:-.08em -.1em}
 .bd-ri{grid-area:1/1;display:block;will-change:transform,opacity}
@@ -90,7 +90,7 @@
 .bd-step{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;color:var(--ink);box-shadow:inset 0 1px 0 rgba(255,255,255,.95),0 10px 22px rgba(110,34,0,.26);transition:transform .3s var(--e-out),opacity .3s}
 .bd-step:active{transform:scale(.92)}
 .bd-step[disabled]{opacity:.38;cursor:default}
-.bd-how{text-align:center;font:700 1.0625rem/1.3 var(--f-text);color:var(--ink)}
+.bd-how{text-align:center;font:600 1.0625rem/1.3 var(--f-text);color:var(--ink)}
 .bd-how span{display:block;font-weight:500;opacity:.82}
 .bd-note{max-width:34em;text-align:center;font:500 1.0625rem/1.45 var(--f-text);color:var(--ink);opacity:.86;min-height:4.35em}
 
@@ -98,10 +98,10 @@
 .bd-more{width:100%;display:grid;gap:16px;justify-items:center;margin-top:6px}
 .bd-also{width:100%;display:grid;gap:12px}
 .bd-also-c{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 14px;align-items:center;padding:16px 16px 16px 18px;border-radius:var(--r-m);color:var(--ink);box-shadow:inset 0 1px 0 rgba(255,255,255,.95),0 16px 36px rgba(110,34,0,.2)}
-.bd-also-k{grid-column:1/-1;font:700 12.5px/1.2 var(--f-text);letter-spacing:.12em;text-transform:uppercase;opacity:.7}
-.bd-also-n{font:800 1.35rem/1.1 var(--f-display);letter-spacing:-.02em}
+.bd-also-k{grid-column:1/-1;font:600 12.5px/1.2 var(--f-text);letter-spacing:.12em;text-transform:uppercase;opacity:.7}
+.bd-also-n{font:640 1.35rem/1.1 var(--f-display);letter-spacing:-.02em}
 .bd-also-l{grid-column:1;font:500 1.0625rem/1.35 var(--f-text)}
-.bd-also-l b{font-weight:800}
+.bd-also-l b{font-weight:640}
 .bd-also-d{grid-column:2;grid-row:2/4;display:grid;justify-items:center;gap:4px}
 .bd-then{font:600 .9rem/1.2 var(--f-text);opacity:.8;white-space:nowrap}
 .bd-all-btn svg{transition:transform .4s var(--e-out)}
@@ -112,18 +112,18 @@
 .bd-fam:nth-child(2){animation-delay:.05s}.bd-fam:nth-child(3){animation-delay:.1s}.bd-fam:nth-child(4){animation-delay:.15s}.bd-fam:nth-child(5){animation-delay:.2s}
 @keyframes bd-in{from{opacity:0;transform:translate3d(0,18px,0)}to{opacity:1;transform:none}}
 .bd-fam-h{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;align-items:center}
-.bd-fam-h h3{font:800 1.35rem/1.1 var(--f-display);letter-spacing:-.02em;color:#0A1F33}
+.bd-fam-h h3{font:640 1.35rem/1.1 var(--f-display);letter-spacing:-.02em;color:#0A1F33}
 .bd-fam-k{grid-column:1;font:500 1rem/1.3 var(--f-text);color:#44566A}
 .bd-fam-d{grid-column:2;grid-row:1/3;display:grid;justify-items:center;gap:4px;color:#0A1F33}
 .bd-tb{width:100%;border-collapse:collapse;font:600 1.0625rem/1.2 var(--f-text);font-variant-numeric:tabular-nums;color:#0A1F33}
-.bd-tb th{font:700 11.5px/1.2 var(--f-text);letter-spacing:.08em;text-transform:uppercase;color:#44566A;text-align:left;padding:0 4px 8px 0}
+.bd-tb th{font:600 11.5px/1.2 var(--f-text);letter-spacing:.08em;text-transform:uppercase;color:#44566A;text-align:left;padding:0 4px 8px 0}
 .bd-tb td{padding:10px 5px 10px 0;border-top:1px solid rgba(3,22,36,.1);white-space:nowrap;letter-spacing:-.012em}
 .bd-tb-3 td:nth-child(2){white-space:normal}
-.bd-tb td:first-child{font:800 1.0625rem/1.2 var(--f-display);color:var(--orange-deep)}
+.bd-tb td:first-child{font:640 1.0625rem/1.2 var(--f-display);color:var(--orange-deep)}
 .bd-tb th:last-child,.bd-tb td:last-child{text-align:right;padding-right:0}
 .bd-grid2{display:grid;grid-template-columns:1fr 1fr;column-gap:22px;font:600 1.0625rem/1.2 var(--f-text);font-variant-numeric:tabular-nums;color:#0A1F33}
 .bd-grid2 li{display:flex;justify-content:space-between;gap:8px;padding:10px 0;border-top:1px solid rgba(3,22,36,.1)}
-.bd-grid2 li b{font:800 1.0625rem/1.2 var(--f-display);color:var(--orange-deep)}
+.bd-grid2 li b{font:640 1.0625rem/1.2 var(--f-display);color:var(--orange-deep)}
 .bd-fam-f{font:500 .95rem/1.4 var(--f-text);color:#44566A}
 
 @media (min-width:600px){

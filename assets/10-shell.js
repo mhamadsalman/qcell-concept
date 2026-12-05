@@ -19,12 +19,14 @@ QC.ready(function () {
   if (menu) menu.addEventListener('click', function (e) { if (e.target.closest('a')) setMenu(false); });
   d.addEventListener('keydown', function (e) { if (e.key === 'Escape') setMenu(false); });
   /* the dots are the signature: a small live orb in the logo and a calm one in the footer (20-hero.js gives QOrb) */
+  var scT = -1e9; window.addEventListener('scroll', function () { scT = performance.now(); }, { passive: true });
+  function atRest(now) { return now - scT > 220; }                 // fps: the logo's orb draws only while the page rests
   if (window.QOrb && QOrb.mount && !QC.reduced) {
     var els = d.querySelectorAll('[data-orb]');
     for (var i = 0; i < els.length; i++) {
       try {
         var el = els[i], calm = el.getAttribute('data-orb') === 'calm';
-        var o = QOrb.mount(el, calm ? { dots: 520, speed: .35, glow: .5, rings: false, interactive: false } : { dots: 140, speed: .9, glow: 0, rings: false, interactive: false, mini: true });
+        var o = QOrb.mount(el, calm ? { dots: 520, speed: .35, glow: .5, rings: false, interactive: false } : { dots: 140, speed: .9, glow: 0, rings: false, interactive: false, mini: true, gate: atRest });
         if (o) el.classList.add('orb-live');
       } catch (e) { /* the static logo stays */ }
     }
