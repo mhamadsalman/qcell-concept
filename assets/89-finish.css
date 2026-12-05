@@ -59,3 +59,84 @@
 .fi-pic+.fi-fol{margin-top:0}
 .fi-year{font-weight:540}
 .fi-yo{-webkit-text-stroke-width:1px}
+
+/* ================= build 1205b: everything basic rebuilt in DOT LIGHT ================= */
+/* ---- hero title: his point 1. The white line blooms cool, the orange line is the light source. ---- */
+.hero-title{text-shadow:0 0 .4em rgba(190,222,255,.34),0 0 1.2em rgba(80,160,245,.3),0 0 2.4em rgba(60,140,235,.16)}
+.hero-title .o{text-shadow:0 0 .3em rgba(255,200,120,.6),0 0 .9em rgba(250,141,37,.55),0 0 2em rgba(242,101,41,.3),0 .16em .55em rgba(242,101,41,.34)}
+/* ---- the firsts pane: the one glass, with embossed numerals and a contact shadow ---- */
+.hero-proof::before{background:
+    linear-gradient(115deg,rgba(255,255,255,0) 58%,rgba(255,255,255,.3) 68%,rgba(255,255,255,.06) 74%,rgba(255,255,255,0) 84%),
+    radial-gradient(circle,rgba(255,255,255,.6) 0 .8px,rgba(255,255,255,0) 1.3px) 0 0/13px 13px,
+    radial-gradient(120% 70% at 18% 0,rgba(255,255,255,.85),rgba(255,255,255,0) 58%),
+    linear-gradient(172deg,rgba(255,255,255,.5),rgba(255,255,255,.14) 52%,rgba(255,255,255,.3));
+  border:1px solid rgba(255,255,255,.8);
+  box-shadow:inset 0 2px 0 #fff,inset 0 0 0 1px rgba(255,255,255,.25),inset 0 -26px 36px -18px rgba(170,60,0,.34),0 30px 40px -28px rgba(120,26,0,.85),0 70px 90px -50px rgba(120,26,0,.6)}
+.hero-proof b,.hero-proof em{text-shadow:0 1px 0 rgba(255,255,255,.55),0 -1px 0 rgba(120,40,0,.16),0 .12em .3em rgba(120,40,0,.12)}
+.hero-proof>span+span{border-top:0;background:radial-gradient(circle,rgba(3,22,36,.5) 0 1.1px,transparent 1.6px) 0 0/10px 3px repeat-x}
+/* ---- lit surfaces: the active choice is always white-hot orange ---- */
+.fg-picked,.hm-tier.hm-sel,.fg-go,.hm-tab.hm-sel,.bd-tabs-thumb,.bd-ussd,.fg-done .fg-clock{background:var(--lit)}
+.fg-picked,.hm-tier.hm-sel,.hm-tab.hm-sel,.bd-tabs-thumb{box-shadow:var(--lit-glow)}
+.hm-tab.hm-sel{color:var(--ink)}
+.bd-tab[aria-selected="true"],.is-mouse .bd-tab[aria-selected="true"]:hover{color:var(--ink)}
+.bd-ussd{color:var(--ink);box-shadow:var(--lit-glow)}
+.hm-tier{background:linear-gradient(180deg,#fff,#FFF6EA);box-shadow:inset 0 0 0 1px rgba(3,22,36,.1),inset 0 1.5px 0 #fff,0 8px 14px -10px rgba(150,70,10,.5)}
+.hm-tabs,.hm-panel{background:radial-gradient(circle,rgba(3,22,36,.05) 0 .8px,rgba(3,22,36,0) 1.3px) 0 0/13px 13px,linear-gradient(180deg,#fff,#FFF8EF);box-shadow:inset 0 1.5px 0 #fff,inset 0 -18px 28px -18px rgba(250,141,37,.16),0 26px 44px -26px rgba(150,70,10,.5)}
+.hm-pr .price{background:linear-gradient(180deg,#FFAE4A 0%,#FA8D25 46%,#F26529 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.hm-pr-2 .price{background:none;-webkit-text-fill-color:currentColor}
+.hm-tiers-facts::before{background:var(--lamp);box-shadow:var(--lamp-glow)}
+/* ---- lamps for every bullet ---- */
+.mq-row li::before,.fg-list li::before,.fg-places li::before,.menu-list a::after,.sh-card-k i{background:var(--lamp);box-shadow:var(--lamp-glow)}
+.menu-list a::after{transform:none;opacity:1;width:7px;height:7px}
+@media (max-width:859px){.bar a.bar-main::before{content:"";flex:none;width:8px;height:8px;border-radius:50%;background:var(--lamp);box-shadow:var(--lamp-glow)}}
+.chip{border:0;background:linear-gradient(180deg,rgba(255,255,255,.12),rgba(255,255,255,.04));box-shadow:inset 0 0 0 1px var(--line)}
+
+/* ---- 5G: a Dot Light Night set-piece ---- */
+.fg-sec{background:url(grain.png),radial-gradient(900px 640px at 70% 330px,rgba(250,141,37,.2),rgba(250,141,37,0) 66%),radial-gradient(900px 800px at -200px 900px,rgba(27,117,187,.4),rgba(27,117,187,0) 66%),linear-gradient(180deg,#02131F 0%,#021E33 16%,#032A47 58%,#04365C 100%);background-repeat:repeat,no-repeat,no-repeat,no-repeat}
+.fg-hz{position:absolute;left:0;right:0;top:150px;height:520px;background:url(dl-night.webp) center top/max(100%,820px) auto no-repeat;will-change:transform}
+.fg-sec::after{content:"";position:absolute;left:0;right:0;bottom:0;height:520px;background:url(dl-night.webp) center bottom/max(100%,760px) auto no-repeat;pointer-events:none}
+.fg-sec>.wrap{position:relative;z-index:1}
+.fg-pic::before{inset:-4% 0 2% 10%;background:radial-gradient(closest-side,rgba(255,236,205,.42),rgba(250,141,37,.24) 44%,rgba(27,117,187,.1) 72%,rgba(27,117,187,0) 100%)}
+.fg-go{color:var(--ink);box-shadow:inset 0 2px 0 rgba(255,255,255,.7),0 0 0 1px rgba(255,217,160,.5),0 0 30px rgba(250,141,37,.75),0 0 90px rgba(250,141,37,.42)}
+.fg-core::after{content:"";position:absolute;inset:7%;border-radius:50%;border:3px dotted rgba(255,196,120,.8);animation:dl-turn 50s linear infinite;pointer-events:none;transition:opacity .4s}
+.fg-run .fg-core::after,.fg-done .fg-core::after{opacity:.25}
+.fg-v{text-shadow:0 0 .3em rgba(255,236,205,.5),0 0 .9em rgba(250,141,37,.5)}
+.fg-plan,.fg-card,.fg-buy{background:
+    radial-gradient(circle,rgba(255,200,130,.2) 0 .8px,rgba(255,200,130,0) 1.3px) 0 0/13px 13px,
+    radial-gradient(120% 70% at 18% 0,rgba(120,180,240,.2),rgba(120,180,240,0) 58%),
+    linear-gradient(172deg,rgba(255,255,255,.12),rgba(255,255,255,.03) 52%,rgba(255,255,255,.06));
+  border:1px solid rgba(255,255,255,.14);border-top-color:rgba(255,236,205,.5);
+  box-shadow:inset 0 1px 0 rgba(255,243,220,.3),inset 0 -22px 34px -18px rgba(250,141,37,.18),0 30px 50px -28px rgba(0,8,18,.9)}
+.fg-plan.fg-picked{background:var(--lit);border-color:transparent;color:var(--ink);box-shadow:var(--lit-glow)}
+.fg-buy-p{background:linear-gradient(180deg,#FFF3DC 6%,#FFCF94 30%,#FA8D25 70%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+/* the 14 places: a constellation of lamps on dotted lines, not grey chips */
+.fg-places{display:grid;grid-template-columns:1fr 1fr;gap:0 18px}
+.fg-places li{display:flex;min-height:44px;padding:0;border-radius:0;background:radial-gradient(circle,rgba(255,255,255,.3) 0 1px,transparent 1.5px) 0 100%/9px 3px repeat-x;font-weight:500;gap:11px}
+.fg-places li::before{width:7px;height:7px}
+.fg-note{border-top:0;background:radial-gradient(circle,rgba(255,255,255,.3) 0 1px,transparent 1.5px) 0 0/9px 3px repeat-x}
+.fg-router-img{background:radial-gradient(closest-side,rgba(255,236,205,.4),rgba(250,141,37,.2) 52%,rgba(250,141,37,0) 100%)}
+@media (min-width:960px){.fg-places{grid-template-columns:1fr 1fr 1fr}}
+
+/* ---- the Q dial, futuristic: a halo of light dots, a living orb of the logo's dots, a core of night glass, a tail of light ---- */
+.bd-track{stroke:rgba(3,22,36,.34);stroke-width:5;stroke-dasharray:.1 13.566}
+.bd-arc{stroke:#FFF8EA;stroke-width:7.5}
+.bd-arc-glow{stroke-width:21;opacity:.62}
+.bd-ticks line{stroke-dasharray:.1 100;stroke-width:2.8;opacity:.34}
+.bd-ticks line.bd-major{stroke-width:4.6;opacity:.55}
+.bd-ticks line.bd-lit{stroke:#fff;opacity:1}
+.bd-stops circle.bd-lit{fill:#FFF3DC}
+.bd-bead{background:radial-gradient(circle at 50% 50%,#FFD9A0 0,#FFB45E 30%,#FA8D25 62%,#F26529 100%);border:0;box-shadow:0 0 0 1px rgba(255,243,220,.7),0 0 14px rgba(255,236,205,.95),0 0 40px rgba(250,141,37,.85),0 8px 16px rgba(110,34,0,.3)}
+.bd-bead::after{left:9%;top:9%;width:82%;height:82%;border-radius:50%;background:url(orb-white.svg) center/100% no-repeat;transform:none;animation:dl-turn 14s linear infinite}
+.bd-tail{width:3%;margin-left:-1.5%;height:25%;border:0;transform:rotate(-45deg) translateY(158%);background:linear-gradient(180deg,#FFF3DC 0,rgba(255,217,160,.85) 28%,rgba(250,141,37,.4) 68%,rgba(250,141,37,0) 100%);box-shadow:0 0 12px rgba(255,236,205,.85),0 0 34px rgba(250,141,37,.55)}
+.bd-lens{color:#fff;border:1px solid rgba(255,255,255,.2);border-top-color:rgba(255,236,205,.6);background:
+    radial-gradient(circle,rgba(255,200,130,.16) 0 .8px,rgba(255,200,130,0) 1.3px) 0 0/12px 12px,
+    radial-gradient(110% 80% at 30% 0,rgba(90,160,230,.42),rgba(90,160,230,0) 56%),
+    radial-gradient(90% 60% at 60% 110%,rgba(250,141,37,.4),rgba(250,141,37,0) 70%),
+    linear-gradient(165deg,#0A3C62,#031624 72%);
+  box-shadow:inset 0 2px 0 rgba(255,243,220,.4),inset 0 -16px 30px -10px rgba(250,141,37,.3),0 14px 30px rgba(80,20,0,.5),0 0 0 6px rgba(255,255,255,.2)}
+.bd-price{color:#fff;text-shadow:none;background:radial-gradient(closest-side,rgba(250,141,37,.42),rgba(250,141,37,.12) 60%,rgba(250,141,37,0))}
+.bd-kicker{color:var(--warm);opacity:1}
+.bd-gets{font-weight:600}
+.bd-valid{opacity:.76}
+@media (prefers-reduced-motion:reduce){.bd-bead::after,.fg-core::after{animation:none}}
+.fi-pic{margin-block:4px 12px}

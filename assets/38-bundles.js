@@ -89,7 +89,7 @@
     var canAnim = !!(lens.animate) && !QC.reduced;
 
     /* ---- geometry (viewBox 400): the dial runs 270 degrees, from half past seven round the top to half past four ---- */
-    var A0 = -135, A1 = 135, R = 174, CIRC = 2 * M.PI * R;
+    var A0 = -135, A1 = 135, R = 174, CIRC = 2 * M.PI * R, PITCH = (A1 - A0) / 360 * CIRC / 60, nDots = -1;
     function pt(a, r) { var t = a * M.PI / 180; return [200 + r * M.sin(t), 200 - r * M.cos(t)]; }
     (function () { var p0 = pt(A0, R), p1 = pt(A1, R); var dd = 'M' + p0[0].toFixed(2) + ' ' + p0[1].toFixed(2) + 'A' + R + ' ' + R + ' 0 1 1 ' + p1[0].toFixed(2) + ' ' + p1[1].toFixed(2); track.setAttribute('d', dd); arc.setAttribute('d', dd); glow.setAttribute('d', dd); })();
     var minor = [];
@@ -168,8 +168,13 @@
       shown = drag ? detent(ang) : ang;
       arm.style.transform = 'rotate(' + shown.toFixed(3) + 'deg)';
       knob.style.transform = 'rotate(' + (-shown).toFixed(3) + 'deg)';
-      var len = M.max(0, (shown - A0) / 360 * CIRC), da = len.toFixed(2) + ' ' + (CIRC + 40).toFixed(2);
-      arc.setAttribute('stroke-dasharray', da); glow.setAttribute('stroke-dasharray', da);
+      var len = M.max(0, (shown - A0) / 360 * CIRC), nd = M.floor(len / PITCH + 1.02);          // the lit arc is a row of light dots: one more lights as the orb passes it
+      if (nd !== nDots) {
+        nDots = nd; var da = '';
+        for (var q9 = 0; q9 < nd; q9++) da += '0.1 ' + (PITCH - 0.1).toFixed(3) + ' ';
+        da += '0 ' + (CIRC + 40).toFixed(2);
+        arc.setAttribute('stroke-dasharray', da); glow.setAttribute('stroke-dasharray', da);
+      }
       arcSvg.style.opacity = len < .6 ? 0 : 1;
       var i = clampI(M.round((shown - A0) / step));
       if (i !== cur) {

@@ -66,7 +66,15 @@
       QC.sfx('fg-go');
     }
 
-    var idleT = 0;
+    var idleT = 0, lampSpr = null;
+    function lamp(x, y, r) {                                        // a lit dot: white-hot core, orange halo (one sprite, painted once)
+      if (!lampSpr) {
+        lampSpr = document.createElement('canvas'); lampSpr.width = lampSpr.height = 64; var lx = lampSpr.getContext('2d'), lg = lx.createRadialGradient(32, 32, 0, 32, 32, 32);
+        lg.addColorStop(0, 'rgba(255,255,255,1)'); lg.addColorStop(0.16, 'rgba(255,243,220,1)'); lg.addColorStop(0.3, 'rgba(255,190,100,.95)'); lg.addColorStop(0.5, 'rgba(250,141,37,.5)'); lg.addColorStop(1, 'rgba(242,101,41,0)');
+        lx.fillStyle = lg; lx.fillRect(0, 0, 64, 64);
+      }
+      ctx.globalAlpha = 1; ctx.drawImage(lampSpr, x - r * 3.2, y - r * 3.2, r * 6.4, r * 6.4);
+    }
     function dot(x, y, r, col, a) { ctx.globalAlpha = a; ctx.fillStyle = col; ctx.beginPath(); ctx.arc(x, y, r, 0, 6.2832); ctx.fill(); }
     function draw(now) {
       if (!S) { size(); if (!S) return; }
@@ -94,14 +102,17 @@
         var f = i / (N - 1), ang = a0 + sweep * f, x = cx + Math.cos(ang) * R1 * grow, y = cy + Math.sin(ang) * R1 * grow;
         var lit = !idle && f <= head + 1e-6 && sv > 0, isStop = false;
         for (var s2 = 0; s2 < STOPS.length; s2++) if (Math.abs(f * TOP - STOPS[s2]) < .01) isStop = true;
-        if (lit) dot(x, y, r1 * (isStop ? 1.75 : 1.18), cols[i], 1);
+        if (lit) lamp(x, y, r1 * (isStop ? 1.75 : 1.18));
         else { var b = idle ? Math.max(0, 1 - Math.abs(f - comet) * 7) : 0; b *= b; dot(x, y, r1 * (isStop ? 1.5 : 1) * (1 + b * .5), b > .02 ? cols[i] : '#fff', (isStop ? .42 : .17) + b * .75); }
       }
       if (!idle && sv > 0) {                                       // the head of the run: a soft light
         var ha = a0 + sweep * head, hx = cx + Math.cos(ha) * R1 * grow, hy = cy + Math.sin(ha) * R1 * grow, gr = S * .075 * k;
         var g = ctx.createRadialGradient(hx, hy, 0, hx, hy, gr); g.addColorStop(0, 'rgba(255,214,90,.75)'); g.addColorStop(1, 'rgba(255,170,40,0)');
         ctx.globalAlpha = 1; ctx.fillStyle = g; ctx.beginPath(); ctx.arc(hx, hy, gr, 0, 6.2832); ctx.fill();
-        dot(hx, hy, r1 * 1.9, '#fff', 1);
+        var nx = cx + Math.cos(ha) * R2 * 1.06, ny = cy + Math.sin(ha) * R2 * 1.06, ng = ctx.createLinearGradient(nx, ny, hx, hy);   // the needle: a blade of light
+        ng.addColorStop(0, 'rgba(255,243,220,0)'); ng.addColorStop(1, 'rgba(255,250,240,.95)');
+        ctx.globalAlpha = 1; ctx.strokeStyle = ng; ctx.lineWidth = r1 * .9; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(nx, ny); ctx.lineTo(hx, hy); ctx.stroke();
+        lamp(hx, hy, r1 * 2.4);
       }
       // the labels of the four plans
       ctx.globalAlpha = 1; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
@@ -115,7 +126,7 @@
       var litN = film * RING, spin = idle ? now / 1000 * .12 : 0;
       for (var j = 0; j < RING; j++) {
         var a2 = -Math.PI / 2 + (j / RING) * 6.2832 + spin, x2 = cx + Math.cos(a2) * R2, y2 = cy + Math.sin(a2) * R2;
-        if (j < litN) dot(x2, y2, r1 * .82, state === 'done' ? '#FFCB00' : '#fff', j > litN - 1 ? litN - j : 1);
+        if (j < litN) { if (j > litN - 1) dot(x2, y2, r1 * .82, '#fff', litN - j); else lamp(x2, y2, r1 * .78); }
         else dot(x2, y2, r1 * .6, '#fff', idle ? .1 + .1 * (.5 + .5 * Math.sin(now / 600 + j * .7)) : .14);
       }
       ctx.globalAlpha = 1;
@@ -129,6 +140,7 @@
 
     // the big rings behind drift with the page
     var o1 = $('.fg-orbit1'), o2 = $('.fg-orbit2'), o3 = $('.fg-orbit3');
+    var hz = $('.fg-hz'); if (hz && !QC.reduced && !QC.still) QC.through(sec, function (p) { hz.style.transform = 'translate3d(0,' + ((0.32 - p) * 150).toFixed(1) + 'px,0)'; });   // the dot horizon drifts behind the picture
     if (!QC.reduced && !QC.still) QC.through(sec, function (p) {
       var y = (p - .5);
       o1.style.transform = 'translate3d(0,' + (y * -120).toFixed(1) + 'px,0)';

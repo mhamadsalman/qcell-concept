@@ -13,6 +13,11 @@
    QC.pin(section, render)               a pinned scene. Markup:  <section class="pin" style="--pin:2.5"> <div class="pin-stage">..</div> </section>
                                          (base.css: the section is 100lvh + --pin x 100svh tall, the stage sticks to the top).
                                          render(p, section) gets p = 0..1 across the pin, on every frame the page moves, never twice for one p.
+   QC.play(section, opts, render)        NO HALF STATES (law 7g): a pinned set-piece that one swipe ENTERS and a CLOCK finishes. Same markup as QC.pin.
+                                         opts {enter:.05, leave:.015, duration:2000, back:900}: when the scroll passes `enter` (a share of the pin) the scene
+                                         plays forward to 1 in `duration` ms wherever the finger stopped; back above `leave` it plays back to 0 in `back` ms.
+                                         A swipe that travels through the whole pin pushes it ahead of the clock, so it is on its end frame before it leaves.
+                                         Nothing scrolls by script: the page scrolls natively and the pin is CSS sticky (keep --pin near 1). render(p, el) as QC.pin.
    QC.through(el, render)                render(p, el): p = 0 when el's top meets the screen's bottom, 1 when its bottom leaves the top (parallax, scrub).
    QC.frame(fn)                          fn(y, now, dt) on every frame while the page moves (y = the eased real position).
    QC.loop(el, fn)                       fn(now, dt) on every frame while el is on screen and the tab is visible (canvas / time animation). Returns {stop()}.
@@ -85,6 +90,48 @@
   if (d.fonts && d.fonts.ready) d.fonts.ready.then(measureSoon);
   if (W.ResizeObserver) { try { new ResizeObserver(measureSoon).observe(d.body || root); } catch (e) { /* */ } }
 
+  /* ---- a set-piece on a clock: entered by the scroll, finished by time (law 7g: no half states) ---- */
+  var plays = [];
+  function play(el, o, render) {
+    if (!el) return null;
+    o = o || {};
+    var enter = o.enter == null ? 0.05 : o.enter, leave = o.leave == null ? 0.015 : o.leave, dur = o.duration || 2000, back = o.back || 900;
+    var st = { v: 0, tgt: 0, clock: 0, pin: 0 }, id = 0, lt = 0;
+    function draw() { try { render(st.v, el); } catch (e) { /* */ } }
+    function step(now) {
+      id = 0; var dt = lt ? M.min(64, now - lt) : 16.7; lt = now;
+      if (st.tgt > 0) {                                             // forward: the clock, or the scroll if it is further on
+        st.clock = M.min(1, st.clock + dt / dur);
+        var goal = M.max(st.clock, st.pin);
+        st.v += (goal - st.v) * (1 - M.exp(-dt / 70)); if (goal - st.v < 0.0015) st.v = goal;
+        st.clock = M.max(st.clock, st.v);
+      } else { st.clock = st.v = M.max(0, st.v - dt / back); }
+      draw();
+      if (st.v !== st.tgt) id = W.requestAnimationFrame(step); else lt = 0;
+    }
+    function go(t) {
+      st.tgt = t;
+      if (reduced || still) { st.v = st.clock = t; draw(); return; }
+      if (st.v !== t && !id) id = W.requestAnimationFrame(step);
+    }
+    addScene('pin', el, function (p) { st.pin = p; if (p >= enter) go(1); else if (p <= leave) go(0); else if (st.tgt > 0) go(1); });
+    draw(); plays.push(st);
+    return st;
+  }
+
+  /* ---- pictures are decoded ahead, at rest, one by one: a picture never decodes inside a scroll frame ---- */
+  function predecode() {
+    var imgs = Array.prototype.slice.call(d.querySelectorAll('main img, footer img')), i = 0;
+    function next() {
+      if (i >= imgs.length) return;
+      var im = imgs[i++]; im.loading = 'eager';
+      var done = function () { setTimeout(next, 60); };
+      if (im.decode) im.decode().then(done, done); else done();
+    }
+    setTimeout(next, 900);
+  }
+  if (d.readyState === 'complete') predecode(); else W.addEventListener('load', predecode);
+
   /* ---- on-screen watching ---- */
   function inview(el, fn, margin) {
     if (!el) return null;
@@ -149,6 +196,7 @@
     touch: touch, reduced: reduced, still: still, vh: vh, ready: ready, measure: measure,
     pin: function (el, render) { return addScene('pin', el, render); },
     through: function (el, render) { return addScene('through', el, render); },
+    play: play, plays: plays,
     frame: function (fn) { subs.push(fn); wake(); },
     loop: loop, inview: inview, reveal: reveal, count: count,
     y: function () { return ey; },

@@ -40,13 +40,13 @@ ul,ol{list-style:none}
 .wrap{width:100%;max-width:var(--max);margin-inline:auto;padding-inline:var(--pad)}
 .sec{position:relative;padding-block:var(--sec-y)}
 /* grounds: put one on a section */
-.t-night{background:var(--grain),radial-gradient(760px 560px at 96% -40px,rgba(250,141,37,.2),rgba(250,141,37,0) 64%),radial-gradient(820px 760px at -160px 420px,rgba(27,117,187,.36),rgba(27,117,187,0) 66%),linear-gradient(180deg,#021A2D 0%,#032A47 48%,#053961 100%);background-repeat:repeat,no-repeat,no-repeat,no-repeat;color:#fff;--text:#fff;--text-soft:rgba(255,255,255,.74);--line:rgba(255,255,255,.14)}
-.t-ink{background:var(--grain),radial-gradient(700px 520px at 100% 0,rgba(27,117,187,.2),rgba(27,117,187,0) 66%),var(--ink);background-repeat:repeat,no-repeat,no-repeat;color:#fff;--text:#fff;--text-soft:rgba(255,255,255,.72);--line:rgba(255,255,255,.12)}
+.t-night{background:var(--grain),url(dl-night.webp) center bottom/max(100%,760px) auto,radial-gradient(760px 560px at 96% -40px,rgba(250,141,37,.2),rgba(250,141,37,0) 64%),radial-gradient(820px 760px at -160px 420px,rgba(27,117,187,.36),rgba(27,117,187,0) 66%),linear-gradient(180deg,#021A2D 0%,#032A47 48%,#053961 100%);background-repeat:repeat,no-repeat,no-repeat,no-repeat,no-repeat;color:#fff;--text:#fff;--text-soft:rgba(255,255,255,.74);--line:rgba(255,255,255,.14)}
+.t-ink{background:var(--grain),url(dl-night.webp) center bottom/max(100%,760px) auto,radial-gradient(700px 520px at 100% 0,rgba(27,117,187,.2),rgba(27,117,187,0) 66%),var(--ink);background-repeat:repeat,no-repeat,no-repeat,no-repeat;color:#fff;--text:#fff;--text-soft:rgba(255,255,255,.72);--line:rgba(255,255,255,.12)}
 /* the orange is never a flat fill: a sun bloom, an ember shade and grain over a lit gradient (ink text stays readable everywhere on it) */
-.t-orange{background:var(--grain),radial-gradient(700px 520px at 88% 30px,rgba(255,222,140,.66),rgba(255,203,0,0) 66%),radial-gradient(860px 720px at -140px 46%,rgba(206,56,8,.5),rgba(206,56,8,0) 68%),radial-gradient(900px 760px at 108% 100%,rgba(196,48,6,.5),rgba(196,48,6,0) 66%),linear-gradient(168deg,#FA962E 0%,#F57A22 42%,#EA5A1A 100%);background-repeat:repeat,no-repeat,no-repeat,no-repeat,no-repeat;color:var(--ink);--text:#031624;--text-soft:rgba(3,22,36,.76);--line:rgba(3,22,36,.16)}
-.t-paper{background:var(--grain),url(orb-warm.svg) right -250px top -40px/470px 470px no-repeat,radial-gradient(720px 540px at 100% 0,rgba(250,141,37,.17),rgba(250,141,37,0) 66%),radial-gradient(760px 640px at -160px 520px,rgba(27,117,187,.09),rgba(27,117,187,0) 66%),linear-gradient(180deg,#FFFAF4 0%,#FFF4E8 100%);background-repeat:repeat,no-repeat,no-repeat,no-repeat,no-repeat;color:var(--text)}
-.t-white{background:var(--grain),url(orb-warm.svg) left -260px top -30px/470px 470px no-repeat,radial-gradient(700px 520px at 0 0,rgba(250,141,37,.1),rgba(250,141,37,0) 66%),radial-gradient(760px 600px at 110% 480px,rgba(27,117,187,.07),rgba(27,117,187,0) 66%),linear-gradient(180deg,#fff 0%,#FCF8F3 100%);background-repeat:repeat,no-repeat,no-repeat,no-repeat,no-repeat;color:var(--text)}
-.t-blue{background:var(--grain),radial-gradient(720px 560px at 100% -20px,rgba(156,200,234,.3),rgba(156,200,234,0) 66%),radial-gradient(640px 520px at -120px 560px,rgba(250,141,37,.16),rgba(250,141,37,0) 66%),linear-gradient(170deg,#04304F 0%,#0A4A7C 46%,#1668A8 100%);background-repeat:repeat,no-repeat,no-repeat,no-repeat;color:#fff;--text:#fff;--text-soft:rgba(255,255,255,.78);--line:rgba(255,255,255,.16)}
+.t-orange{background:var(--grain),radial-gradient(760px 600px at 78% 60px,rgba(255,243,220,.82),rgba(255,217,160,.4) 38%,rgba(255,203,0,0) 70%),radial-gradient(860px 720px at -140px 52%,rgba(242,101,41,.34),rgba(242,101,41,0) 68%),radial-gradient(900px 760px at 108% 100%,rgba(242,101,41,.4),rgba(242,101,41,0) 66%),linear-gradient(168deg,#FFB14E 0%,#FA8D25 46%,#F26F22 100%);background-repeat:repeat,no-repeat,no-repeat,no-repeat,no-repeat;color:var(--ink);--text:#031624;--text-soft:rgba(3,22,36,.76);--line:rgba(3,22,36,.16)}
+.t-paper{background:var(--grain),url(dl-day.webp) center bottom/max(100%,760px) auto no-repeat,radial-gradient(720px 540px at 100% 0,rgba(250,141,37,.17),rgba(250,141,37,0) 66%),radial-gradient(760px 640px at -160px 520px,rgba(27,117,187,.09),rgba(27,117,187,0) 66%),linear-gradient(180deg,#FFFAF4 0%,#FFF4E8 100%);background-repeat:repeat,no-repeat,no-repeat,no-repeat,no-repeat;color:var(--text)}
+.t-white{background:var(--grain),url(dl-day.webp) center bottom/max(100%,760px) auto no-repeat,radial-gradient(700px 520px at 0 0,rgba(250,141,37,.1),rgba(250,141,37,0) 66%),radial-gradient(760px 600px at 110% 480px,rgba(27,117,187,.07),rgba(27,117,187,0) 66%),linear-gradient(180deg,#fff 0%,#FCF8F3 100%);background-repeat:repeat,no-repeat,no-repeat,no-repeat,no-repeat;color:var(--text)}
+.t-blue{background:var(--grain),url(dl-night.webp) center bottom/max(100%,760px) auto,radial-gradient(720px 560px at 100% -20px,rgba(156,200,234,.3),rgba(156,200,234,0) 66%),radial-gradient(640px 520px at -120px 560px,rgba(250,141,37,.16),rgba(250,141,37,0) 66%),linear-gradient(170deg,#04304F 0%,#0A4A7C 46%,#1668A8 100%);background-repeat:repeat,no-repeat,no-repeat,no-repeat,no-repeat;color:#fff;--text:#fff;--text-soft:rgba(255,255,255,.78);--line:rgba(255,255,255,.16)}
 
 /* ---- type ---- */
 .eyebrow{font:600 var(--fs-eyebrow)/1.2 var(--f-text);letter-spacing:.22em;text-transform:uppercase;color:var(--orange-deep);display:inline-flex;align-items:center;gap:.6em}
@@ -120,3 +120,54 @@ ul,ol{list-style:none}
   .glass{background:linear-gradient(155deg,rgba(255,255,255,.55),rgba(255,255,255,.22) 55%,rgba(255,255,255,.4));-webkit-backdrop-filter:blur(26px) saturate(1.5);backdrop-filter:blur(26px) saturate(1.5)}
   .t-night .glass,.t-ink .glass,.t-blue .glass{background:linear-gradient(155deg,rgba(255,255,255,.12),rgba(255,255,255,.03) 55%,rgba(255,255,255,.08))}
 }
+
+/* ================= DOT LIGHT (build 1205b): the signature look, built once =================
+   The logo is a sphere of dots. Here every dot is a LAMP: a white-hot core, a QCell-orange halo.
+   DOT LIGHT NIGHT = lamps on deep navy (.t-night .t-ink .t-blue) · DOT LIGHT DAY = ink dots on warm paper with one lit dot (.t-paper .t-white).
+   The pieces:  the dot horizon ground (dl-night.webp / dl-day.webp, in the grounds above) · light on type · white-hot orange (--lit) ·
+   the lamp bullet (.dl-dot, --lamp) · the dot rule (.dl-rule) · the dot ring (.dl-ring) · one glass (.glass).
+   All of it is painted once (gradients, text-shadow on static text): no backdrop-filter, no live blur, nothing animated but transform. */
+:root{
+  --hot:#FFF3DC; --warm:#FFD9A0;
+  --lit:radial-gradient(130% 150% at 30% 0%,#FFF3DC 0%,#FFD9A0 22%,#FA8D25 60%,#F26529 100%);
+  --lit-glow:inset 0 1px 0 rgba(255,255,255,.75),inset 0 -1px 0 rgba(160,50,0,.22),0 0 0 1px rgba(255,217,160,.4),0 10px 28px -8px rgba(250,141,37,.85),0 0 26px rgba(250,141,37,.4);
+  --lamp:radial-gradient(circle,#FFF3DC 0,#FFC27A 36%,#FA8D25 100%);
+  --lamp-glow:0 0 0 .22em rgba(250,141,37,.2),0 0 .7em rgba(250,141,37,.85),0 0 1.6em rgba(250,141,37,.4);
+  --glow-orange:var(--lit-glow);
+}
+/* ---- light on the type: orange words are light sources, white words carry a cool bloom. The glyphs stay razor sharp on top. ---- */
+.t-night .h-hero,.t-night .h1,.t-night .h2,.t-ink .h1,.t-ink .h2,.t-blue .h1,.t-blue .h2,.hero-title,.ftr-slogan{text-shadow:0 0 .55em rgba(160,205,255,.2),0 0 1.5em rgba(70,150,235,.16)}
+.t-night .o,.t-ink .o,.t-blue .o,.ftr-slogan span,.hero-title .o{background:linear-gradient(180deg,#FFF3DC 6%,#FFCF94 30%,#FA8D25 64%,#F26529 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:#FA8D25;-webkit-box-decoration-break:clone;box-decoration-break:clone;text-shadow:0 0 .42em rgba(250,141,37,.42),0 0 1.15em rgba(242,101,41,.34),0 .14em .5em rgba(242,101,41,.22)}
+.t-paper .o,.t-white .o{background:linear-gradient(180deg,#FFAE4A 0%,#FA8D25 46%,#F26529 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:#F26529;-webkit-box-decoration-break:clone;box-decoration-break:clone;text-shadow:0 .09em .42em rgba(250,141,37,.34),0 0 1.1em rgba(250,141,37,.2)}
+.t-orange .o{color:#fff;text-shadow:0 0 .4em rgba(255,243,220,.75),0 0 1.1em rgba(255,217,160,.55)}
+.t-night .price,.t-ink .price,.t-blue .price,.t-night .num,.t-blue .num{text-shadow:0 0 .5em rgba(250,141,37,.4),0 0 1.3em rgba(250,141,37,.2)}
+.t-paper .price,.t-white .price{text-shadow:0 .08em .45em rgba(250,141,37,.3)}
+/* ---- white-hot orange: every lit surface runs from a near-white core through the brand orange to the deep orange only at its edge ---- */
+.btn-primary{background:var(--lit);box-shadow:var(--lit-glow)}
+/* ---- the lamp: bullets, eyebrows, live states ---- */
+.dl-dot,.eyebrow::before{background:var(--lamp);box-shadow:var(--lamp-glow)}
+.dl-dot{display:inline-block;width:.5em;height:.5em;border-radius:50%;flex:none}
+.t-orange .eyebrow::before{background:radial-gradient(circle,#fff 0,#FFF3DC 40%,#031624 44%);box-shadow:0 0 .8em rgba(255,243,220,.9)}
+/* ---- the dot rule: a divider made of dots, the first one lit ---- */
+.dl-rule{position:relative;height:5px;border:0;background:radial-gradient(circle,currentColor 0 1.1px,transparent 1.6px) 0 50%/10px 5px repeat-x;opacity:.5}
+.dl-rule::before{content:"";position:absolute;left:0;top:50%;width:7px;height:7px;margin-top:-3.5px;border-radius:50%;background:var(--lamp);box-shadow:var(--lamp-glow)}
+/* ---- the dot ring: a halo of dots that turns slowly (transform only) ---- */
+.dl-ring{position:absolute;inset:0;border-radius:50%;border:3px dotted rgba(255,190,110,.75);animation:dl-turn 60s linear infinite;pointer-events:none}
+@keyframes dl-turn{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.dl-ring{animation:none}}
+/* ---- ONE GLASS for the whole site (painted): a bright top rim, a refraction band, a faint dot texture inside, a soft inner shadow at the foot, a coloured contact shadow ---- */
+.glass{background:
+    linear-gradient(115deg,rgba(255,255,255,0) 36%,rgba(255,255,255,.38) 45%,rgba(255,255,255,.08) 51%,rgba(255,255,255,0) 60%),
+    radial-gradient(circle,rgba(255,255,255,.55) 0 .8px,rgba(255,255,255,0) 1.3px) 0 0/13px 13px,
+    radial-gradient(120% 70% at 18% 0,rgba(255,255,255,.8),rgba(255,255,255,0) 58%),
+    linear-gradient(172deg,rgba(255,255,255,.62),rgba(255,255,255,.2) 52%,rgba(255,255,255,.38));
+  border:1px solid rgba(255,255,255,.72);
+  box-shadow:inset 0 1.5px 0 #fff,inset 0 0 0 1px rgba(255,255,255,.22),inset 0 -20px 30px -16px rgba(160,56,0,.3),0 28px 44px -26px rgba(120,30,0,.8),0 60px 80px -44px rgba(120,30,0,.5)}
+.t-night .glass,.t-ink .glass,.t-blue .glass{background:
+    linear-gradient(115deg,rgba(255,255,255,0) 36%,rgba(255,255,255,.1) 45%,rgba(255,255,255,.02) 51%,rgba(255,255,255,0) 60%),
+    radial-gradient(circle,rgba(255,200,130,.22) 0 .8px,rgba(255,200,130,0) 1.3px) 0 0/13px 13px,
+    radial-gradient(120% 70% at 18% 0,rgba(120,180,240,.22),rgba(120,180,240,0) 58%),
+    linear-gradient(172deg,rgba(255,255,255,.13),rgba(255,255,255,.03) 52%,rgba(255,255,255,.07));
+  border:1px solid rgba(255,255,255,.16);border-top-color:rgba(255,236,205,.5);
+  box-shadow:inset 0 1px 0 rgba(255,243,220,.35),inset 0 -22px 34px -18px rgba(250,141,37,.2),0 30px 50px -28px rgba(0,8,18,.9)}
+.card{background:radial-gradient(circle,rgba(3,22,36,.05) 0 .8px,rgba(3,22,36,0) 1.3px) 0 0/13px 13px,radial-gradient(120% 60% at 18% 0,#fff,rgba(255,255,255,0) 60%),linear-gradient(180deg,#fff,#FFF8EF);border:1px solid rgba(255,255,255,.9);box-shadow:inset 0 1.5px 0 #fff,inset 0 -18px 28px -18px rgba(250,141,37,.16),0 26px 44px -26px rgba(150,70,10,.5),0 2px 5px rgba(120,58,10,.06)}
