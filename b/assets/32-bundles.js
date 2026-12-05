@@ -356,5 +356,25 @@
       var seen = false;
       QC.inview(dial, function (v) { if (v && !seen) { seen = true; setTimeout(function () { if (!drag && tgt === 0) go(COPY.start); }, 520); } }, '0px 0px -30% 0px');
     }
+
+    /* THE SITE TELLS YOU WHAT TO DO (law 45, Afford): «people think they cannot move that ... they think this is a photo». On arrival the ring turns
+       by itself to the next bundle and back (the price and the lines change as in real use), then a ghost fingertip presses the orb and drags it
+       along the ring's own arc, there and back, the ring following it. The first touch on the dial ends it for good. The tabs get one sweep. */
+    if (W.Afford && !QC.still) {
+      var dFrom = 0, dTo = 0, gLoop = 0, gLast = 0, gMoved = false;
+      W.Afford.demo(dial, {
+        id: 'bd-dial', still: 1500, when: function () { return !drag && !raf; },
+        steps: [function () { dFrom = tgt; dTo = tgt < n - 1 ? tgt + 1 : tgt - 1; go(dTo); }, function () { go(dFrom); }], stepGap: 1350, hintDelay: 450,
+        hint: 'turn', loops: 2, travel: 1000, label: COPY.hint || 'Turn the ring', labelAt: [.5, .9],
+        path: function (t, host) {
+          if (t < gLast - .5) { gLoop++; gMoved = false; } gLast = t;
+          var a = gLoop % 2 ? dTo : dFrom, b = gLoop % 2 ? dFrom : dTo;
+          if (t > .03 && !gMoved) { gMoved = true; go(b); }
+          var r = host.getBoundingClientRect(), p = pt(angOf(a) + (angOf(b) - angOf(a)) * t, R);
+          return { x: p[0] / 400 * r.width, y: p[1] / 400 * r.height };
+        }
+      });
+      W.Afford.tap(tabs.querySelectorAll('.bd-tab'), { id: 'bd-tabs', ghost: false, gap: 180, watch: tabs });
+    }
   });
 })(window);

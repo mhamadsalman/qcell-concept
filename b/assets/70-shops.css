@@ -90,6 +90,11 @@
 .sh-call .sh-num{font-family:var(--f-display);font-weight:640;font-variant-numeric:tabular-nums;letter-spacing:.01em;font-size:1.14rem}
 .sh-dir{border:1px solid rgba(3,22,36,.22);color:var(--ink);background:rgba(255,255,255,.5)}
 .is-mouse .sh-dir:hover{background:#fff}
+/* law 45: the pin says what it does (a first-time visitor does not know it opens the map) */
+.sh-tip{display:inline-flex;align-items:center;gap:8px;margin-top:10px;min-height:44px;white-space:nowrap;font:600 .7rem/1.2 var(--f-text);letter-spacing:.13em;text-transform:uppercase;color:var(--ink);text-decoration:none}
+.sh-tip svg{width:17px;height:17px;flex:none;color:#F26529}
+.sh-tip span{letter-spacing:.01em;text-transform:none;font-weight:500;font-size:.84rem;opacity:.62;margin-left:2px}
+.sh-card.sh-swap .sh-tip{animation:sh-swap .5s var(--e-out) .1s both}
 .sh-card.sh-swap .sh-card-n,.sh-card.sh-swap .sh-card-a,.sh-card.sh-swap .sh-card-k,.sh-card.sh-swap .sh-card-b{animation:sh-swap .5s var(--e-out) both}
 .sh-card.sh-swap .sh-card-a{animation-delay:.04s}.sh-card.sh-swap .sh-card-b{animation-delay:.08s}
 @keyframes sh-swap{0%{opacity:0;transform:translate3d(0,10px,0)}100%{opacity:1;transform:none}}
@@ -160,6 +165,7 @@
   .sh-card-b .btn{flex:0 1 auto}
   .sh-dir{width:auto;padding-inline:1.2em!important}
   .sh-dir span{position:static;width:auto;height:auto;clip:auto}
+  .sh-tip{display:none}
   /* both areas stand open side by side; the heads are plain titles */
   .sh-list{grid-template-columns:1fr 1fr;gap:0 34px;align-content:start}
   .sh-group,.sh-group:last-child{background:none;padding:0}

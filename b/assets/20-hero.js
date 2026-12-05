@@ -281,7 +281,7 @@
     var words = sec.querySelector('.hero-words'), g1 = sec.querySelector('.hero-g1'), g2 = sec.querySelector('.hero-g2'), scrim = sec.querySelector('.hero-scrim');
     var fb = sec.querySelector('.hero-fb'), endL = sec.querySelector('.hero-end');
     if (!stage || !safe) return;
-    var calm = QC.reduced, P = 0;
+    var calm = QC.reduced, P = 0, nz = null, busy = 0, NUDGE = 0.15, EDGE = 84;   // nz = the running nudge · busy: 1 nudge, 2 the site opens itself, 3 settling on the landed frame · EDGE = px of the next section in sight at rest
 
     /* ---- the DOM side: transform and opacity, written only when they change; states switch at thresholds ---- */
     var memo = {};
@@ -456,6 +456,7 @@
       if (!glOK || sw < 2) return;
       var dts = dt / 1000, p = P;
       if (W.__heroP != null) { p = +W.__heroP; dom(p); }           // a test hook: hold the scene at any moment
+      else if (nz) p = M.max(p, nudgeVal(now));                    // THE NUDGE: the scene leans into its own fly-through and comes back (the words stay)
       time += dts;
       if (asm < 1) asm = M.min(1, asm + dts / 1.7); else pulseT += dts;
       var form = p >= 0.5 ? 1 : 0;
@@ -549,6 +550,66 @@
       if (!glOK && fb) put('fb', fb, 'scale(' + (1 + 7 * M.pow(map(p, 0, 0.56), 1.6)).toFixed(3) + ')', (1 - map(p, 0.5, 0.75)).toFixed(3));
     });
     QC.loop(sec, frame);
+
+    /* THE SITE TELLS YOU WHAT TO DO (law 45, tools\affordance.js). His words 2026-12-06: «Even also the QCell intro, people don't know
+       they need to scroll, so the website will open». Nobody touches the first screen:
+       2.5 s  THE NUDGE: the scene itself leans into the first part of its fly-through and eases back, the Scroll cue pulses;
+       7 s    THE SITE OPENS ITSELF: the page glides (native scroll, the stage is sticky so nothing slides) through the pin, which plays the
+              intro exactly as a swipe does (QC.play; no sound before a gesture: QC.sfx is silent until the first touch), and rests where
+              the next section's headline shows its top edge. Any touch stops the glide where it is; the clock still finishes the scene.
+       A visitor who swiped by hand and then sits 4.5 s on the landed 83 (a sealed picture: «he thought the website is finished») gets the
+       same rest position; there Afford.peek nudges the page until he scrolls on by himself. Never under reduced motion, #still, ?afford=0. */
+    var AFD = W.Afford;
+    function nudgeVal(now) {
+      var v;
+      if (nz.dead) { v = nz.v0 * (1 - M.min(1, (now - nz.td) / 260)); if (v <= 0.0005) { nudgeEnd(); return 0; } return v; }
+      var k = (now - nz.t0) / 1700; if (k >= 1) { nudgeEnd(); return 0; }
+      v = NUDGE * M.pow(M.sin(M.PI * k), 2); nz.v = v; return v;
+    }
+    function nudgeEnd() { nz = null; sec.classList.remove('hero-nudge'); if (busy === 1) busy = 0; }
+    if (AFD && !AFD.off && !QC.reduced && !QC.still && !W.__vt) (function () {
+      var next = sec.nextElementSibling, shownNext = false, opened = false, settled = false, lastNudge = -1e9, stopGlide = null, landedAt = 0;
+      function sy() { return W.pageYOffset || d.documentElement.scrollTop || 0; }
+      function landY() { var t = 0, e = next; while (e) { t += e.offsetTop; e = e.offsetParent; } return M.max(0, M.round(t - (W.innerHeight || QC.vh()) + EDGE)); }
+      function go(y) { try { W.scrollTo({ top: y, left: 0, behavior: 'instant' }); } catch (x) { W.scrollTo(0, y); } }
+      function glide(to, ms, kind) {
+        var from = sy(), t0 = performance.now(), dead = false; busy = kind;
+        stopGlide = function () { dead = true; };
+        W.requestAnimationFrame(function f(now) {
+          if (dead) { busy = 0; stopGlide = null; return; }
+          var k = M.min(1, M.max(0, (now - t0) / ms)), e = (1 - M.cos(M.PI * k)) / 2;
+          AFD.hold(260); go(from + (to - from) * e);
+          if (k < 1) W.requestAnimationFrame(f); else { busy = 0; stopGlide = null; settled = true; landedAt = performance.now(); }
+        });
+      }
+      AFD.onInput(function () {
+        if (stopGlide) { stopGlide(); stopGlide = null; AFD.log.openCancel = (AFD.log.openCancel || 0) + 1; }
+        if (nz && !nz.dead) { nz.dead = true; nz.v0 = nz.v || 0; nz.td = performance.now(); }
+      });
+      if (!next) return;
+      setInterval(function () {
+        if (P > 0.8 && !shownNext) { shownNext = true; var h1 = next.querySelector('[data-rv]'); if (h1) h1.classList.add('rv-in'); }   // the next headline is lit before its edge shows: the sliver at rest is a cut headline, not an empty ground
+        if (busy || W.__heroP != null || d.hidden) return;
+        var idle = AFD.sinceInput(), y = sy(), L = landY(), now = performance.now();
+        if (P === 0 && y <= 2) {
+          settled = false;
+          if (!opened && idle >= 7000) { opened = true; AFD.log.open = (AFD.log.open || 0) + 1; glide(L, 3400, 2); return; }
+          if (idle >= 2500 && now - lastNudge >= 6000 && glOK) {
+            lastNudge = now; busy = 1; AFD.log.nudge = (AFD.log.nudge || 0) + 1;
+            nz = { t0: now, v: 0, dead: false }; sec.classList.add('hero-nudge');
+          }
+        } else if (P >= 1 && !settled && y > 2 && y < L - 6 && idle >= 4500) {
+          AFD.log.settle = (AFD.log.settle || 0) + 1; glide(L, clamp((L - y) * 1.5, 600, 1400), 3);
+        } else if (P >= 1 && !settled && M.abs(y - L) <= 6) { settled = true; landedAt = now; }
+      }, 250);
+      AFD.peek({
+        id: 'qc-landed', after: 2600, repeat: 5200, px: 112,
+        when: function () { return !busy && P >= 1 && settled && M.abs(sy() - landY()) <= 8 && performance.now() - landedAt > 2400; },
+        until: function () { return sy() > landY() + 150; },
+        onPeek: function (ph) { sec.classList.toggle('hero-peek', ph === 'out'); }
+      });
+      W.__heroAfford = function () { return { busy: busy, opened: opened, settled: settled, land: landY(), nudge: nz ? nz.v : 0 }; };
+    })();
     W.__heroState = function () { return { p: P, gl: glOK, n: TG.n, form: P >= 0.5 ? 1 : 0 }; };
 
     /* the mouse (laptop), the finger (phone) and, where the phone gives it without asking, its tilt: passive, never preventDefault */

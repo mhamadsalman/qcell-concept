@@ -130,6 +130,12 @@
       if (ev.key === 'ArrowRight') { ev.preventDefault(); mine(); go(idx + 1); } else if (ev.key === 'ArrowLeft') { ev.preventDefault(); mine(); go(idx - 1); }
     });
     buttons();
+    /* law 45 (Afford): once the tour has shown every card, a ghost fingertip swipes the cards back once, so the row reads as something a thumb moves */
+    if (W.Afford && !QC.still && !QC.reduced) W.Afford.demo(view, {
+      id: 'fi-cards', when: function () { return toured && !hands && ready; }, still: 900,
+      hint: 'drag', loops: 2, travel: 900, host: view.parentNode,             // the layer lives outside the scroller, or it would scroll away with the cards
+      path: function (t, host) { var r = host.getBoundingClientRect(), v = view.getBoundingClientRect(); return { x: v.left - r.left + (.28 + .46 * t) * v.width, y: v.top - r.top + .46 * v.height }; }
+    });
     if (hint && W.matchMedia && matchMedia('(hover:hover) and (pointer:fine)').matches) { var hs = hint.querySelector('span'); if (hs) hs.textContent = 'Use the arrows'; }
 
     function again() { dirty = true; measure(); if (ready) { sec.classList.remove('fi-ready'); place(idx); void oDot.offsetWidth; sec.classList.add('fi-ready'); } else render(V); }

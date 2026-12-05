@@ -127,6 +127,19 @@
     if (QC.still || QC.reduced) { awake = true; setLevel(DATA.fams[fam].tiers[idx].lv); }
     else QC.inview($('.hm-shot'), function (v) { if (v && !awake) { awake = true; show('tier'); } }, '0px 0px -30% 0px');
 
+    /* THE SITE TELLS YOU WHAT TO DO (law 45, Afford): the speed dots step once by themselves (the number, the price and the room's light change), then a
+       ghost fingertip taps the next one; the four kinds get one sweep. The first touch on the pane ends it. */
+    if (W.Afford && !QC.still) {
+      var hFrom = idx, tierBtn = function (i) { return tiersBox.querySelector('.hm-tier[data-i="' + i + '"]'); };
+      W.Afford.demo(tiersBox, {
+        id: 'hm-tiers', touch: $('.hm-pick'), when: function () { return awake && !!tierBtn(0); },
+        steps: [function () { hFrom = idx; var b = tierBtn(idx + 1) || tierBtn(idx - 1); if (b) b.click(); }, function () { var b = tierBtn(hFrom); if (b) b.click(); }], stepGap: 1250, hintDelay: 400,
+        hint: 'tap', loops: 2, label: 'Tap a speed', labelAt: [.77, -.07],
+        path: function (t, host) { var b = tierBtn(hFrom + 1) || tierBtn(hFrom - 1) || host, r = host.getBoundingClientRect(), q = b.getBoundingClientRect(); return { x: q.left - r.left + q.width / 2, y: q.top - r.top + q.height / 2 }; }
+      });
+      W.Afford.tap(tabs, { id: 'hm-tabs', ghost: false, gap: 170 });
+    }
+
     /* depth: the room drifts slowly, the near lights faster (transform only, through the engine) */
     var photo = $('.hm-photo'), bokeh = $('.hm-bokeh');
     if (photo && bokeh && !QC.reduced && !QC.still) QC.through(scene, function (p) {

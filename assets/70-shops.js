@@ -31,7 +31,7 @@
     if (!card) return;
     var el = {
       k: card.querySelector('.sh-k'), n: card.querySelector('.sh-card-n'), a: card.querySelector('.sh-card-a'),
-      call: card.querySelector('.sh-call'), num: card.querySelector('.sh-num'), dir: card.querySelector('.sh-dir')
+      call: card.querySelector('.sh-call'), num: card.querySelector('.sh-num'), dir: card.querySelector('.sh-dir'), tip: card.querySelector('.sh-tip')
     };
     // the head office is what the card shows first: keep it as written in the page
     var HQ = { id: 'hq', kind: el.k.textContent, name: el.n.textContent, addr: el.a.textContent, tel: el.call.getAttribute('href'), num: el.num.textContent, dir: el.dir.getAttribute('href'), g: 'c' };
@@ -59,7 +59,7 @@
       if (zoom) zoom.classList.toggle('sh-hot', s.g === 'c');
       if (id !== cur) {
         el.k.textContent = s.kind; el.n.textContent = s.name; el.a.textContent = s.addr; el.num.textContent = s.num;
-        el.call.setAttribute('href', s.tel); el.dir.setAttribute('href', s.dir);
+        el.call.setAttribute('href', s.tel); el.dir.setAttribute('href', s.dir); if (el.tip) el.tip.setAttribute('href', s.dir);
         card.classList.remove('sh-swap'); void card.offsetWidth; card.classList.add('sh-swap');
         cur = id;
       }
@@ -90,8 +90,21 @@
       if (!QC.touch) r.addEventListener('mouseenter', function () { select(r.getAttribute('data-id'), null); });
     });
     accs.forEach(function (b) {
-      b.addEventListener('click', function () { var g = b.closest('.sh-group'), open = !g.classList.contains('sh-group-cur'); fold(g, open); QC.sfx('sh-fold', { up: open }); });
+      b.addEventListener('click', function () {
+        var g = b.closest('.sh-group'), open = !g.classList.contains('sh-group-cur'); fold(g, open); QC.sfx('sh-fold', { up: open });
+        if (open && AF && !g.afd) { g.afd = 1; AF.tap(g.querySelectorAll('.sh-row-d'), { id: 'sh-rows-' + (g.getAttribute('data-g') || ''), gap: 90, max: 8, at: [.5, .5], still: 250, share: .3, watch: g }); }   // the pins of its rows: each opens Google Maps
+      });
     });
+    /* THE SITE TELLS YOU WHAT TO DO (law 45, Afford): «on the Google Map, people also won't know if they click it, Google Map will open». The dots of the
+       map light one after another with a ghost tap on the first (they are buttons, not a drawing); the Directions button says what it does; the two
+       area heads read as things that open. Each ends on the first tap. */
+    var AF = (!QC.still && W.Afford) ? W.Afford : null;
+    if (AF) {
+      var first = maps[0] ? [].slice.call(maps[0].querySelectorAll('.sh-dot')) : [];
+      if (first.length) AF.tap(first, { id: 'sh-dots', gap: 120, at: [.5, .5], watch: maps[0].querySelector('.sh-frame') || maps[0], when: function () { return maps[0].classList.contains('sh-go'); }, still: 900 });
+      if (el.dir) AF.tap([el.dir].concat(el.tip ? [el.tip] : []), { id: 'sh-dir', at: [.5, .5], share: .9, max: 1 });   // the words are the .sh-tip line under it
+      if (accs.length) AF.tap(accs, { id: 'sh-accs', ghost: false, gap: 220 });
+    }
     if (list && accs.length) list.classList.add('sh-folds');
 
     // depth: the Customer Care front drifts behind its pane of glass (transform only)

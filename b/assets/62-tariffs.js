@@ -19,6 +19,7 @@
       if (!quiet) QC.sfx('tf-flip');
     }
     for (var i = 0; i < tabs.length; i++) (function (b) { b.addEventListener('click', function () { show(b.getAttribute('data-tf')); }); })(tabs[i]);
+    if (W.Afford && !QC.still) W.Afford.tap(tabs, { id: 'tf-tabs', ghost: false, gap: 200 });   // law 45: the two tabs read as buttons
     sw.addEventListener('keydown', function (e) {
       if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
       e.preventDefault();

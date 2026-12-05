@@ -20,6 +20,7 @@
       if (!quiet) { QC.sfx('dv-pick'); QC.sfx('dv-set'); }
     }
     picks.forEach(function (b) { b.addEventListener('click', function () { if (!b.classList.contains('dv-on')) show(b.getAttribute('data-dv')); }); });
+    if (W.Afford && !QC.still) W.Afford.tap(picks, { id: 'dv-picks', ghost: false, gap: 190 });
 
     /* the turn: a few degrees from the scroll (through the engine) plus a few from the finger or the mouse over the stage. Transform only. */
     var floor = sec.querySelector('.dv-floor'), turn = sec.querySelector('.dv-turn'), pool = sec.querySelector('.dv-pool'), show1 = sec.querySelector('.dv-show');
@@ -36,6 +37,12 @@
       floor.addEventListener('pointermove', function (e) { if (!w) return; fx = ((e.clientX - x0) / w - .5) * 22; place(); });
       var rest = function () { fx = 0; turn.style.transition = 'transform .8s cubic-bezier(.16,1,.3,1)'; place(); setTimeout(function () { turn.style.transition = ''; }, 820); };
       floor.addEventListener('pointerleave', rest); floor.addEventListener('pointercancel', rest); floor.addEventListener('pointerup', function (e) { if (e.pointerType !== 'mouse') rest(); });
+      /* law 45 (Afford): the product turns by itself once (so it reads as a thing, not a photo), then a ghost fingertip drags across the floor and it follows */
+      if (W.Afford) W.Afford.demo(floor, {
+        id: 'dv-turn', duration: 2000, play: function (p, k) { fx = Math.sin(k * Math.PI * 2) * 11; place(); },
+        hint: 'drag', loops: 2, travel: 1100, label: 'Drag to turn', labelAt: [.5, .84], onEnd: rest,
+        path: function (t, host) { var r = host.getBoundingClientRect(), f = .28 + .44 * t; fx = (f - .5) * 22; place(); return { x: f * r.width, y: .6 * r.height }; }
+      });
     }
 
     /* the eSIM photograph drifts behind its pane */
