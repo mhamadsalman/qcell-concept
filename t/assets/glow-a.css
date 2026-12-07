@@ -20,20 +20,12 @@
 :root{--g7f:#fff;--g7a:rgba(255,255,255,.8);--g7b:rgba(255,255,255,.64);--g7s:rgba(255,255,255,.55)}
 .t-orange{--g7f:#FFE3BC;--g7a:rgba(255,255,255,.8);--g7b:rgba(255,255,255,.64);--g7s:rgba(255,255,255,.55)}
 .t-orange .bd-lens{--g7a:rgba(255,255,255,.8);--g7b:rgba(255,255,255,.64);--g7s:rgba(255,255,255,.55)}   /* the bundle dial's navy lens is a night ground */
-/* THE 7 - the one recipe */
-.hero-title .hero-w,.hm-tier.hm-sel,.tg .tgw,.tg .o,.ftr-slogan .tgw,.ftr-slogan span,.tg-n:not(.fi-year):not(.bd-price),.fi-year .fi-yf,.bd-price.tg-n .bd-ci,.bd-price.tg-n small{
-  background:linear-gradient(180deg,#fff 0%,#fff 38%,var(--g7f,#FFE3BC) 100%)!important;-webkit-background-clip:text!important;background-clip:text!important;
-  -webkit-text-fill-color:transparent!important;color:#fff;-webkit-text-stroke:0;-webkit-box-decoration-break:clone;box-decoration-break:clone;text-shadow:none!important}
-.hero-title .hero-w,.hm-tier.hm-sel,.tg .tgw,.tg .o,.ftr-slogan .tgw,.ftr-slogan span,.tg-n:not(.fi-year),.fi-year.tg-n{
-  filter:drop-shadow(0 0 max(.0215em,1px) var(--g7a)) drop-shadow(0 0 max(.054em,3px) var(--g7b))!important}
-/* small headlines (under 34 px): the same look, a lighter inner layer so the counters stay open */
-.tg.tg-s .tgw,.tg.tg-s .o{filter:drop-shadow(0 0 max(.0215em,1px) var(--g7s)) drop-shadow(0 0 max(.054em,3px) var(--g7b))!important}
-/* a filled word inside a filled word must not be haloed twice */
-.tg .tgw .o,.tg .o .tgw{filter:none!important}
-/* the inner pieces of a lit number (its D, its Mbps, a rolling span): the number's own fill shows through them */
-.tg-nc{background:none!important;-webkit-text-fill-color:transparent!important;filter:none!important;text-shadow:none!important;-webkit-text-stroke:0!important}
-/* the bundle dial's price: its digits roll inside their own cells, so the fill sits on each digit and the halo on the whole price */
-.bd-price.tg-n{background:none!important;-webkit-text-fill-color:currentColor!important}
+/* 1207h - HIS PICK (2026-12-07, after «forget all the font ... clean white glow ... change the font»): font = Satoshi (base.css vars),
+   glow = Satoshi sample 2 «stronger glow, wider blur»: SOLID white letter + a white text-shadow bloom. No gradient fill, no drop-shadow filter.
+   text-shadow inherits into inner pieces and never doubles. Sample page: _pub\s\satoshi\ (version 2). */
+.hero-title .hero-w,.hm-tier.hm-sel,.tg .tgw,.tg .o,.ftr-slogan .tgw,.ftr-slogan span,.tg-n,.tg-n *,.fi-year .fi-yf,.tg-nc{
+  background:none!important;-webkit-text-fill-color:#fff!important;color:#fff!important;-webkit-text-stroke:0!important;filter:none!important;
+  text-shadow:0 0 1px rgba(255,255,255,.7),0 0 .08em rgba(255,255,255,.6),0 0 .25em rgba(255,255,255,.4),0 0 .7em rgba(255,255,255,.22)!important}
 /* the night chip (1207a): a display number on a light ground (tariff prices) sits on a piece of night glass, so its white 7 reads */
 .tg-chip{display:inline-block;background:radial-gradient(120% 90% at 30% 0,rgba(255,236,205,.16),rgba(255,236,205,0) 60%),linear-gradient(180deg,#0B2740 0%,#031624 100%);
   padding:.1em .28em .14em;border-radius:.26em;border:1px solid rgba(255,255,255,.14);border-top-color:rgba(255,236,205,.45);box-shadow:0 .3em .8em -.3em rgba(3,22,36,.5);line-height:1}
