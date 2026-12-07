@@ -166,3 +166,19 @@
     radial-gradient(min(60vw,450px) min(60vw,450px) at 92% 18%,rgba(255,203,0,.1),rgba(255,203,0,0)),
     radial-gradient(min(52vw,380px) min(52vw,380px) at 4% 86%,rgba(233,72,15,.5),rgba(233,72,15,0))}
 .bd .bd-sky::before{opacity:.25}
+
+/* 1207b - his note on 1207a: «this doesn't look premium still - make edges blurry smooth - change the dots (look basic now). Make the white font glow like
+   the title of bundle.» No hard rims anywhere: the plate is a soft annulus of light that feathers into the orange, the lens melts into it, the bead chain
+   and the dotted track are replaced by the particle canvas (.bd-pcv, 32-bundles.js), the price and the allowance line wear THE 7. */
+#bundles .bd-svg{display:none}
+#bundles .bd-pcv{position:absolute;left:-10%;top:-10%;width:120%;height:120%;max-width:none;aspect-ratio:1;pointer-events:none}
+#bundles .bd-plate{border:0!important;box-shadow:none!important;
+  background:radial-gradient(closest-side,rgba(255,250,240,0) 62%,rgba(255,248,236,.5) 73%,rgba(255,244,228,.34) 84%,rgba(255,236,214,.12) 93%,rgba(255,236,214,0) 100%),
+    radial-gradient(120% 90% at 30% 6%,rgba(255,255,255,.4),rgba(255,255,255,0) 52%)!important;
+  -webkit-mask-image:radial-gradient(closest-side,#000 82%,transparent 100%);mask-image:radial-gradient(closest-side,#000 82%,transparent 100%)}
+#bundles .bd-plate::after{display:none}
+#bundles .bd-lens{border:0!important;box-shadow:none!important;
+  background:radial-gradient(110% 80% at 30% 0,rgba(90,160,230,.42),rgba(90,160,230,0) 56%),radial-gradient(90% 60% at 60% 110%,rgba(250,141,37,.4),rgba(250,141,37,0) 70%),linear-gradient(165deg,#0A3C62,#031624 72%)!important;
+  -webkit-mask-image:radial-gradient(closest-side,#000 88%,rgba(0,0,0,.6) 95%,transparent 100%);mask-image:radial-gradient(closest-side,#000 88%,rgba(0,0,0,.6) 95%,transparent 100%)}
+#bundles .bd-gets{font-size:5.4cqw;filter:drop-shadow(0 0 max(.0215em,1px) rgba(255,236,214,.8)) drop-shadow(0 0 max(.054em,3px) rgba(255,206,160,.64))}
+#bundles .bd-gets .bd-ri{background:linear-gradient(180deg,#fff 0%,#fff 38%,#FFE3BC 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:#fff}

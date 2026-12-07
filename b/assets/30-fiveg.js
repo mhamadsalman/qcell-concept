@@ -119,9 +119,14 @@
       var g = cv.getContext('2d'), S = 0, dpr = 1;
       var st = { cur: 0, from: 0, to: STOPS[plan], t0: 0, dur: 0, entered: false, busy: false, shown: -1 };
       var pos = function (v) { return Math.sqrt(Math.max(0, v) / 100); };   // 10, 25, 50 and 100 sit evenly on the arc
-      var A0 = Math.PI * .75, SW = Math.PI * 1.5, ORB = [];
-      for (var i = 0; i < 54; i++) ORB.push({ a: rnd(i + 3) * TAU, z: rnd(i + 40), rr: .955 + rnd(i + 80) * .09 + (rnd(i + 99) > .85 ? .07 : 0), c: rnd(i + 120) > .8 });
-      function size() { var b = cv.getBoundingClientRect(); if (!b.width) return; dpr = Math.min(W.devicePixelRatio || 1, 2); S = b.width; cv.width = Math.round(S * dpr); cv.height = Math.round(S * dpr); }
+      var A0 = Math.PI * .75, SW = Math.PI * 1.5, NP = 320, P = [], FLY = [], lb = $('.fg-dlb'), gL = lb && lb.getContext ? lb.getContext('2d') : null, lbKey = '';
+      /* THE RING IS ALL FLYING PARTS (his note on 1207a: «I like the flying parts. Let's make it all flying parts»): no bead chain - streams of fine lamp
+         particles fly along the arc with trails (the last frame fades, never redrawn copies) and depth (near = bigger, brighter); behind the head they are
+         the lit run, ahead of it a faint cool flow; loose flyers peel off the run. Speed and density follow the Mbps. The labels and stop lamps live on their
+         own canvas, repainted only when they change. ~200 sprites a frame, DPR <= 2, no layout read per frame, paused off-screen (QC.loop).
+         TRUE CIRCLE: the box is width = height in CSS and both canvases are sized from the width alone. */
+      for (var i = 0; i < NP; i++) P.push({ f: rnd(i + 3), z: rnd(i + 40), off: (rnd(i + 80) - .5) * .075 * (rnd(i + 81) > .5 ? 1 : .45), c: rnd(i + 120) > .87, k: rnd(i + 160) });
+      function size() { var b = cv.getBoundingClientRect(); if (!b.width) return; dpr = Math.min(W.devicePixelRatio || 1, 2); S = b.width; var px = Math.round(S * dpr); cv.width = cv.height = px; if (lb) lb.width = lb.height = px; lbKey = ''; }
       size(); W.addEventListener('resize', function () { size(); draw(performance.now(), 16); });
       function ease(u) { return u < .5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2; }
       function climb(u) { return 1 - Math.pow(1 - u, 3.2); }
@@ -131,6 +136,18 @@
         if (calm) { st.cur = to; st.busy = false; paintNum(); draw(performance.now(), 16); }
       }
       function paintNum() { var n = Math.round(st.cur); if (n !== st.shown) { st.shown = n; nEl.textContent = n; } }
+      function labels(k, c, R, rd) {
+        if (!gL) return; var key = plan + '|' + STOPS.map(function (v) { return st.cur >= v - .5 ? 1 : 0; }).join('') + '|' + S;
+        if (key === lbKey) return; lbKey = key;
+        gL.setTransform(1, 0, 0, 1, 0, 0); gL.clearRect(0, 0, lb.width, lb.height); gL.textAlign = 'center'; gL.textBaseline = 'middle';
+        for (var s = 0; s < STOPS.length; s++) {
+          var fa = A0 + SW * pos(STOPS[s]), on = st.cur >= STOPS[s] - .5, mine = s === plan, lx = c + Math.cos(fa) * (R + S * .085 * k), ly = c + Math.sin(fa) * (R + S * .085 * k);
+          gL.globalCompositeOperation = 'source-over'; gL.globalAlpha = 1; gL.font = (mine ? '800 ' : '600 ') + Math.round(S * (mine ? .052 : .042) * k) + 'px Figtree, sans-serif';
+          gL.fillStyle = mine ? '#fff' : on ? 'rgba(255,217,160,.9)' : 'rgba(255,255,255,.42)'; gL.fillText(STOPS[s], lx, ly);
+          gL.globalCompositeOperation = 'lighter'; lamp(gL, on ? LAMP : COOL, c + Math.cos(fa) * R, c + Math.sin(fa) * R, rd * (mine ? 5.5 : 3.6), on ? .9 : .3);
+        }
+        gL.globalCompositeOperation = 'source-over'; gL.globalAlpha = 1;
+      }
       function draw(now, dt) {
         if (!S) { size(); if (!S) return; }
         if (st.busy) {
@@ -139,39 +156,27 @@
           if (u >= 1) { st.cur = st.to; st.busy = false; QC.sfx('fg-land'); }
           paintNum();
         }
-        var k = dpr, c = S / 2 * k, R = S * .375 * k, rd = S * .0062 * k, head = pos(st.cur), t = now / 1000, spd = st.cur / 100;
-        g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cv.width, cv.height); g.globalCompositeOperation = 'source-over';
-        // the warm light behind the pill (it bleeds through the glass)
-        var py = c + R * .74, gl2 = g.createRadialGradient(c, py, 0, c, py, S * .3 * k);
-        gl2.addColorStop(0, 'rgba(255,170,60,' + (.34 + .3 * spd) + ')'); gl2.addColorStop(.5, 'rgba(255,110,20,' + (.1 + .12 * spd) + ')'); gl2.addColorStop(1, 'rgba(255,110,20,0)');
-        g.globalAlpha = 1; g.fillStyle = gl2; g.fillRect(0, 0, cv.width, cv.height);
-        // the track: fine dots along the arc, the lit run of lamps up to the speed
-        var DOTS = 84; g.fillStyle = '#fff';
-        for (var j = 0; j <= DOTS; j++) {
-          var f = j / DOTS, a = A0 + SW * f, x = c + Math.cos(a) * R, y = c + Math.sin(a) * R;
-          if (f <= head + 1e-4 && st.cur > .5) lamp(g, LAMP, x, y, rd * (4.2 + 1.2 * Math.sin(t * 3 - j * .4) * .3), .95);
-          else { g.globalAlpha = .16; g.beginPath(); g.arc(x, y, rd * .62, 0, TAU); g.fill(); }
-        }
-        // the stops: 10, 25, 50, 100
-        g.textAlign = 'center'; g.textBaseline = 'middle';
-        for (var s = 0; s < STOPS.length; s++) {
-          var fa = A0 + SW * pos(STOPS[s]), on = st.cur >= STOPS[s] - .5, mine = s === plan, lx = c + Math.cos(fa) * (R + S * .085 * k), ly = c + Math.sin(fa) * (R + S * .085 * k);
-          g.globalAlpha = 1; g.font = (mine ? '800 ' : '600 ') + Math.round(S * (mine ? .052 : .042) * k) + 'px Figtree, sans-serif';
-          g.fillStyle = mine ? '#fff' : on ? 'rgba(255,217,160,.9)' : 'rgba(255,255,255,.42)'; g.fillText(STOPS[s], lx, ly);
-          var sx = c + Math.cos(fa) * R, sy = c + Math.sin(fa) * R; lamp(g, on ? LAMP : COOL, sx, sy, rd * (mine ? 7 : 4.6), on ? 1 : .35);
-        }
-        // the orbit: lamp particles circling the ring, faster with the Mbps (depth: near = bigger, brighter)
+        var k = dpr, c = S / 2 * k, R = S * .375 * k, rd = S * .0062 * k, head = pos(st.cur), t = now / 1000, spd = st.cur / 100, sdt = calm ? 0 : Math.min(.05, (dt || 16) / 1000);
+        labels(k, c, R, rd);
+        g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1;
+        if (calm) g.clearRect(0, 0, cv.width, cv.height);
+        else { g.globalCompositeOperation = 'destination-out'; g.fillStyle = 'rgba(0,0,0,' + Math.min(1, sdt * (14 - 5 * spd)).toFixed(3) + ')'; g.fillRect(0, 0, cv.width, cv.height); }
         g.globalCompositeOperation = 'lighter';
-        var w = .22 + 2.6 * spd;
-        for (var q = 0; q < ORB.length; q++) {
-          var o = ORB[q]; if (!calm) o.a += (dt / 1000) * w * (.55 + .9 * o.z);
-          var rr = R * o.rr, sz = rd * (1.1 + 2.3 * o.z), al = .2 + .65 * o.z, spr = o.c ? COOL : LAMP;
-          for (var tr = 0; tr < 6; tr++) { var aa = o.a - tr * .03 * (.4 + w * .5); lamp(g, spr, c + Math.cos(aa) * rr, c + Math.sin(aa) * rr, sz * (1 - tr * .13), al * (1 - tr * .16)); }
+        var w = .035 + .42 * spd, dens = .3 + .7 * spd, lit0 = st.cur > .5, q;
+        for (q = 0; q < NP; q++) {
+          var p = P[q]; p.f += sdt * w * (.55 + .9 * p.z); if (p.f >= 1) p.f -= 1;
+          var lit = lit0 && p.f <= head;
+          if (lit ? p.k > dens : p.k > .42) continue;
+          var a = A0 + SW * p.f, rr = R * (1 + p.off + Math.sin(t * 1.7 + p.k * 40) * .004), x = c + Math.cos(a) * rr, y = c + Math.sin(a) * rr;
+          if (lit) lamp(g, p.c ? COOL : LAMP, x, y, rd * (.75 + 1.7 * p.z), (.12 + .4 * p.z) * (calm ? 1.8 : 1));
+          else lamp(g, COOL, x, y, rd * (.8 + 1.1 * p.z), .07 + .14 * p.z);
         }
-        // the head of the run: a white-hot bloom
-        if (st.cur > .5) {
-          var ha = A0 + SW * head, hx = c + Math.cos(ha) * R, hy = c + Math.sin(ha) * R;
-          lamp(g, LAMP, hx, hy, rd * 11, .85); lamp(g, LAMP, hx, hy, rd * 6, 1);
+        if (lit0) {
+          var ha = A0 + SW * head;
+          if (!calm && FLY.length < 46 && Math.random() < sdt * (8 + 34 * spd)) FLY.push({ a: ha - Math.random() * Math.min(.9, SW * head), r: R * (1 + (Math.random() - .5) * .05), va: (.25 + .9 * Math.random()) * (1 + 2 * spd) * (Math.random() < .2 ? -.3 : 1), vr: (Math.random() < .55 ? 1 : -.5) * (.05 + .22 * Math.random()) * R, life: 0, L: .7 + Math.random() * .9, z: Math.random() });
+          for (q = FLY.length - 1; q >= 0; q--) { var fl = FLY[q]; fl.life += sdt; if (fl.life >= fl.L) { FLY.splice(q, 1); continue; } fl.a += fl.va * sdt; fl.r += fl.vr * sdt; var fk = 1 - fl.life / fl.L; lamp(g, LAMP, c + Math.cos(fl.a) * fl.r, c + Math.sin(fl.a) * fl.r, rd * (.7 + 1.4 * fl.z) * (.4 + .6 * fk), .75 * fk); }
+          var hx = c + Math.cos(ha) * R, hy = c + Math.sin(ha) * R;
+          lamp(g, LAMP, hx, hy, rd * 8, calm ? .8 : .14); lamp(g, LAMP, hx, hy, rd * 4, calm ? 1 : .26);
         }
         g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
       }
@@ -254,6 +259,8 @@
       if (!calm) QC.loop(stage, frame); else setTimeout(relay, 300);
       cardApi = { pick: pick };
       if (W.Afford && !QC.still) W.Afford.tap(btns, { id: 'fg-chips', ghost: false, gap: 170 });
+      var pls = $$('.fg-pl');                                    // the 14 places: each a tap to Google Maps, the tap wave says so
+      if (W.Afford && !QC.still && pls.length) W.Afford.tap(pls, { id: 'fg-places', ghost: false, gap: 140 });
     })();
 
     choose(plan, 'init');

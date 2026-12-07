@@ -166,7 +166,7 @@
     }
     function draw() {
       shown = drag ? detent(ang) : ang;
-      arm.style.transform = 'rotate(' + shown.toFixed(3) + 'deg)';
+      arm.style.transform = 'rotate(' + shown.toFixed(3) + 'deg)'; sec.__bdAng = shown; sec.__bdA = [A0, A1];   // 1207b: the particle ring reads the angle
       knob.style.transform = 'rotate(' + (-shown).toFixed(3) + 'deg)';
       var len = M.max(0, (shown - A0) / 360 * CIRC), nd = M.floor(len / PITCH + 1.02);          // the lit arc is a row of light dots: one more lights as the orb passes it
       if (nd !== nDots) {
@@ -372,5 +372,48 @@
       });
       W.Afford.tap(tabs.querySelectorAll('.bd-tab'), { id: 'bd-tabs', ghost: false, gap: 180, watch: tabs });
     }
+  });
+})(window);
+
+/* 1207b - THE RING IS FLYING PARTS (his note on 1207a: «this doesn't look premium still - make edges blurry smooth - change the dots (look basic now)»):
+   the bead chain and the dotted track are gone; fine lamp particles stream around the ring with trails and depth, the run up to the picked bundle lit and
+   dense, the rest a faint warm flow. One square canvas sized from its width, DPR <= 2, trails by fading the last frame, paused off-screen (QC.loop),
+   one still frame under reduced motion / #still. Same family as the 5G dial. */
+(function (W) {
+  'use strict';
+  var d = document, sec = d.getElementById('bundles'), QC = W.QC; if (!sec || !QC) return;
+  QC.ready(function () {
+    var cv = sec.querySelector('.bd-pcv'), dial = sec.querySelector('.bd-dial'); if (!cv || !cv.getContext || !dial) return;
+    var g = cv.getContext('2d'), S = 0, dpr = 1, calm = QC.reduced || QC.still, N = 230, P = [], i;
+    function rnd(n) { var x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); }
+    function sprite(stops) { var c = d.createElement('canvas'); c.width = c.height = 96; var x = c.getContext('2d'), r = x.createRadialGradient(48, 48, 0, 48, 48, 48); stops.forEach(function (s) { r.addColorStop(s[0], s[1]); }); x.fillStyle = r; x.fillRect(0, 0, 96, 96); return c; }
+    var LAMP = sprite([[0, 'rgba(255,255,255,1)'], [.1, 'rgba(255,251,238,1)'], [.2, 'rgba(255,216,140,.86)'], [.42, 'rgba(255,133,0,.42)'], [.72, 'rgba(242,101,41,.11)'], [1, 'rgba(242,101,41,0)']]);
+    var WARM = sprite([[0, 'rgba(255,236,205,.95)'], [.25, 'rgba(255,170,90,.55)'], [.6, 'rgba(242,101,41,.16)'], [1, 'rgba(242,101,41,0)']]);
+    function lamp(x, y, r, a, s) { if (a <= .01 || r <= .2) return; g.globalAlpha = a > 1 ? 1 : a; g.drawImage(s, x - r, y - r, r * 2, r * 2); }
+    for (i = 0; i < N; i++) P.push({ f: rnd(i + 5), z: rnd(i + 50), off: (rnd(i + 90) - .5) * .065 * (rnd(i + 91) > .5 ? 1 : .4), k: rnd(i + 130) });
+    function size() { var b = cv.getBoundingClientRect(); if (!b.width) return; dpr = Math.min(W.devicePixelRatio || 1, 2); S = b.width; cv.width = cv.height = Math.round(S * dpr); }
+    size(); W.addEventListener('resize', size);
+    var lt = 0;
+    function draw(now) {
+      if (!S) { size(); if (!S) return; }
+      var dt = calm ? 0 : (lt ? Math.min(.05, (now - lt) / 1000) : .016); lt = now;
+      var A = sec.__bdA || [-135, 135], a0 = A[0], a1 = A[1], ang = sec.__bdAng == null ? a0 : sec.__bdAng, head = Math.max(0, Math.min(1, (ang - a0) / (a1 - a0)));
+      var k = dpr, c = S / 2 * k, R = S * .3625 * k, rd = S * .006 * k, span = (a1 - a0) * Math.PI / 180, base = (a0 - 90) * Math.PI / 180, t = now / 1000;
+      g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1;
+      if (calm) g.clearRect(0, 0, cv.width, cv.height);
+      else { g.globalCompositeOperation = 'destination-out'; g.fillStyle = 'rgba(0,0,0,' + Math.min(1, dt * 11).toFixed(3) + ')'; g.fillRect(0, 0, cv.width, cv.height); }
+      g.globalCompositeOperation = 'lighter';
+      for (i = 0; i < N; i++) {
+        var p = P[i]; p.f += dt * .085 * (.45 + p.z); if (p.f >= 1) p.f -= 1;
+        var lit = p.f <= head + .004;
+        if (!lit && p.k > .5) continue;
+        var a = base + span * p.f, rr = R * (1 + p.off + Math.sin(t * 1.4 + p.k * 30) * .005), x = c + Math.cos(a) * rr, y = c + Math.sin(a) * rr;
+        if (lit) lamp(x, y, rd * (.7 + 1.6 * p.z), (.14 + .42 * p.z) * (calm ? 1.9 : 1), LAMP);
+        else lamp(x, y, rd * (.8 + 1.1 * p.z), (.16 + .22 * p.z) * (calm ? 1.6 : 1), WARM);
+      }
+      g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
+    }
+    if (calm) { setTimeout(function () { size(); draw(performance.now()); }, 200); return; }
+    QC.loop(dial, draw);
   });
 })(window);

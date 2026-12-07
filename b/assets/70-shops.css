@@ -186,3 +186,8 @@
   .sh-open-l b{font-size:1.3rem}
 }
 @media (prefers-reduced-motion:reduce){.sh-shot img{transform:none!important}}
+
+/* 1207b - his note on the map: «ok here the glow is backfiring». The glow is for headlines and big numbers only: map labels are clean crisp text,
+   a hairline dark edge for contrast, no halo of any kind */
+#shops .sh-tag{color:#fff;text-shadow:0 1px 1.5px rgba(2,14,26,.9);filter:none;-webkit-font-smoothing:antialiased}
+#shops .sh-sel .sh-tag{color:#FFC27A}

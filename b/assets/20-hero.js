@@ -566,7 +566,7 @@
         var idle = AFD.sinceInput(), y = sy(), L = landY();
         if (P === 0 && y <= 2) {
           settled = false;
-          if (!opened && idle >= OPEN_MS) { opened = true; AFD.log.open = (AFD.log.open || 0) + 1; glide(pinEnd(), 1500, 2, function () { hand = performance.now() + 350; }); return; }
+          if (!opened && idle >= OPEN_MS) { opened = true; AFD.log.open = (AFD.log.open || 0) + 1; glide(M.max(0, M.min(pinEnd(), landY() - (W.innerHeight || QC.vh()))), 1500, 2, function () { hand = performance.now() + 350; }); return; }   // 1207b: 5G overlaps the intro's last half screen; leg 1 stops before it shows
           if (idle >= (opened ? 2500 : NUDGE_MS) && now - lastNudge >= 6000 && glOK && (opened || idle < OPEN_MS - 900)) {
             lastNudge = now; busy = 1; AFD.log.nudge = (AFD.log.nudge || 0) + 1;
             nz = { t0: now, v: 0, dead: false, dur: opened ? 1700 : 1100 }; sec.classList.add('hero-nudge');

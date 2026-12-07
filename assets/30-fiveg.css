@@ -5,8 +5,13 @@
    The where-block (14 places) follows unchanged. Prefix fg- */
 #fiveg.fg-sec{overflow:hidden;overflow:clip;padding-top:clamp(70px,9vw,120px);
   background:radial-gradient(70% 40% at 108% 36%,rgba(255,138,40,.30),rgba(255,138,40,0) 70%),radial-gradient(80% 44% at -14% 50%,rgba(27,117,187,.62),rgba(27,117,187,0) 70%),
-  radial-gradient(90% 30% at 50% 102%,rgba(11,80,136,.55),rgba(11,80,136,0) 72%),linear-gradient(180deg,#02131F 0%,#021C30 12%,#04294A 34%,#053961 52%,#032844 74%,#02223A 100%)}
+  radial-gradient(90% 30% at 50% 102%,rgba(11,80,136,.55),rgba(11,80,136,0) 72%),linear-gradient(180deg,rgba(2,19,31,0) 0,rgba(2,19,31,.5) 26vh,#02131F 50vh,#021C30 calc(50vh + 6%),#04294A 34%,#053961 52%,#032844 74%,#02223A 100%)}
 #fiveg.fg-sec::after{opacity:.55}
+/* NO EMPTY BAND (1207b, his note: the full screen of drifting lamps between the intro and 5G - «cut it»): the 5G section overlaps the intro's
+   last half screen with a ground that starts clear, so the 5G headline rises over the intro's end frame (its lamps) and the auto-open lands on it */
+#fiveg.fg-sec{margin-top:-50vh;margin-top:-50svh;z-index:1}
+/* the clear ground IS the join here: the two core.js feathers of this seam (the intro's dark foot, 5G's top melt) would paint a dark band over the lamps */
+#top>.dl-melt-b,#fiveg>.dl-melt-t{display:none}
 
 /* ---------- THE OPENING ---------- */
 .fg-hero{position:relative;isolation:isolate}
@@ -30,10 +35,12 @@
 
 /* ---------- THE DIAL ---------- */
 .fg-speed{position:relative;display:grid;justify-items:center;margin-top:calc(-1 * min(15vw,70px));z-index:2}
-#fiveg .fg-dial{position:relative;display:block;width:min(84vw,340px);aspect-ratio:1;padding:0;border:0;border-radius:50%;background:none;box-shadow:none;color:#fff;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+#fiveg .fg-dial{position:relative;display:block;width:min(84vw,340px);height:min(84vw,340px);aspect-ratio:1;padding:0;border:0;border-radius:50%;background:none;box-shadow:none;color:#fff;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 .fg-dial::before{content:"";position:absolute;inset:9%;border-radius:50%;background:radial-gradient(closest-side,rgba(2,22,40,.92),rgba(2,22,40,.66) 64%,rgba(2,22,40,0));pointer-events:none}
 .fg-dial:focus-visible{outline:2px solid rgba(255,255,255,.8);outline-offset:4px}
-.fg-dcv{position:absolute;inset:-8%;width:116%;height:116%;pointer-events:none}
+/* TRUE CIRCLE (1207b) - THE OVAL'S CAUSE: base.css gives every canvas max-width:100%, so the ring canvas (width 116%) was capped at the box width
+   while its height stayed 116%: 328 x 380 px, a square drawing squeezed into a tall box. max-width:none + the box itself width = height */
+.fg-dcv,.fg-dlb{position:absolute;left:-8%;top:-8%;width:116%;height:116%;max-width:none;aspect-ratio:1;pointer-events:none}
 .fg-read{position:absolute;left:0;right:0;top:27%;display:grid;justify-items:center;pointer-events:none}
 #fiveg .fg-n{font:800 clamp(4.4rem,23vw,6.1rem)/.86 var(--f-display);letter-spacing:-.055em;color:#fff;font-variant-numeric:tabular-nums;white-space:nowrap;transition:transform .45s var(--e-out)}
 .fg-dial:active .fg-n{transform:scale(.96)}
@@ -115,10 +122,17 @@
 .fg-where-p{border-radius:24px;padding:8px 18px 16px}
 .fg-places{display:grid;grid-template-columns:1fr 1fr;gap:0 18px}
 .fg-places li{display:flex;align-items:center;gap:11px;min-height:44px;font:500 1.0625rem/1.15 var(--f-text)}
-.fg-places li::before{content:"";flex:none;width:7px;height:7px;border-radius:50%;background:var(--orange)}
-.fg-where.rv-in .fg-places li::before{animation:fg-live 2.6s var(--e-io) infinite}
-.fg-places li:nth-child(3n)::before{animation-delay:-.9s}.fg-places li:nth-child(3n+1)::before{animation-delay:-1.7s}
-@keyframes fg-live{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.5);opacity:.6}}
+/* every place is a tap to Google Maps (his note 1207b: «add a map icon so they click and it takes them to Google Maps») - the shops section's link pattern */
+.fg-pl{display:flex;align-items:center;gap:9px;width:100%;min-height:44px;color:#fff;text-decoration:none;-webkit-tap-highlight-color:transparent;transition:opacity .2s}
+.fg-pl:active{opacity:.6}
+.fg-pl svg{flex:none;width:18px;height:18px;color:#FFA94D}
+.fg-pl span{border-bottom:1px solid rgba(255,217,160,.3);padding-bottom:2px}
+.fg-where.rv-in .fg-pl svg{animation:fg-live 2.6s var(--e-io) infinite}
+.fg-places li:nth-child(3n) svg{animation-delay:-.9s!important}.fg-places li:nth-child(3n+1) svg{animation-delay:-1.7s!important}
+.fg-maps-tip{display:flex;align-items:center;gap:8px;margin-top:6px;font:700 .75rem/1.2 var(--f-text);letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.86)}
+.fg-maps-tip svg{width:17px;height:17px;flex:none;color:#FFA94D}
+.fg-maps-tip span{font-weight:500;letter-spacing:.01em;text-transform:none;font-size:.9375rem;color:rgba(214,230,246,.7);margin-left:4px}
+@keyframes fg-live{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.18);opacity:.7}}
 #fiveg .fg-note{margin-top:0;padding-top:14px;font-size:1.0625rem;line-height:1.5;color:var(--text-soft)}
 
 @media (min-width:700px){
@@ -133,7 +147,7 @@
   .fg-her{margin:0;height:560px}
   .fg-her img{width:860px;left:44%}
   .fg-speed{margin-top:-150px}
-  #fiveg .fg-dial{width:400px}
+  #fiveg .fg-dial{width:400px;height:400px}
   .fg-card{max-width:440px}
   #fiveg .fg-where{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);border-radius:40px;min-height:560px}
   .fg-shot{height:auto;bottom:0;right:40%;-webkit-mask-image:linear-gradient(90deg,#000 55%,transparent 100%);mask-image:linear-gradient(90deg,#000 55%,transparent 100%)}
@@ -143,4 +157,4 @@
   .fg-where-p{padding:14px 28px 22px}
   .fg-places{grid-template-columns:1fr 1fr}
 }
-@media (prefers-reduced-motion:reduce){.fg-btn::after,.fg-where.rv-in .fg-places li::before{animation:none}.fg-chip,.fg-pool{transition:none}}
+@media (prefers-reduced-motion:reduce){.fg-btn::after,.fg-where.rv-in .fg-pl svg{animation:none}.fg-chip,.fg-pool{transition:none}}
