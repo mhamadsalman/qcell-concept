@@ -124,3 +124,63 @@
     });
   });
 })(window);
+
+/* 111 DOT SIGNBOARD (1207i): every dot is a small lamp (Dot Light); the lit ones spell 111, a ring rolls out from the middle
+   every few seconds like a call ringing, lifting the dots it passes. Draws only while on screen; reduced motion = one still frame. */
+(function (W) {
+  'use strict';
+  var QC = W.QC, d = document;
+  function go() {
+    var c = d.querySelector('.sh-sign-c'); if (!c) return;
+    var g = c.getContext('2d'), COLS = 25, ROWS = 11;
+    var ONE = ['.##.', '###.', '.##.', '.##.', '.##.', '.##.', '####'];
+    var lit = {}, x0 = Math.floor((COLS - 16) / 2), y0 = 2;
+    for (var n = 0; n < 3; n++) for (var r = 0; r < 7; r++) for (var k = 0; k < 4; k++)
+      if (ONE[r][k] === '#') lit[(x0 + n * 6 + k) + ',' + (y0 + r)] = 1;
+    var dpr = 1, cw = 0, ch = 0, cell = 0, still = !QC || QC.reduced || QC.still, run = false, t0 = 0, raf = 0;
+    function size() {
+      dpr = Math.min(W.devicePixelRatio || 1, 2);
+      cw = c.clientWidth; ch = cw * ROWS / COLS; cell = cw / COLS;
+      c.width = Math.round(cw * dpr); c.height = Math.round(ch * dpr);
+      g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    function frame(now) {
+      var t = still ? 1.15 : (now - t0) / 1000;
+      g.clearRect(0, 0, cw, ch);
+      var cx = COLS / 2 - .5, cy = ROWS / 2 - .5, period = 2.6, maxR = Math.hypot(cx, cy) + 3;
+      var r1 = ((t % period) / period) * maxR, r2 = (((t + period / 2) % period) / period) * maxR;
+      var fade1 = 1 - r1 / maxR, fade2 = 1 - r2 / maxR;
+      for (var y = 0; y < ROWS; y++) for (var x = 0; x < COLS; x++) {
+        var dist = Math.hypot((x - cx), (y - cy) * 1.1);
+        var w1 = Math.exp(-Math.pow((dist - r1) / 1.1, 2)) * fade1, w2 = Math.exp(-Math.pow((dist - r2) / 1.1, 2)) * fade2 * .55;
+        var wave = Math.min(1, w1 + w2), px = (x + .5) * cell, py = (y + .5) * cell, on = lit[x + ',' + y];
+        if (on) {
+          var tw = .88 + .12 * Math.sin(t * 2.2 + x * .7 + y * 1.3), R = cell * (0.9 + wave * .35);
+          var h = g.createRadialGradient(px, py, 0, px, py, R);
+          h.addColorStop(0, 'rgba(255,255,255,' + (.5 * tw + wave * .3) + ')');
+          h.addColorStop(.4, 'rgba(255,214,170,' + (.22 * tw + wave * .18) + ')');
+          h.addColorStop(1, 'rgba(242,101,41,0)');
+          g.fillStyle = h; g.beginPath(); g.arc(px, py, R, 0, 6.2832); g.fill();
+          g.fillStyle = 'rgba(255,255,255,' + (.92 * tw + .08) + ')';
+          g.beginPath(); g.arc(px, py, cell * .26, 0, 6.2832); g.fill();
+        } else {
+          var a = .09 + wave * .5, rr = cell * (.1 + wave * .08);
+          if (wave > .05) { var hw = g.createRadialGradient(px, py, 0, px, py, cell * .5); hw.addColorStop(0, 'rgba(255,235,210,' + (wave * .28) + ')'); hw.addColorStop(1, 'rgba(255,235,210,0)'); g.fillStyle = hw; g.beginPath(); g.arc(px, py, cell * .5, 0, 6.2832); g.fill(); }
+          g.fillStyle = 'rgba(255,255,255,' + a + ')';
+          g.beginPath(); g.arc(px, py, rr, 0, 6.2832); g.fill();
+        }
+      }
+      if (run && !still) raf = requestAnimationFrame(frame);
+    }
+    size(); frame(performance.now());
+    W.addEventListener('resize', function () { size(); if (!run) frame(performance.now()); });
+    if (still) return;
+    var io = new IntersectionObserver(function (es) {
+      var v = es[0].isIntersecting;
+      if (v && !run) { run = true; t0 = performance.now(); raf = requestAnimationFrame(frame); }
+      else if (!v && run) { run = false; cancelAnimationFrame(raf); }
+    }, { rootMargin: '60px' });
+    io.observe(c);
+  }
+  if (QC && QC.ready) QC.ready(go); else if (d.readyState !== 'loading') go(); else d.addEventListener('DOMContentLoaded', go);
+})(window);

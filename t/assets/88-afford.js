@@ -8,7 +8,7 @@
   var QC = W.QC, A = W.Afford, d = document;
   if (!QC || !A || QC.still) return;
   QC.ready(function () {
-    var list = d.querySelectorAll('main a.ussd, main a[href^="tel:*"], main a.qp-num, main a.am-code, main a.sh-111, .doors a.dr'), seen = [];
+    var list = d.querySelectorAll('main a.ussd, main a[href^="tel:*"], main a.qp-num, main a.am-code, main a.sh-111, main a.sh-sign, .doors a.dr'), seen = [];
     for (var i = 0; i < list.length; i++) {
       var a = list[i];
       if (seen.indexOf(a) >= 0 || a.closest('.sh-row') || a.closest('[hidden]') || a.closest('.sheet')) continue;   // TIGHT 1207: nothing inside a closed sheet
