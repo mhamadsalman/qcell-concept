@@ -11,6 +11,23 @@
     var sec = d.getElementById('devices'); if (!sec) return;
     var all = function (s) { return Array.prototype.slice.call(sec.querySelectorAll(s)); };
 
+    /* TIGHT 1207: Router · eSIM · Roaming as three tabs on one screen (a sliding thumb, arrow keys, law 45 sweep) */
+    var tabs = all('.dv-tab'), panes = all('.dv-panel'), tl = sec.querySelector('.dv-tabs');
+    function tab(key, quiet) {
+      tabs.forEach(function (b, i) { var on = b.getAttribute('data-dvt') === key; b.setAttribute('aria-selected', on ? 'true' : 'false'); b.tabIndex = on ? 0 : -1; if (on && tl) tl.style.setProperty('--dv-i', i); });
+      panes.forEach(function (p) { p.classList.toggle('dv-on', p.id === 'dv-p-' + key); });
+      if (key === 'roam' && cnt && !cntDone && !QC.still && !QC.reduced) { cntDone = true; QC.count(cnt, 230, { dur: 1200 }); }
+      QC.measure(); if (!quiet) QC.sfx('dv-pick');
+    }
+    var cnt = d.getElementById('dv-count'), cntDone = false;
+    tabs.forEach(function (b) { b.addEventListener('click', function () { tab(b.getAttribute('data-dvt')); }); });
+    if (tl) tl.addEventListener('keydown', function (e) {
+      if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return; e.preventDefault();
+      var i = tabs.indexOf(d.activeElement); if (i < 0) i = 0; var n = tabs[(i + (e.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length];
+      tab(n.getAttribute('data-dvt')); n.focus();
+    });
+    if (W.Afford && !QC.still && tabs.length) W.Afford.tap(tabs, { id: 'dv-tabs', ghost: false, gap: 200 });
+
     /* the picker: one product and one card at a time (the cards share one grid cell, so the page never changes height) */
     var picks = all('.dv-pick'), swaps = all('.dv-obj,.dv-card');
     function show(key, quiet) {
@@ -51,7 +68,7 @@
     if (ring && !QC.reduced && !QC.still) QC.through(ring.parentNode, function (p) { ring.style.transform = 'translate3d(0,' + ((p - .5) * -60).toFixed(1) + 'px,0)'; });
 
     /* 230: QCell's own number, counted once when it is seen */
-    var n = d.getElementById('dv-count');
+    var n = null;                                           // 1207: counted when the Roaming tab opens (above)
     if (n && !QC.still && !QC.reduced) {
       var done = false;
       QC.inview(n, function (v) { if (v && !done) { done = true; QC.count(n, 230, { dur: 1500 }); } }, '0px 0px -12% 0px');

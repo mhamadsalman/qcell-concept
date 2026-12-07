@@ -6,7 +6,8 @@
         Returns { destroy() } or null.
    2. The hero (#top), rebuilt in 1206a as a LIT 3D SCENE: raw WebGL, no library. Beads lit by a white-hot core, depth of field,
       an outer shell, dust in depth, rays, signal rings, grain; one swipe flies the camera through the orb, the core's light takes
-      the screen and the same beads land as a glowing 83 (QCell's running campaign). Every bead is one quad in one static buffer;
+      the screen and the same beads come apart into drifting lamps that fall slowly down the screen (1207: the intro no longer
+      lands on a full-screen 83; it hands over to whatever section follows it - the 83 is its own compact section, 24-prefix). Every bead is one quad in one static buffer;
       a frame costs the main thread two dozen uniforms and three draw calls. Progress comes from QC.play (P), drawing in QC.loop.
    The copy lives in parts/20-hero.html. */
 (function (W) {
@@ -153,7 +154,8 @@
     '   hm=uRot*aPos;sc=vec3(hm.xy*aScat.x+aScat.yz*1.3,hm.z*0.45-1.0-aScat.y);',
     '   facing=(hm.z*uCam-1.0)/length(vec3(hm.xy,uCam-hm.z));front=step(0.0,facing);',
     '  }else{',
-    '   hm=uRot*aTgt.xyz;sc=vec3(hm.xy*(0.35+aScat.x*0.3)+aScat.yz*1.5,0.9+aScat.x*0.4+aScat.y*0.8);front=1.0;',
+    '   hm=uRot*aTgt.xyz;hm.y=mod(hm.y+2.6-uT*(0.045+0.06*fract(aMisc.x*7.0)),5.2)-2.6;hm.x+=sin(uT*0.27+aMisc.x*30.0)*0.05;',   // the lamps drift down
+    '   sc=vec3(hm.xy*(0.35+aScat.x*0.3)+aScat.yz*1.5,0.9+aScat.x*0.4+aScat.y*0.8);front=1.0;',
     '  }',
     '  w=mix(sc,hm,e);',
     '  float sw=(1.0-e)*2.6*(1.0-0.55*uForm);float cs=cos(sw),sn=sin(sw);w.xy=vec2(w.x*cs-w.y*sn,w.x*sn+w.y*cs);',
@@ -184,8 +186,8 @@
     '   halo=mix(0.10+0.3*uDive,0.08+0.34*(1.0-rho)+0.45*pu,front);',
     '  }else{',
     '   float pu=exp(-pow((aTgt.x-uPulse.x)*2.2,2.0));',
-    '   s=aTgt.w*(1.0+0.22*pu);a=step(0.01,aTgt.w);',
-    '   hot=clamp(smoothstep(0.55,1.0,aTgt.w)*0.9+0.6*pu,0.0,1.0);',
+    '   s=aTgt.w*(1.0+0.22*pu)*(0.9+0.1*sin(uT*1.3+aMisc.x*50.0));a=step(0.01,aTgt.w)*smoothstep(2.6,1.9,abs(w.y));',
+    '   hot=clamp(smoothstep(0.35,0.8,aTgt.w)*0.9+0.6*pu,0.0,1.0);',
     '   col=mix(vec3(0.80,0.22,0.02),vec3(1.0,0.50,0.07),aTgt.w);',
     '   halo=0.05+0.12*aTgt.w+0.35*pu;',
     '  }',
@@ -327,54 +329,17 @@
       }
     }
 
-    /* ---- the 83, as places for the orb's own beads: the numeral is drawn once on a small 2D canvas in the site's display face and
-            sampled on a hex grid; a bead is bigger where the stroke is thick (like the logo: big in the middle, small at the edge) ---- */
-    var TG = { n: 0, g: 0.05, ax: 1, ay: 0.8 };
+    /* ---- the end: the orb's own beads as drifting lamps in depth (far behind to near the lens); the rest go dark. The vertex shader
+            lets them fall slowly and wraps them out of sight, so the end frame is always alive and never a full stop ---- */
+    var TG = { n: 0 };
     function targets(count) {
-      var out = new Float32Array(count * 4), r = rng(8383), i;
-      var cw = 560, ch = 400, c2 = d.createElement('canvas'), x2 = null;
-      c2.width = cw; c2.height = ch;
-      try { x2 = c2.getContext('2d', { willReadFrequently: true }); } catch (e) { /* */ }
-      var pts = [];
-      if (x2) {
-        x2.fillStyle = '#000'; x2.fillRect(0, 0, cw, ch);
-        x2.fillStyle = '#fff'; x2.textAlign = 'center'; x2.textBaseline = 'alphabetic';
-        x2.font = '800 330px "Bricolage Grotesque","Arial Black","Segoe UI",system-ui,sans-serif';
-        try { x2.letterSpacing = '6px'; } catch (e) { /* */ }
-        var mt = x2.measureText('83'), asc = mt.actualBoundingBoxAscent || 240, desc = mt.actualBoundingBoxDescent || 0;
-        x2.fillText('83', cw / 2, ch / 2 + (asc - desc) / 2);
-        var im = x2.getImageData(0, 0, cw, ch).data, area = 0, x0 = cw, x1 = 0, y0 = ch, y1 = 0, x, y;
-        var inside = function (px, py) { px = px | 0; py = py | 0; return px >= 0 && py >= 0 && px < cw && py < ch && im[(py * cw + px) * 4] > 127; };
-        for (y = 0; y < ch; y += 2) for (x = 0; x < cw; x += 2) if (im[(y * cw + x) * 4] > 127) { area += 4; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
-        if (area > 2000) {
-          var want = M.min(count * 0.9, QC.touch ? 620 : 900), gp = M.sqrt(area / (0.866 * want)), row = 0, DIR = [1, 0, 0.5, 0.866, -0.5, 0.866, -1, 0, -0.5, -0.866, 0.5, -0.866];
-          for (y = y0 - gp; y <= y1 + gp; y += gp * 0.866, row++) {
-            for (x = x0 - gp + (row % 2 ? gp * 0.5 : 0); x <= x1 + gp; x += gp) {
-              if (!inside(x, y)) continue;
-              var k = 0;
-              for (var q = 0; q < 12; q += 2) { if (inside(x + DIR[q] * gp * 1.15, y + DIR[q + 1] * gp * 1.15)) k++; if (inside(x + DIR[q] * gp * 2.3, y + DIR[q + 1] * gp * 2.3)) k++; }
-              pts.push(x, y, k / 12);
-            }
-          }
-          var half = (x1 - x0) / 2, mx0 = (x0 + x1) / 2, my0 = (y0 + y1) / 2;
-          TG.g = gp / half; TG.ax = 1; TG.ay = (y1 - y0) / 2 / half;
-          for (i = 0; i < pts.length; i += 3) { pts[i] = (pts[i] - mx0) / half; pts[i + 1] = -(pts[i + 1] - my0) / half; }
-        }
-      }
-      var n = pts.length / 3, order = [];
-      for (i = 0; i < n; i++) order.push(i);
-      for (i = n - 1; i > 0; i--) { var j = (r() * (i + 1)) | 0, tmp = order[i]; order[i] = order[j]; order[j] = tmp; }
-      if (n > count) n = count;
-      TG.n = n;
+      var out = new Float32Array(count * 4), r = rng(8383), keep = M.min(count, QC.touch ? 240 : 360), i;
       for (i = 0; i < count; i++) {
-        if (i < n) {
-          var o = order[i] * 3, kk = pts[o + 2];
-          out[i * 4] = pts[o]; out[i * 4 + 1] = pts[o + 1]; out[i * 4 + 2] = (r() - 0.5) * 0.05 + (kk - 0.5) * 0.12; out[i * 4 + 3] = 0.3 + 0.7 * M.pow(kk, 1.6);
-        } else {                                                   // the beads the numeral does not need float around it, out of focus
-          var an = r() * TAU, rad = 1.25 + r() * 1.5, keep = (i - n) < 90;      // ninety stay as loose lamps; the rest go dark
-          out[i * 4] = M.cos(an) * rad * 1.15; out[i * 4 + 1] = M.sin(an) * rad * 0.9; out[i * 4 + 2] = (r() - 0.35) * 2.6; out[i * 4 + 3] = keep ? 0.3 + r() * 0.3 : 0;
-        }
+        var z = -2.3 + r() * 3.5;
+        out[i * 4] = (r() * 2 - 1) * (1.15 + M.max(0, -z) * 0.5); out[i * 4 + 1] = (r() * 2 - 1) * 2.6; out[i * 4 + 2] = z;
+        out[i * 4 + 3] = i < keep ? 0.3 + 0.6 * M.pow(r(), 2.2) : 0;
       }
+      TG.n = keep;
       return out;
     }
 
@@ -468,22 +433,22 @@
       var dive = smooth(map(p, 0.1, 0.44)), free = 1 - smooth(map(p, 0.05, 0.4));
       var drx = calm ? 0 : M.sin(time * 0.21) * 0.035 + M.sin(time * 0.13 + 1.2) * 0.02, dry = calm ? 0 : M.sin(time * 0.17 + 0.5) * 0.028;
       var w = cv.width, h = cv.height, as = smooth(asm);
-      var cx = (cx0 + (mxs * 18 + drx * 160) * (form ? 0.5 : free)) * dpr, cy = (sh - (cy0 + (form && !wide ? Rpx * 0.3 : 0) + (mys * 12 + dry * 160) * (form ? 0.5 : free))) * dpr;
+      var cx = ((form ? sw / 2 : cx0) + (mxs * 18 + drx * 160) * (form ? 0.5 : free)) * dpr, cy = (sh - ((form ? sh * 0.5 : cy0) + (mys * 12 + dry * 160) * (form ? 0.5 : free))) * dpr;
       var cz, foc, asmU, base, focus, coc, pu1 = 9, pu2 = 9;
       if (!form) {
         rot(ROT, spin + yaw + mxs * 0.7 * free, 0.17 + (mys * 0.42 + M.sin(time * 0.31) * 0.03) * free, -0.07 * free);
         cz = CZ0 - (CZ0 - 0.25) * M.pow(map(p, 0, 0.47), 1.5);
         foc = Rpx * M.sqrt(CZ0 * CZ0 - 1) * dpr; asmU = asm; base = BASE; focus = M.max(0.42, cz - 0.92); coc = 0.03;
-      } else {                                                   // the 83: the same beads, a still camera that sways with the finger
+      } else {                                                   // the end: the same beads drifting, a still camera that sways with the finger
         rot(ROT, mxs * 0.5 + drx * 2.2 + M.sin(yaw) * 0.12, mys * 0.3 + dry * 2, 0);
-        cz = CZ0; foc = CZ0 * (wide ? Rpx * 0.92 : 0.445 * sw) * dpr; asmU = map(p, 0.5, 0.94); base = 0.47 * TG.g; focus = CZ0; coc = 0.05;
+        cz = CZ0; foc = CZ0 * (wide ? Rpx * 0.92 : 0.445 * sw) * dpr; asmU = map(p, 0.5, 0.94); base = 0.034; focus = CZ0; coc = 0.05;
       }
       rot(ROTF, M.sin(time * 0.045) * 0.16 + (mxs * 0.22 + yaw * 0.05), mys * 0.14, 0);
       rot(ROT2, -spin * 0.6 + yaw * 0.5, -0.3 + mys * 0.2, 0.2);
       var sv = dts > 0 ? M.abs(lastCz - cz) / dts : 0; lastCz = cz;
       streak += ((form ? 0 : M.min(sv * 0.05, 0.5)) - streak) * (1 - M.exp(-dts / 0.07));
       var Rs = (Rpx * M.sqrt(CZ0 * CZ0 - 1) * dpr) / M.sqrt(M.max(cz * cz - 1, 0.0015)), Gc = (Rpx * M.sqrt(CZ0 * CZ0 - 1) * dpr) * 0.3 / cz;
-      /* signal: two pulses cross the beads from the middle to the rim and leave the orb as thin rings; on the 83 one wave of light crosses the numerals */
+      /* signal: two pulses cross the beads from the middle to the rim and leave the orb as thin rings; at the end one wave of light crosses the drifting lamps */
       var T = 3.6, LIFE = 6.2, ra = 9, rb = 9, aa = 0, ab = 0, ringK = (1 - map(p, 0.01, 0.1)) * (calm ? 0 : 1);
       if (!form) {
         if (pulseT > 0 && ringK > 0) {
@@ -508,7 +473,7 @@
       gl.uniform1f(BU.uRs, Rs); gl.uniform1f(BU.uGc, Gc); gl.uniform1f(BU.uPx, dpr); gl.uniform1f(BU.uT, time);
       gl.uniform1f(BU.uGlow, form ? 0 : as * (0.86 + 0.14 * M.sin(time * 0.9)) * (1 + 0.6 * dive));
       gl.uniform1f(BU.uLift, form ? 0 : 1 - 0.7 * dive); gl.uniform1f(BU.uNight, form ? 1 : 1 - 0.5 * dive);
-      gl.uniform1f(BU.uRay, calm ? 0.6 : 1); gl.uniform1f(BU.uEndK, form ? endK : 0); gl.uniform1f(BU.uEr, Rpx * 1.5 * dpr);
+      gl.uniform1f(BU.uRay, calm ? 0.6 : 1); gl.uniform1f(BU.uEndK, form ? endK * 0.55 : 0); gl.uniform1f(BU.uEr, Rpx * 1.5 * dpr);
       gl.uniform4f(BU.uRing, ra, aa, rb, ab);
       gl.uniform3f(BU.uFlash, fR, fW, fa);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
@@ -538,7 +503,6 @@
     } else {
       cv.addEventListener('webglcontextlost', function (e) { e.preventDefault(); glOK = false; }, false);
       cv.addEventListener('webglcontextrestored', function () { try { build(); glOK = true; cv.width = 0; layout(); } catch (e) { glOK = false; } }, false);
-      if (d.fonts && d.fonts.load) { try { d.fonts.load('800 100px "Bricolage Grotesque"', '83').then(function () { if (glOK) fillTargets(); }, function () { }); } catch (e) { /* */ } }
     }
     layout();
     if (W.ResizeObserver) { try { new ResizeObserver(layout).observe(stage); } catch (e) { /* */ } } else W.addEventListener('resize', layout);
@@ -552,54 +516,63 @@
     QC.loop(sec, frame);
 
     /* THE SITE TELLS YOU WHAT TO DO (law 45, tools\affordance.js). His words 2026-12-06: «Even also the QCell intro, people don't know
-       they need to scroll, so the website will open». Nobody touches the first screen:
-       2.5 s  THE NUDGE: the scene itself leans into the first part of its fly-through and eases back, the Scroll cue pulses;
-       7 s    THE SITE OPENS ITSELF: the page glides (native scroll, the stage is sticky so nothing slides) through the pin, which plays the
-              intro exactly as a swipe does (QC.play; no sound before a gesture: QC.sfx is silent until the first touch), and rests where
-              the next section's headline shows its top edge. Any touch stops the glide where it is; the clock still finishes the scene.
-       A visitor who swiped by hand and then sits 4.5 s on the landed 83 (a sealed picture: «he thought the website is finished») gets the
-       same rest position; there Afford.peek nudges the page until he scrolls on by himself. Never under reduced motion, #still, ?afford=0. */
-    var AFD = W.Afford;
+       they need to scroll, so the website will open»; 2026-12-07: «it needs to play for like 3 seconds and then enter the website
+       automatically if the user did not scroll». Nobody touches the first screen:
+       ~1.8 s  THE NUDGE (1.1 s): the scene leans into the first part of its fly-through and eases back - the wind-up;
+       ~3 s    THE SITE OPENS ITSELF in two legs: (1) the page glides through the pin (native scroll, the stage is sticky so nothing
+               slides), which plays the intro exactly as a swipe does (QC.play; no sound before a gesture: QC.sfx is silent until the
+               first touch); (2) once the clock has finished the scene (the beads drift as lamps), the page glides on until the next
+               section stands at the top of the screen. Any touch stops either leg where it is, no jump; the clock still finishes the scene.
+       A visitor who swiped by hand and then sits 4.5 s on the end frame is handed to the next section the same way; there Afford.peek
+       nudges the page until he scrolls on by himself. Never under reduced motion, #still, ?afford=0. */
+    var AFD = W.Afford, OPEN_MS = 3000, NUDGE_MS = 1800;
     function nudgeVal(now) {
       var v;
       if (nz.dead) { v = nz.v0 * (1 - M.min(1, (now - nz.td) / 260)); if (v <= 0.0005) { nudgeEnd(); return 0; } return v; }
-      var k = (now - nz.t0) / 1700; if (k >= 1) { nudgeEnd(); return 0; }
+      var k = (now - nz.t0) / nz.dur; if (k >= 1) { nudgeEnd(); return 0; }
       v = NUDGE * M.pow(M.sin(M.PI * k), 2); nz.v = v; return v;
     }
     function nudgeEnd() { nz = null; sec.classList.remove('hero-nudge'); if (busy === 1) busy = 0; }
     if (AFD && !AFD.off && !QC.reduced && !QC.still && !W.__vt) (function () {
-      var next = sec.nextElementSibling, shownNext = false, opened = false, settled = false, lastNudge = -1e9, stopGlide = null, landedAt = 0;
+      var next = sec.nextElementSibling, shownNext = false, opened = false, settled = false, lastNudge = -1e9, stopGlide = null, landedAt = 0, hand = 0;
       function sy() { return W.pageYOffset || d.documentElement.scrollTop || 0; }
-      function landY() { var t = 0, e = next; while (e) { t += e.offsetTop; e = e.offsetParent; } return M.max(0, M.round(t - (W.innerHeight || QC.vh()) + EDGE)); }
+      function topOf(e) { var t = 0; while (e) { t += e.offsetTop; e = e.offsetParent; } return t; }
+      function landY() { return M.max(0, M.round(topOf(next))); }                                  // the site is open: the next section at the top
+      function pinEnd() { return M.max(0, M.round(topOf(sec) + sec.offsetHeight - (W.innerHeight || QC.vh()))); }   // the stage still fills the screen
       function go(y) { try { W.scrollTo({ top: y, left: 0, behavior: 'instant' }); } catch (x) { W.scrollTo(0, y); } }
-      function glide(to, ms, kind) {
+      function glide(to, ms, kind, then) {
         var from = sy(), t0 = performance.now(), dead = false; busy = kind;
         stopGlide = function () { dead = true; };
         W.requestAnimationFrame(function f(now) {
           if (dead) { busy = 0; stopGlide = null; return; }
           var k = M.min(1, M.max(0, (now - t0) / ms)), e = (1 - M.cos(M.PI * k)) / 2;
           AFD.hold(260); go(from + (to - from) * e);
-          if (k < 1) W.requestAnimationFrame(f); else { busy = 0; stopGlide = null; settled = true; landedAt = performance.now(); }
+          if (k < 1) W.requestAnimationFrame(f);
+          else { stopGlide = null; if (then) then(); else { busy = 0; settled = true; landedAt = performance.now(); } }
         });
       }
+      function handOver(ms) { hand = 0; glide(landY(), ms, 2); }
       AFD.onInput(function () {
         if (stopGlide) { stopGlide(); stopGlide = null; AFD.log.openCancel = (AFD.log.openCancel || 0) + 1; }
+        if (hand) { hand = 0; busy = 0; AFD.log.openCancel = (AFD.log.openCancel || 0) + 1; }
         if (nz && !nz.dead) { nz.dead = true; nz.v0 = nz.v || 0; nz.td = performance.now(); }
       });
       if (!next) return;
       setInterval(function () {
-        if (P > 0.8 && !shownNext) { shownNext = true; var h1 = next.querySelector('[data-rv]'); if (h1) h1.classList.add('rv-in'); }   // the next headline is lit before its edge shows: the sliver at rest is a cut headline, not an empty ground
+        if (P > 0.8 && !shownNext) { shownNext = true; var h1 = next.querySelector('[data-rv]'); if (h1) h1.classList.add('rv-in'); }   // the next headline is lit before it shows
+        var now = performance.now();
+        if (hand) { if (P >= 1 && now - hand >= 0) handOver(1100); else if (P < 1) hand = now + 350; return; }   // leg 2 waits for the clock + a breath
         if (busy || W.__heroP != null || d.hidden) return;
-        var idle = AFD.sinceInput(), y = sy(), L = landY(), now = performance.now();
+        var idle = AFD.sinceInput(), y = sy(), L = landY();
         if (P === 0 && y <= 2) {
           settled = false;
-          if (!opened && idle >= 7000) { opened = true; AFD.log.open = (AFD.log.open || 0) + 1; glide(L, 3400, 2); return; }
-          if (idle >= 2500 && now - lastNudge >= 6000 && glOK) {
+          if (!opened && idle >= OPEN_MS) { opened = true; AFD.log.open = (AFD.log.open || 0) + 1; glide(pinEnd(), 1500, 2, function () { hand = performance.now() + 350; }); return; }
+          if (idle >= (opened ? 2500 : NUDGE_MS) && now - lastNudge >= 6000 && glOK && (opened || idle < OPEN_MS - 900)) {
             lastNudge = now; busy = 1; AFD.log.nudge = (AFD.log.nudge || 0) + 1;
-            nz = { t0: now, v: 0, dead: false }; sec.classList.add('hero-nudge');
+            nz = { t0: now, v: 0, dead: false, dur: opened ? 1700 : 1100 }; sec.classList.add('hero-nudge');
           }
-        } else if (P >= 1 && !settled && y > 2 && y < L - 6 && idle >= 4500) {
-          AFD.log.settle = (AFD.log.settle || 0) + 1; glide(L, clamp((L - y) * 1.5, 600, 1400), 3);
+        } else if (P >= 1 && !settled && y > 2 && y <= pinEnd() + 8 && idle >= 4500) {
+          AFD.log.settle = (AFD.log.settle || 0) + 1; handOver(clamp((L - y) * 1.2, 700, 1400));
         } else if (P >= 1 && !settled && M.abs(y - L) <= 6) { settled = true; landedAt = now; }
       }, 250);
       AFD.peek({
@@ -608,7 +581,7 @@
         until: function () { return sy() > landY() + 150; },
         onPeek: function (ph) { sec.classList.toggle('hero-peek', ph === 'out'); }
       });
-      W.__heroAfford = function () { return { busy: busy, opened: opened, settled: settled, land: landY(), nudge: nz ? nz.v : 0 }; };
+      W.__heroAfford = function () { return { busy: busy, opened: opened, settled: settled, land: landY(), pinEnd: pinEnd(), hand: !!hand, nudge: nz ? nz.v : 0 }; };
     })();
     W.__heroState = function () { return { p: P, gl: glOK, n: TG.n, form: P >= 0.5 ? 1 : 0 }; };
 

@@ -1,160 +1,261 @@
-/* 30-fiveg.js - the 5G dial. The visitor presses GO (or picks a plan): the dial of dots runs up to that plan's own advertised speed,
-   then a 1 GB film comes down and the clock shows how long it takes. HONEST MATHS ONLY: 1 GB = 8,000 megabits, time = 8,000 / speed
-   (the speeds are QCell's 5G Rocket Plans: 10, 25, 50, 100 Mbps). The run is shown faster than life; the clock shows the real figure. */
+/* 30-fiveg.js - the 5G opening (round 1207). Three living pieces, one plan state:
+   THE FIELD  behind her: thousands of lamp particles (white-hot cores, orange halos, some cool blue) flowing as slow silk ribbons with depth of field.
+              WebGL points, every position computed in the vertex shader (no CPU work per frame); the finger parts the silk; scroll drifts the phase.
+              DPR <= 2, paused off-screen (QC.loop), one still frame under reduced motion / #still.
+   THE DIAL   climbs 0 -> the plan's speed by itself when it enters the view, then every tap steps to the next plan (10 -> 25 -> 50 -> 100 -> 10), the arc sweeping.
+              Lamp particles orbit the ring, their speed tied to the Mbps. The pill = the 1 GB film time: 8,000 megabits / speed (13:20, 5:20, 2:40, 1:20).
+              1206 BUG (his «I'm clicking it, it's not going up, and it didn't move when I entered»): the old dial had no entry trigger at all (it sat on GO), and its
+              ramp used a back-ease that reached and clamped at the target in ~0.45 s of a 1.15 s ramp - on the default 100 plan a tap read 100 -> 100, nothing seen.
+   THE CARD   his pick C3: the glass-orange chip slides, the price counts, dots run a path from the picked plan to the name. Picking a plan moves the dial, and back. */
 (function (W) {
   'use strict';
   var d = document, sec = d.getElementById('fiveg'), QC = W.QC;
   if (!sec || !QC) return;
   var $ = function (s) { return sec.querySelector(s); };
   var $$ = function (s) { return Array.prototype.slice.call(sec.querySelectorAll(s)); };
-  var MEGABITS = 8000, TOP = 100, N = 81, STOPS = [10, 25, 50, 100], RING = 60, RAMP = 1150;
+  var STOPS = [10, 25, 50, 100], PRICES = [2500, 4000, 7000, 12000], MEGABITS = 8000, TAU = Math.PI * 2;
+  var calm = QC.reduced || QC.still;
 
   if (W.QSound && W.QSound.define) {
-    W.QSound.define('fg-go', function (k, t) { k.osc(t, 'sine', 170, 760, .95, .05, .13, .5); k.noise(t, .95, 'bandpass', 500, 5200, 1.1, .07, .3); });
-    W.QSound.define('fg-stop', function (k, t) { k.osc(t, 'sine', 1046.5, 1046.5, .01, .003, .1, .09); });
-    W.QSound.define('fg-done', function (k, t) { k.bell(t, 880, .2, 1.1, -.2); k.bell(t + .12, 1318.5, .18, 1.3, .2); k.bell(t + .24, 1760, .1, 1.6, 0); });
+    W.QSound.define('fg-step', function (k, t) { k.osc(t, 'sine', 520, 1040, .3, .01, .08, .22); });
+    W.QSound.define('fg-land', function (k, t) { k.bell(t, 1318.5, .14, 1.1, 0); });
   }
 
+  function sprite(stops) {
+    var c = d.createElement('canvas'); c.width = c.height = 96; var g = c.getContext('2d'), r = g.createRadialGradient(48, 48, 0, 48, 48, 48);
+    stops.forEach(function (s) { r.addColorStop(s[0], s[1]); }); g.fillStyle = r; g.fillRect(0, 0, 96, 96); return c;
+  }
+  var LAMP = sprite([[0, 'rgba(255,255,255,1)'], [.1, 'rgba(255,251,238,1)'], [.2, 'rgba(255,216,140,.86)'], [.42, 'rgba(255,133,0,.42)'], [.72, 'rgba(242,101,41,.11)'], [1, 'rgba(242,101,41,0)']]);
+  var COOL = sprite([[0, 'rgba(255,255,255,1)'], [.12, 'rgba(225,240,255,.95)'], [.3, 'rgba(120,190,255,.5)'], [.7, 'rgba(43,140,230,.1)'], [1, 'rgba(43,140,230,0)']]);
+  function lamp(g, s, x, y, r, a) { if (a <= .01) return; g.globalAlpha = a > 1 ? 1 : a; g.drawImage(s, x - r, y - r, r * 2, r * 2); }
+  function rnd(i) { var x = Math.sin(i * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); }
+  function frac(x) { return x - Math.floor(x); }
+  function mmss(s) { s = Math.round(s); var m = Math.floor(s / 60), r = s - m * 60; return m + ':' + (r < 10 ? '0' : '') + r; }
+  function fmt(n) { return Math.round(n).toLocaleString('en-US'); }
+
   QC.ready(function () {
-    var gauge = $('.fg-gauge'), cv = $('.fg-cv'), core = $('.fg-core'), vEl = $('.fg-v'), clock = $('.fg-clock'), res = $('#fg-res'), math = $('#fg-math');
-    var plans = $$('.fg-plan'), outs = $$('[data-fg]');
-    if (!gauge || !cv || !cv.getContext) return;
-    var ctx = cv.getContext('2d'), S = 0, dpr = 1;
-    var state = 'idle', v = TOP, t0 = 0, t1 = 0, dur = 2000, sv = 0, film = 0, doneAt = 0, lastStop = -1, shownV = -1, shownC = '', settled = false;
-    var mathIdle = math.textContent;
-
-    function size() {
-      var w = gauge.clientWidth; if (!w) return;
-      dpr = Math.min(W.devicePixelRatio || 1, QC.touch ? 1.5 : 2);
-      S = w; cv.width = Math.round(w * dpr); cv.height = Math.round(w * dpr); settled = false;
-    }
-    size(); W.addEventListener('resize', size);
-
-    var cols = [];
-    for (var i = 0; i < N; i++) { var u = i / (N - 1); cols.push('rgb(' + Math.round(250 + 5 * u) + ',' + Math.round(141 + 62 * u) + ',' + Math.round(37 - 37 * u) + ')'); }
-    function nice(s) { var m = Math.floor(s / 60), r = Math.round(s - m * 60); return (m ? m + ' min' : '') + (m && r ? ' ' : '') + (r || !m ? r + ' s' : ''); }
-    function mmss(s) { var m = Math.floor(s / 60), r = Math.floor(s - m * 60); return m + ':' + (r < 10 ? '0' : '') + r; }
-    function fill(key, o) { var s = res.getAttribute('data-' + key) || ''; for (var k in o) s = s.split('{' + k + '}').join(o[k]); return s; }
-    function back(u) { var c = 1.7; u = u - 1; return 1 + (c + 1) * u * u * u + c * u * u; }
-
-    function setState(s) {
-      state = s; settled = false;
-      gauge.classList.toggle('fg-idle', s === 'idle'); gauge.classList.toggle('fg-run', s === 'ramp' || s === 'film'); gauge.classList.toggle('fg-done', s === 'done');
-    }
-    function pick(val) {
-      v = val;
-      for (var i = 0; i < plans.length; i++) {
-        var on = +plans[i].getAttribute('data-v') === v;
-        plans[i].classList.toggle('fg-picked', on); plans[i].setAttribute('aria-pressed', on ? 'true' : 'false');
-        if (on) for (var j = 0; j < outs.length; j++) outs[j].textContent = plans[i].getAttribute('data-' + outs[j].getAttribute('data-fg'));
-      }
-    }
-    function finish(quiet) {
-      var secs = MEGABITS / v;
-      setState('done'); sv = v; film = 1; doneAt = performance.now();
-      vEl.textContent = v; shownV = v; clock.textContent = mmss(secs);
-      res.innerHTML = fill('done', { t: nice(secs), v: v });
-      math.textContent = fill('math', { v: v, s: secs }).replace(/&divide;/g, '÷');
-      core.setAttribute('aria-label', 'Run it again');
-      if (!quiet) QC.sfx('fg-done');
-    }
-    function go() {
-      dur = 1800 + 700 * (Math.log(TOP / v) / Math.LN2);            // slower plans visibly take longer; the clock carries the true time
-      t0 = performance.now(); lastStop = -1; sv = 0; film = 0;
-      setState('ramp');
-      res.innerHTML = fill('run', { v: v }); math.textContent = mathIdle; clock.textContent = '0:00';
-      QC.sfx('fg-go');
+    var plan = 3, dialApi = null, cardApi = null;
+    function choose(i, from) {                       // ONE plan state: the dial and the card both follow it
+      plan = (i + STOPS.length) % STOPS.length;
+      if (from !== 'init' && from !== 'dial' && dialApi) dialApi.go(plan);
+      if (from !== 'init' && from !== 'card' && cardApi) cardApi.pick(plan);
+      $$('[data-fg="v"]').forEach(function (e) { e.textContent = STOPS[plan]; });
     }
 
-    var idleT = 0, lampSpr = null, orbImg = null;
-    function lamp(x, y, r) {                                        // a lit dot: white-hot core, orange halo (one sprite, painted once)
-      if (!lampSpr) {
-        lampSpr = document.createElement('canvas'); lampSpr.width = lampSpr.height = 64; var lx = lampSpr.getContext('2d'), lg = lx.createRadialGradient(32, 32, 0, 32, 32, 32);
-        lg.addColorStop(0, 'rgba(255,255,255,1)'); lg.addColorStop(0.16, 'rgba(255,243,220,1)'); lg.addColorStop(0.3, 'rgba(255,190,100,.95)'); lg.addColorStop(0.5, 'rgba(250,141,37,.5)'); lg.addColorStop(1, 'rgba(242,101,41,0)');
-        lx.fillStyle = lg; lx.fillRect(0, 0, 64, 64);
+    /* =================== THE FIELD (WebGL) =================== */
+    (function field() {
+      var hero = $('.fg-hero'), cv = $('.fg-field'); if (!hero || !cv) return;
+      var gl = null; try { gl = cv.getContext('webgl', { alpha: true, premultipliedAlpha: true, antialias: false, powerPreference: 'high-performance' }); } catch (e) { /* */ }
+      if (!gl) return;                                             // the painted ground stays: night-to-ocean blue with warm light
+      var VS = [
+        'attribute vec4 aP;uniform float uT,uAsp,uScroll,uDpr,uFocus;uniform vec3 uPtr;varying vec3 vC;varying float vA,vSharp;',
+        'float h(float n){return fract(sin(n)*43758.5453);}',
+        'void main(){float u=aP.x,v=aP.y,rib=aP.z,s=aP.w;vec3 p;float pu=0.;',
+        ' vec3 cool=vec3(.42,.72,1.),hot=vec3(1.,.95,.86),warm=vec3(1.,.56,.16);',
+        ' if(rib<0.){p=vec3((h(s)*2.-1.)*1.7,mod(h(s+1.)*2.8+uT*.012*(.4+h(s+3.)),2.8)-1.4,.7-h(s+2.)*2.8);p.x+=sin(uT*.06+s)*.06;vC=mix(cool,warm,step(.55,h(s+9.)));}',
+        ' else{float ph=rib*1.83;float x=mix(-1.65,1.65,u);float w=.085+.05*h(rib+.5);',
+        '  float wave=sin(u*3.1+uT*.2+ph+uScroll*1.4)*.26+sin(u*6.7-uT*.27+ph*1.3)*.055;',
+        '  float th=u*4.4+uT*.16+ph;float yb=-.62+rib*.14+(u-.5)*.62;',
+        '  p=vec3(x,yb+wave+v*w*cos(th),v*w*sin(th)*2.4+sin(u*2.1+rib*1.7)*.42-rib*.1);',
+        '  p+=(vec3(h(s),h(s+1.),h(s+2.))-.5)*.016;',
+        '  pu=exp(-pow(fract(u*1.15-uT*.085+rib*.37)-.5,2.)*120.);',
+        '  float pk=h(s+8.)+(u-.5)*.6;vC=pk<.34?cool:(pk<.52?hot:mix(hot,warm,.55+.45*h(s+4.)));vC=mix(vC,vec3(1.,.97,.92),pu*.7);}',
+        ' vec2 dd=p.xy-uPtr.xy;float f=exp(-dot(dd,dd)*10.)*uPtr.z;p.xy+=normalize(dd+1e-4)*f*.15;p.z+=f*.18;',
+        ' float ps=1.55/(2.7-p.z);float ys=uAsp<1.?uAsp*1.55:1.;',
+        ' gl_Position=vec4(p.x*ps*(uAsp<1.?1.:.8),p.y*ps*ys,0.,1.);',
+        ' float bl=abs(p.z-uFocus);float big=step(.94,h(s+6.));',
+        ' gl_PointSize=(1.3+1.9*h(s+5.)+big*2.6)*ps*uDpr*(1.+bl*6.5)*(rib<0.?1.3:1.);',
+        ' vA=(.7+.55*h(s+7.))/(1.+bl*bl*26.)*(1.+pu*1.6+big*.8)*(rib<0.?.42:1.);vA*=1.+f*1.5;',
+        ' vSharp=1./(1.+bl*9.);}'
+      ].join('\n');
+      var FS = [
+        'precision mediump float;varying vec3 vC;varying float vA,vSharp;',
+        'void main(){vec2 q=gl_PointCoord*2.-1.;float r2=dot(q,q);if(r2>1.)discard;',
+        ' float halo=mix(smoothstep(1.,.45,r2)*.5,exp(-r2*4.2),vSharp);float core=exp(-r2*30.)*vSharp;',
+        ' vec3 c=(vC*halo*.6+vec3(1.,.98,.94)*core)*vA;gl_FragColor=vec4(c,clamp(max(c.r,max(c.g,c.b))*.85,0.,1.));}'
+      ].join('\n');
+      function sh(type, src) { var s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; }
+      var pr = gl.createProgram();
+      try { gl.attachShader(pr, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(pr); } catch (e) { if (W.console) console.warn('fiveg field', e); return; }
+      gl.useProgram(pr);
+      var phone = QC.touch || W.innerWidth < 700, RIBS = 5, PER = phone ? 1700 : 3400, DUST = phone ? 1100 : 2400, N = RIBS * PER + DUST, data = new Float32Array(N * 4), o = 0, i, r;
+      for (r = 0; r < RIBS; r++) for (i = 0; i < PER; i++) {         // threads across each ribbon: silk, not a noise cloud
+        var sd = r * 9973 + i * 1.7; data[o++] = rnd(sd); data[o++] = (Math.floor(rnd(sd + 1) * 9) / 4 - 1) + (rnd(sd + 2) - .5) * .06; data[o++] = r; data[o++] = rnd(sd + 3) * 100;
       }
-      ctx.globalAlpha = 1; ctx.drawImage(lampSpr, x - r * 3.2, y - r * 3.2, r * 6.4, r * 6.4);
-    }
-    function dot(x, y, r, col, a) { ctx.globalAlpha = a; ctx.fillStyle = col; ctx.beginPath(); ctx.arc(x, y, r, 0, 6.2832); ctx.fill(); }
-    function draw(now) {
-      if (!S) { size(); if (!S) return; }
-      if (state === 'idle') { if (now - idleT < 30) return; idleT = now; }
-      if (state === 'ramp') {
-        var u = (now - t0) / RAMP;
-        sv = Math.max(0, Math.min(v * 1.035, v * back(Math.min(1, u))));
-        for (var q = 0; q < STOPS.length; q++) if (STOPS[q] <= v && sv >= STOPS[q] && q > lastStop) { lastStop = q; QC.sfx('fg-stop', { rate: 1 + q * .12 }); }
-        var show = Math.round(Math.min(sv, v)); if (show !== shownV) { shownV = show; vEl.textContent = show; }
-        if (u >= 1) { sv = v; state = 'film'; t1 = now; }
-      } else if (state === 'film') {
-        film = (now - t1) / dur;
-        if (film >= 1) finish(); else { var c = mmss(film * MEGABITS / v); if (c !== shownC) { shownC = c; clock.textContent = c; } }
-      } else if (state === 'done') {
-        if (settled && now - doneAt > 900) return;                // nothing moves any more
-        settled = true;
+      for (i = 0; i < DUST; i++) { data[o++] = 0; data[o++] = 0; data[o++] = -1; data[o++] = rnd(77 + i) * 100; }
+      var buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW);
+      var aP = gl.getAttribLocation(pr, 'aP'); gl.enableVertexAttribArray(aP); gl.vertexAttribPointer(aP, 4, gl.FLOAT, false, 0, 0);
+      var U = {}; ['uT', 'uAsp', 'uScroll', 'uDpr', 'uFocus', 'uPtr'].forEach(function (n) { U[n] = gl.getUniformLocation(pr, n); });
+      gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); gl.disable(gl.DEPTH_TEST); gl.clearColor(0, 0, 0, 0);
+      var dpr = 1, w = 0, h = 0;
+      function size() { var b = cv.getBoundingClientRect(); dpr = Math.min(W.devicePixelRatio || 1, 2); w = Math.max(1, Math.round(b.width * dpr)); h = Math.max(1, Math.round(b.height * dpr)); if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; } gl.viewport(0, 0, w, h); }
+      size(); W.addEventListener('resize', function () { size(); if (calm) frame(7000); });
+      var ptr = { x: 9, y: 9, s: 0, tx: 9, ty: 9, ts: 0 }, scr = 0, scrT = 0, lastIn = 0;
+      function onPtr(e) {
+        var t = e.touches ? e.touches[0] : e; if (!t) return; var b = cv.getBoundingClientRect(), asp = b.width / b.height, ys = asp < 1 ? asp * 1.55 : 1, ps = 1.55 / 2.7;
+        ptr.tx = ((t.clientX - b.left) / b.width * 2 - 1) / (ps * (asp < 1 ? 1 : .8)); ptr.ty = (1 - (t.clientY - b.top) / b.height * 2) / (ps * ys); ptr.ts = 1; lastIn = performance.now();
       }
-      var k = dpr, cx = S / 2 * k, cy = S / 2 * k, R1 = S * .405 * k, R2 = S * .318 * k, r1 = S * .0098 * k, a0 = Math.PI * .75, sweep = Math.PI * 1.5;
-      ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, cv.width, cv.height);
-      var idle = state === 'idle', comet = idle ? ((now / 1000 * .32) % 1.3) - .15 : -9;
-      var pulse = state === 'done' ? Math.max(0, 1 - (now - doneAt) / 700) : 0, grow = 1 + .03 * Math.sin(pulse * Math.PI);
-      // the speed arc: 81 dots from 0 to 100 Mbps
-      var head = Math.min(sv, TOP) / TOP;
-      for (var i = 0; i < N; i++) {
-        var f = i / (N - 1), ang = a0 + sweep * f, x = cx + Math.cos(ang) * R1 * grow, y = cy + Math.sin(ang) * R1 * grow;
-        var lit = !idle && f <= head + 1e-6 && sv > 0, isStop = false;
-        for (var s2 = 0; s2 < STOPS.length; s2++) if (Math.abs(f * TOP - STOPS[s2]) < .01) isStop = true;
-        if (lit) lamp(x, y, r1 * (isStop ? 1.75 : 1.18));
-        else { var b = idle ? Math.max(0, 1 - Math.abs(f - comet) * 7) : 0; b *= b; dot(x, y, r1 * (isStop ? 1.5 : 1) * (1 + b * .5), b > .02 ? cols[i] : '#fff', (isStop ? .42 : .17) + b * .75); }
+      hero.addEventListener('pointermove', onPtr, { passive: true }); hero.addEventListener('touchmove', onPtr, { passive: true }); hero.addEventListener('pointerdown', onPtr, { passive: true });
+      if (!calm) QC.through(hero, function (p) { scrT = p; });
+      var T = 0, lt = 0;
+      function frame(now) {
+        var dt = lt ? Math.min(.05, (now - lt) / 1000) : .016; lt = now; T += dt;
+        if (now - lastIn > 900) ptr.ts = 0;
+        ptr.x += (ptr.tx - ptr.x) * Math.min(1, dt * 6); ptr.y += (ptr.ty - ptr.y) * Math.min(1, dt * 6); ptr.s += (ptr.ts - ptr.s) * Math.min(1, dt * 2.5);
+        scr += (scrT - scr) * Math.min(1, dt * 3);                 // the scroll is eased inside the clock (the flick law): never placed from the raw number
+        gl.clear(gl.COLOR_BUFFER_BIT);
+        gl.uniform1f(U.uT, calm ? 40 : T + 40); gl.uniform1f(U.uAsp, w / h); gl.uniform1f(U.uScroll, scr); gl.uniform1f(U.uDpr, dpr); gl.uniform1f(U.uFocus, .05);
+        gl.uniform3f(U.uPtr, ptr.x, ptr.y, ptr.s); gl.drawArrays(gl.POINTS, 0, N);
       }
-      if (!idle && sv > 0) {                                       // the head of the run: a soft light
-        var ha = a0 + sweep * head, hx = cx + Math.cos(ha) * R1 * grow, hy = cy + Math.sin(ha) * R1 * grow, gr = S * .075 * k;
-        var g = ctx.createRadialGradient(hx, hy, 0, hx, hy, gr); g.addColorStop(0, 'rgba(255,214,90,.75)'); g.addColorStop(1, 'rgba(255,170,40,0)');
-        ctx.globalAlpha = 1; ctx.fillStyle = g; ctx.beginPath(); ctx.arc(hx, hy, gr, 0, 6.2832); ctx.fill();
-        var nx = cx + Math.cos(ha) * R2 * 1.06, ny = cy + Math.sin(ha) * R2 * 1.06, ng = ctx.createLinearGradient(nx, ny, hx, hy);   // the needle: a blade of light
-        ng.addColorStop(0, 'rgba(255,243,220,0)'); ng.addColorStop(1, 'rgba(255,250,240,.95)');
-        ctx.globalAlpha = 1; ctx.strokeStyle = ng; ctx.lineWidth = r1 * .9; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(nx, ny); ctx.lineTo(hx, hy); ctx.stroke();
-        lamp(hx, hy, r1 * 4.6);
-        if (!orbImg) { orbImg = new Image(); orbImg.src = 'assets/orb-white.svg'; }                 // the head is QCell's logo orb: a lit sphere of white dots, turning softly
-        var os = r1 * 4.5, og = ctx.createRadialGradient(hx, hy, 0, hx, hy, os);
-        og.addColorStop(0, '#FFD9A0'); og.addColorStop(0.45, '#FA8D25'); og.addColorStop(1, '#F26529');
-        ctx.globalAlpha = 1; ctx.fillStyle = og; ctx.beginPath(); ctx.arc(hx, hy, os, 0, 6.2832); ctx.fill();
-        if (orbImg.complete && orbImg.naturalWidth) { ctx.save(); ctx.translate(hx, hy); ctx.rotate(now / 1000 * 0.5); ctx.drawImage(orbImg, -os * .9, -os * .9, os * 1.8, os * 1.8); ctx.restore(); }
-      }
-      // the labels of the four plans
-      ctx.globalAlpha = 1; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      for (var s3 = 0; s3 < STOPS.length; s3++) {
-        var fa = a0 + sweep * STOPS[s3] / TOP, on = !idle && sv >= STOPS[s3], mine = STOPS[s3] === v;
-        ctx.font = (mine ? '800 ' : '600 ') + Math.round(S * (mine ? .05 : .04) * k) + 'px Figtree, sans-serif';
-        ctx.fillStyle = on ? '#FFCB00' : mine ? '#fff' : 'rgba(255,255,255,.55)';
-        ctx.fillText(STOPS[s3], cx + Math.cos(fa) * (R1 + S * .062 * k), cy + Math.sin(fa) * (R1 + S * .062 * k));
-      }
-      // the film: a ring of 60 dots that fills as the 1 GB comes down
-      var litN = film * RING, spin = idle ? now / 1000 * .12 : 0;
-      for (var j = 0; j < RING; j++) {
-        var a2 = -Math.PI / 2 + (j / RING) * 6.2832 + spin, x2 = cx + Math.cos(a2) * R2, y2 = cy + Math.sin(a2) * R2;
-        if (j < litN) { if (j > litN - 1) dot(x2, y2, r1 * .82, '#fff', litN - j); else lamp(x2, y2, r1 * .78); }
-        else dot(x2, y2, r1 * .6, '#fff', idle ? .1 + .1 * (.5 + .5 * Math.sin(now / 600 + j * .7)) : .14);
-      }
-      ctx.globalAlpha = 1;
-    }
-    QC.loop(gauge, draw);
+      W.__fgField = { n: N, frames: function () { return T; } };
+      if (calm) { frame(performance.now()); return; }
+      QC.loop(hero, frame);
+    })();
 
-    core.addEventListener('click', go);
-    for (var p = 0; p < plans.length; p++) (function (b) { b.addEventListener('click', function () { pick(+b.getAttribute('data-v')); go(); }); })(plans[p]);
-    pick(TOP);
-    if (QC.still || QC.reduced) finish(true);
+    /* =================== THE DIAL =================== */
+    (function dial() {
+      var btn = $('.fg-dial'), cv = $('.fg-dcv'), nEl = $('.fg-n'), pill = $('.fg-pill'), tm = $('.fg-tm');
+      if (!btn || !cv || !cv.getContext) return;
+      var g = cv.getContext('2d'), S = 0, dpr = 1;
+      var st = { cur: 0, from: 0, to: STOPS[plan], t0: 0, dur: 0, entered: false, busy: false, shown: -1 };
+      var pos = function (v) { return Math.sqrt(Math.max(0, v) / 100); };   // 10, 25, 50 and 100 sit evenly on the arc
+      var A0 = Math.PI * .75, SW = Math.PI * 1.5, ORB = [];
+      for (var i = 0; i < 54; i++) ORB.push({ a: rnd(i + 3) * TAU, z: rnd(i + 40), rr: .955 + rnd(i + 80) * .09 + (rnd(i + 99) > .85 ? .07 : 0), c: rnd(i + 120) > .8 });
+      function size() { var b = cv.getBoundingClientRect(); if (!b.width) return; dpr = Math.min(W.devicePixelRatio || 1, 2); S = b.width; cv.width = Math.round(S * dpr); cv.height = Math.round(S * dpr); }
+      size(); W.addEventListener('resize', function () { size(); draw(performance.now(), 16); });
+      function ease(u) { return u < .5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2; }
+      function climb(u) { return 1 - Math.pow(1 - u, 3.2); }
+      function setTime(v) { pill.classList.add('fg-flip'); setTimeout(function () { tm.textContent = mmss(MEGABITS / v); pill.classList.remove('fg-flip'); }, 180); }
+      function run(to, dur, first) {
+        st.from = st.cur; st.to = to; st.t0 = performance.now(); st.dur = dur; st.first = !!first; st.busy = true; setTime(to);
+        if (calm) { st.cur = to; st.busy = false; paintNum(); draw(performance.now(), 16); }
+      }
+      function paintNum() { var n = Math.round(st.cur); if (n !== st.shown) { st.shown = n; nEl.textContent = n; } }
+      function draw(now, dt) {
+        if (!S) { size(); if (!S) return; }
+        if (st.busy) {
+          var u = Math.min(1, (now - st.t0) / st.dur);
+          st.cur = st.from + (st.to - st.from) * (st.first ? climb(u) : ease(u));
+          if (u >= 1) { st.cur = st.to; st.busy = false; QC.sfx('fg-land'); }
+          paintNum();
+        }
+        var k = dpr, c = S / 2 * k, R = S * .375 * k, rd = S * .0062 * k, head = pos(st.cur), t = now / 1000, spd = st.cur / 100;
+        g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cv.width, cv.height); g.globalCompositeOperation = 'source-over';
+        // the warm light behind the pill (it bleeds through the glass)
+        var py = c + R * .74, gl2 = g.createRadialGradient(c, py, 0, c, py, S * .3 * k);
+        gl2.addColorStop(0, 'rgba(255,170,60,' + (.34 + .3 * spd) + ')'); gl2.addColorStop(.5, 'rgba(255,110,20,' + (.1 + .12 * spd) + ')'); gl2.addColorStop(1, 'rgba(255,110,20,0)');
+        g.globalAlpha = 1; g.fillStyle = gl2; g.fillRect(0, 0, cv.width, cv.height);
+        // the track: fine dots along the arc, the lit run of lamps up to the speed
+        var DOTS = 84; g.fillStyle = '#fff';
+        for (var j = 0; j <= DOTS; j++) {
+          var f = j / DOTS, a = A0 + SW * f, x = c + Math.cos(a) * R, y = c + Math.sin(a) * R;
+          if (f <= head + 1e-4 && st.cur > .5) lamp(g, LAMP, x, y, rd * (4.2 + 1.2 * Math.sin(t * 3 - j * .4) * .3), .95);
+          else { g.globalAlpha = .16; g.beginPath(); g.arc(x, y, rd * .62, 0, TAU); g.fill(); }
+        }
+        // the stops: 10, 25, 50, 100
+        g.textAlign = 'center'; g.textBaseline = 'middle';
+        for (var s = 0; s < STOPS.length; s++) {
+          var fa = A0 + SW * pos(STOPS[s]), on = st.cur >= STOPS[s] - .5, mine = s === plan, lx = c + Math.cos(fa) * (R + S * .085 * k), ly = c + Math.sin(fa) * (R + S * .085 * k);
+          g.globalAlpha = 1; g.font = (mine ? '800 ' : '600 ') + Math.round(S * (mine ? .052 : .042) * k) + 'px Figtree, sans-serif';
+          g.fillStyle = mine ? '#fff' : on ? 'rgba(255,217,160,.9)' : 'rgba(255,255,255,.42)'; g.fillText(STOPS[s], lx, ly);
+          var sx = c + Math.cos(fa) * R, sy = c + Math.sin(fa) * R; lamp(g, on ? LAMP : COOL, sx, sy, rd * (mine ? 7 : 4.6), on ? 1 : .35);
+        }
+        // the orbit: lamp particles circling the ring, faster with the Mbps (depth: near = bigger, brighter)
+        g.globalCompositeOperation = 'lighter';
+        var w = .22 + 2.6 * spd;
+        for (var q = 0; q < ORB.length; q++) {
+          var o = ORB[q]; if (!calm) o.a += (dt / 1000) * w * (.55 + .9 * o.z);
+          var rr = R * o.rr, sz = rd * (1.1 + 2.3 * o.z), al = .2 + .65 * o.z, spr = o.c ? COOL : LAMP;
+          for (var tr = 0; tr < 6; tr++) { var aa = o.a - tr * .03 * (.4 + w * .5); lamp(g, spr, c + Math.cos(aa) * rr, c + Math.sin(aa) * rr, sz * (1 - tr * .13), al * (1 - tr * .16)); }
+        }
+        // the head of the run: a white-hot bloom
+        if (st.cur > .5) {
+          var ha = A0 + SW * head, hx = c + Math.cos(ha) * R, hy = c + Math.sin(ha) * R;
+          lamp(g, LAMP, hx, hy, rd * 11, .85); lamp(g, LAMP, hx, hy, rd * 6, 1);
+        }
+        g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
+      }
+      QC.loop(btn, draw);
+      function enter() { if (st.entered) return; st.entered = true; st.cur = 0; run(STOPS[plan], 2300, true); }
+      if (calm) { st.entered = true; st.cur = STOPS[plan]; tm.textContent = mmss(MEGABITS / STOPS[plan]); paintNum(); setTimeout(function () { draw(performance.now(), 16); }, 60); }
+      else if ('IntersectionObserver' in W) { var io = new IntersectionObserver(function (es) { if (es[es.length - 1].intersectionRatio >= .6) { io.disconnect(); enter(); } }, { threshold: [.6] }); io.observe(btn); }   // most of the dial in sight, then it climbs
+      else enter();
+      btn.addEventListener('click', function () {
+        st.entered = true; QC.sfx('fg-step', { rate: 1 + ((plan + 1) % 4) * .12 });
+        choose(plan + 1, 'dial'); run(STOPS[plan], 950);
+      });
+      dialApi = { go: function (i) { st.entered = true; run(STOPS[i], 950); }, state: st };
+      W.__fgDial = st;
+      if (W.Afford && !QC.still) W.Afford.tap([btn], { id: 'fg-dial', label: 'Tap the dial: next plan', gap: 200, when: function () { return st.entered && !st.busy; } });
+    })();
 
-    // depth: the campaign art drifts behind the dial, the photograph behind its pane (transform only, through the engine)
-    var art = $('.fg-art'), scene = $('.fg-scene'), where = $('.fg-where'), shot = $('.fg-shot-img');
-    if (art && scene && !QC.reduced && !QC.still) QC.through(scene, function (p) { art.style.transform = 'translate3d(0,' + ((p - .5) * -56).toFixed(1) + 'px,0)'; });
-    if (where && shot && !QC.reduced && !QC.still) QC.through(where, function (p) { shot.style.transform = 'translate3d(0,' + ((p - .5) * 44).toFixed(1) + 'px,0)'; });
-    // the big rings behind drift with the page
-    var o1 = $('.fg-orbit1'), o2 = $('.fg-orbit2'), o3 = $('.fg-orbit3');
-    var hz = $('.fg-hz'); if (hz && !QC.reduced && !QC.still) QC.through(sec, function (p) { hz.style.transform = 'translate3d(0,' + ((0.32 - p) * 150).toFixed(1) + 'px,0)'; });   // the dot horizon drifts behind the picture
-    if (!QC.reduced && !QC.still) QC.through(sec, function (p) {
-      var y = (p - .5);
-      o1.style.transform = 'translate3d(0,' + (y * -120).toFixed(1) + 'px,0)';
-      o2.style.transform = 'translate3d(0,' + (y * 150).toFixed(1) + 'px,0)';
-      o3.style.transform = 'translate3d(0,' + (y * 340).toFixed(1) + 'px,0)';
-    });
+    /* =================== THE CARD (C3) =================== */
+    (function card() {
+      var stage = $('.fg-cstage'), seg = $('.fg-seg'), bg = $('.fg-bgc'), inc = $('.fg-inc'), nv = $('.fg-nv'), pv = $('.fg-pv'), nameEl = $('.fg-name');
+      if (!stage || !seg || !bg || !inc) return;
+      var btns = $$('.fg-plan'), gb = bg.getContext('2d'), gi = inc.getContext('2d'), DPR = 1;
+      var SP = { 10: .55, 25: .9, 50: 1.4, 100: 2.2 }, S = { i: plan, sp: SP[100], spT: SP[100], ox: 0, oxT: 0, oy: 0, segB: 0, t: 1.3, W: 0, H: 0, w: 0, h: 0, ny: 0, nx: 0 };
+      function fit() {
+        var rb = bg.getBoundingClientRect(), ri = inc.getBoundingClientRect(); if (!ri.width) return;
+        DPR = Math.min(W.devicePixelRatio || 1, 2); S.W = rb.width; S.H = rb.height; S.w = ri.width; S.h = ri.height;
+        bg.width = Math.round(S.W * DPR); bg.height = Math.round(S.H * DPR); inc.width = Math.round(S.w * DPR); inc.height = Math.round(S.h * DPR);
+        gb.setTransform(DPR, 0, 0, DPR, 0, 0); gi.setTransform(DPR, 0, 0, DPR, 0, 0);
+        var b = btns[S.i].getBoundingClientRect(), n = nameEl.getBoundingClientRect();
+        S.oxT = b.left + b.width / 2 - ri.left; S.oy = b.top + b.height / 2 - ri.top; S.segB = b.bottom - ri.top; S.ny = n.top - ri.top; S.nx = n.left + n.width / 2 - ri.left;
+        if (!S.ox) S.ox = S.oxT;
+      }
+      function tween(el, to) {
+        var from = el._cur == null ? to : el._cur; cancelAnimationFrame(el._r);
+        if (calm || from === to) { el._cur = to; el.textContent = fmt(to); return; }
+        var t0 = 0; el._r = requestAnimationFrame(function f(now) { if (!t0) t0 = now; var k = Math.min(1, (now - t0) / 720); k = 1 - Math.pow(1 - k, 3); el._cur = Math.round(from + (to - from) * k); el.textContent = fmt(el._cur); if (k < 1) el._r = requestAnimationFrame(f); });
+      }
+      function pick(i) {
+        S.i = i; seg.style.setProperty('--i', i);
+        btns.forEach(function (b, k) { b.setAttribute('aria-pressed', k === i ? 'true' : 'false'); });
+        S.spT = SP[STOPS[i]]; tween(nv, STOPS[i]); tween(pv, PRICES[i]);
+        var b = btns[i].getBoundingClientRect(), ri = inc.getBoundingClientRect(); S.oxT = b.left + b.width / 2 - ri.left;
+        if (calm) { S.ox = S.oxT; S.sp = S.spT; draw(); }
+      }
+      btns.forEach(function (b, k) { b.addEventListener('click', function () { QC.sfx('fg-step', { rate: 1 + k * .12 }); pick(k); choose(k, 'card'); }); });
+      nv._cur = 100; pv._cur = 12000;
+      function orbs(g, w, h) {
+        g.clearRect(0, 0, w, h); var t = S.t * .22, C = [['255,133,0', .7, 150], ['255,203,0', .45, 110], ['43,163,255', .6, 160], ['242,101,41', .6, 130], ['120,210,255', .4, 100]];
+        g.globalCompositeOperation = 'lighter';
+        C.forEach(function (c, k) {
+          var x = w * (.5 + .46 * Math.sin(t * (1 + k * .23) + k * 1.9)), y = h * (.5 + .42 * Math.cos(t * (.8 + k * .17) + k * 2.7)), r = c[2], gr = g.createRadialGradient(x, y, 0, x, y, r);
+          gr.addColorStop(0, 'rgba(' + c[0] + ',' + c[1] + ')'); gr.addColorStop(.5, 'rgba(' + c[0] + ',' + c[1] * .35 + ')'); gr.addColorStop(1, 'rgba(' + c[0] + ',0)');
+          g.globalAlpha = 1; g.fillStyle = gr; g.fillRect(x - r, y - r, r * 2, r * 2);
+        });
+        for (var k = 0; k < 22; k++) { var z = .3 + .7 * rnd(900 + k), x2 = frac(rnd(910 + k) + S.t * (.005 + .012 * z)) * (w + 60) - 30, y2 = (1 - frac(rnd(940 + k) + S.t * (.004 + .01 * z))) * (h + 60) - 30; lamp(g, LAMP, x2, y2, 4 + 9 * z, .3 + .5 * z); }
+        g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
+      }
+      function path(g, w, h) {
+        g.clearRect(0, 0, w, h);
+        var x0 = S.nx, y0 = S.ny - 9, x1 = S.ox, y1 = S.segB + 9, my = (y0 + y1) / 2, pts = [[x0, y0]], px = x0, py = y0, acc = 0, step = 8.5, k, u, x, y;
+        for (k = 1; k <= 90; k++) { u = k / 90; var a = 1 - u; x = a * a * a * x0 + 3 * a * a * u * x0 + 3 * a * u * u * x1 + u * u * u * x1; y = a * a * a * y0 + 3 * a * a * u * my + 3 * a * u * u * my + u * u * u * y1; acc += Math.hypot(x - px, y - py); px = x; py = y; if (acc >= step) { pts.push([x, y]); acc = 0; } }
+        var n = pts.length; g.globalAlpha = 1; g.fillStyle = 'rgba(255,255,255,.34)';
+        for (k = 0; k < n; k++) g.fillRect(pts[k][0] - 1, pts[k][1] - 1, 2, 2);
+        g.globalCompositeOperation = 'lighter';
+        for (k = 0; k < n; k++) { u = k / (n - 1); var I = 0; for (var c = 0; c < 2; c++) { var dd = frac(S.t * .62 + c * .5) * 1.5 - u; if (dd >= 0) I = Math.max(I, Math.exp(-dd * 7)); } lamp(g, LAMP, pts[k][0], pts[k][1], 5 + 8 * I, .12 + I); }
+        lamp(g, LAMP, x1, y1, 13, .95);
+        for (k = 0; k < 16; k++) { var tw = Math.pow((Math.sin(S.t * 1.3 + k * 2.4) + 1) / 2, 6); lamp(g, LAMP, rnd(40 + k) * w, rnd(70 + k) * h, 5, tw * .7); }
+        g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
+      }
+      function draw() { orbs(gb, S.W, S.H); path(gi, S.w, S.h); }
+      var lt = 0;
+      function frame(now) {
+        var dt = lt ? Math.min(.05, (now - lt) / 1000) : .016; lt = now;
+        if (!S.w) fit();
+        S.sp += (S.spT - S.sp) * Math.min(1, dt * 3); S.ox += (S.oxT - S.ox) * Math.min(1, dt * 8); S.t += dt * S.sp; draw();
+      }
+      function relay() { fit(); S.ox = S.oxT; draw(); }
+      fit(); pick(plan); S.ox = S.oxT; draw();
+      W.addEventListener('resize', relay); if (d.fonts && d.fonts.ready) d.fonts.ready.then(relay);
+      if (!calm) QC.loop(stage, frame); else setTimeout(relay, 300);
+      cardApi = { pick: pick };
+      if (W.Afford && !QC.still) W.Afford.tap(btns, { id: 'fg-chips', ghost: false, gap: 170 });
+    })();
+
+    choose(plan, 'init');
   });
 })(window);

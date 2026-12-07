@@ -7,6 +7,16 @@ QC.ready(function () {
   if (hero && 'IntersectionObserver' in window) {
     new IntersectionObserver(function (es) { var on = !es[0].isIntersecting; hdr.classList.toggle('hdr-solid', on); root.classList.toggle('bar-on', on); }, { rootMargin: '-64px 0px 0px 0px', threshold: 0 }).observe(hero);
   } else { hdr.classList.add('hdr-solid'); root.classList.add('bar-on'); }
+  /* TIGHT 1207: the phone bar hides while the page scrolls down and comes back on a scroll up or when the page rests (audit 1206c item 7) */
+  (function () {
+    var lastY = window.scrollY, restT = 0;
+    window.addEventListener('scroll', function () {
+      var y = window.scrollY, dy = y - lastY; lastY = y;
+      if (Math.abs(dy) < 4) return;
+      root.classList.toggle('bar-hide', dy > 0 && y > 200);
+      clearTimeout(restT); restT = setTimeout(function () { root.classList.remove('bar-hide'); }, 900);
+    }, { passive: true });
+  })();
   /* the menu sheet */
   function setMenu(open) {
     if (!menu) return;

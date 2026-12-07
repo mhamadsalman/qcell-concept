@@ -1,26 +1,36 @@
-/* glow-a.css - TYPE GLOW = "THE 7" (HIS PICK 2026-12-06: sample 2 of _reports\glow-samples, «that's what I am talking about»).
-   The recipe is the liked Mbps digit of the home plans (34-home.css .hm-big), on every lit headline, key word and big numeral:
-   - the letter is FILLED with light: white to 38% of its height, then falling to a pale tint at its foot (never blurred: the edge stays razor sharp);
-   - behind it ONE tight white halo in two layers, as filter:drop-shadow (a text-shadow would paint over the fill):
-     sigma .0215 em at .80 and sigma .054 em at .64. In em: it scales with every size by itself.
-   ON NIGHT (navy, ink, blue):  white words + numerals = #fff -> #BFD6EE + the halo · the orange key word = #FFD9A0 -> #FA8D25 -> #F26529, NO halo.
-   ON ORANGE:  ink words = #031624 -> #0A4A7C + the halo · the white key word, a white title and numerals = #fff -> #FFE3BC + the halo.
-   On paper a white halo cannot show: ink titles and their orange word stay as base.css sets them.
-   core.js (litType) marks them at ready: .tg/.tg-on/.tg-i titles, their own words wrapped as .tgw (so every LINE gets the fill and the key word
-   beside them is not haloed twice), .tg-o key words, .tg-n/.tg-nk numerals. The hero's lines are named here, so the first paint already has its light.
+/* glow-a.css - ONE TYPE LOOK = "THE 7" (his words 2026-12-07, after four rejected rounds: «I want THAT glow ... this should be all the font and
+   text»; the sample is _reports\glow-samples\glow-orange-2.png, the white 7 on orange, «that's what I am talking about»).
+   EVERY display text - every headline line AND its key word, every big number and price, their units (D, Mbps, GB) - wears the 7, on every ground:
+   - the letter is FILLED white to 38% of its height, then falls to a warm pale #FFE3BC at its foot (background-clip:text; the edge stays sharp,
+     no -webkit-text-stroke, no text-shadow - a text-shadow would paint over the fill);
+   - behind it a soft white halo in two layers (filter:drop-shadow): inner sigma max(.0215em,1px) at .80, outer sigma max(.054em,3px) at .64.
+     In em it scales like the 7; the px floors keep it a visible glow on a 27-40 px headline instead of a hairline. Under 34 px the inner layer
+     drops to .55 so the haze never fills the letter counters (.tg-s, set by core.js).
+   NO role variants: no navy/ink title, no orange word, no orange numeral. Orange lives only on buttons, small labels and dots.
+   ON A LIGHT GROUND (paper/white) white cannot read: core.js gives that title a NIGHT PLATE (.tg-plate) and the 7 sits on it.
+   core.js (litType) marks at ready: .tg titles (+ .tg-plate on paper, + .tg-s when small), their words wrapped as .tgw, .tg-n numbers (+ .tg-nc on
+   their inner pieces, so the number's own fill shows through them). The hero's lines are named here, so the first paint already has its light.
    site\_qa\t_play.py (GLOW) accepts exactly this recipe. Do not tune a number here without his word. */
-.hero-title,.hero-83-t{letter-spacing:-.04em;text-shadow:none}
-.ftr-slogan,.tg,.tg-i{text-shadow:none}
-/* white light on night */
-.hero-title .hero-w:not(.o),.hero-83-t .hero-l:not(.o),.tg .tgw,.ftr-slogan .tgw,.tg-n:not(.fi-year),.fi-year .fi-yf{background:linear-gradient(180deg,#fff 0%,#fff 38%,#BFD6EE 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;-webkit-box-decoration-break:clone;box-decoration-break:clone;text-shadow:none}
-.hero-title .hero-w:not(.o),.hero-83-t .hero-l:not(.o),.tg .tgw,.ftr-slogan .tgw,.tg-n{filter:drop-shadow(0 0 .0215em rgba(255,255,255,.8)) drop-shadow(0 0 .054em rgba(255,255,255,.64))}
-/* the white key word, a white title and numerals on orange */
-.t-orange .o,.tg.tg-on .tgw,.tg-n.tg-on:not(.fi-year){background:linear-gradient(180deg,#fff 0%,#fff 38%,#FFE3BC 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;-webkit-box-decoration-break:clone;box-decoration-break:clone;text-shadow:none;filter:drop-shadow(0 0 .0215em rgba(255,255,255,.8)) drop-shadow(0 0 .054em rgba(255,255,255,.64))}
-/* ink words on orange */
-.tg-i .tgw{background:linear-gradient(180deg,#031624 0%,#031624 38%,#0A4A7C 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;-webkit-box-decoration-break:clone;box-decoration-break:clone;text-shadow:none;filter:drop-shadow(0 0 .0215em rgba(255,255,255,.8)) drop-shadow(0 0 .054em rgba(255,255,255,.64))}
-/* the orange key word and an orange numeral on night: lit from inside, no halo */
-.tg-nk{background-image:linear-gradient(180deg,#FFD9A0 0%,#FA8D25 45%,#F26529 100%)!important;filter:none!important}   /* !important: these prices carry their own fill under an id */
-.hero-title .o,.hero-83-t .o,.ftr-slogan span:not(.tgw),.o.tg-o,.tg-nk{background:linear-gradient(180deg,#FFD9A0 0%,#FA8D25 45%,#F26529 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;-webkit-box-decoration-break:clone;box-decoration-break:clone;text-shadow:none;filter:none}
+.hero-title{letter-spacing:-.04em;text-shadow:none}
+.ftr-slogan,.tg{text-shadow:none}
+/* THE 7 - the one recipe */
+.hero-title .hero-w,.hm-tier.hm-sel,.tg .tgw,.tg .o,.ftr-slogan .tgw,.ftr-slogan span,.tg-n:not(.fi-year):not(.bd-price),.fi-year .fi-yf,.bd-price.tg-n .bd-ci,.bd-price.tg-n small{
+  background:linear-gradient(180deg,#fff 0%,#fff 38%,#FFE3BC 100%)!important;-webkit-background-clip:text!important;background-clip:text!important;
+  -webkit-text-fill-color:transparent!important;color:#fff;-webkit-text-stroke:0;-webkit-box-decoration-break:clone;box-decoration-break:clone;text-shadow:none!important}
+.hero-title .hero-w,.hm-tier.hm-sel,.tg .tgw,.tg .o,.ftr-slogan .tgw,.ftr-slogan span,.tg-n:not(.fi-year),.fi-year.tg-n{
+  filter:drop-shadow(0 0 max(.0215em,1px) rgba(255,255,255,.8)) drop-shadow(0 0 max(.054em,3px) rgba(255,255,255,.64))!important}
+/* small headlines (under 34 px): the same look, a lighter inner layer so the counters stay open */
+.tg.tg-s .tgw,.tg.tg-s .o{filter:drop-shadow(0 0 max(.0215em,1px) rgba(255,255,255,.55)) drop-shadow(0 0 max(.054em,3px) rgba(255,255,255,.64))!important}
+/* a filled word inside a filled word must not be haloed twice */
+.tg .tgw .o,.tg .o .tgw{filter:none!important}
+/* the inner pieces of a lit number (its D, its Mbps, a rolling span): the number's own fill shows through them */
+.tg-nc{background:none!important;-webkit-text-fill-color:transparent!important;filter:none!important;text-shadow:none!important;-webkit-text-stroke:0!important}
 /* the bundle dial's price: its digits roll inside their own cells, so the fill sits on each digit and the halo on the whole price */
-.bd-price.tg-n{background:none;-webkit-text-fill-color:currentColor}
-.bd-price.tg-n .bd-ci,.bd-price.tg-n small{background:linear-gradient(180deg,#fff 0%,#fff 38%,#BFD6EE 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.bd-price.tg-n{background:none!important;-webkit-text-fill-color:currentColor!important}
+/* the night chip (1207a): a display number on a light ground (tariff prices) sits on a piece of night glass, so its white 7 reads */
+.tg-chip{display:inline-block;background:radial-gradient(120% 90% at 30% 0,rgba(255,236,205,.16),rgba(255,236,205,0) 60%),linear-gradient(180deg,#0B2740 0%,#031624 100%);
+  padding:.1em .28em .14em;border-radius:.26em;border:1px solid rgba(255,255,255,.14);border-top-color:rgba(255,236,205,.45);box-shadow:0 .3em .8em -.3em rgba(3,22,36,.5);line-height:1}
+.tg-chip>.tg-n{display:block}
+/* the night plate: a title on a light ground stands on a piece of night, so the white 7 can read */
+.tg-plate{background:linear-gradient(180deg,#0B2740 0%,#031624 100%);padding:.26em .42em .32em;border-radius:.3em;width:fit-content;max-width:100%;box-sizing:border-box;
+  box-shadow:0 .3em .9em -.3em rgba(3,22,36,.45)}

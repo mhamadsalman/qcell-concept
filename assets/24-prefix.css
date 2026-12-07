@@ -1,43 +1,34 @@
-/* 24-prefix.css - the 83 prefix (prefix px-). Since 1206a the numeral itself is the hero's end frame; this section is QCell's own
-   campaign photograph standing in a pool of light (a dot ring behind her) with the "see your new number" tool as a pane of night glass in front. */
-.px-sec{padding-top:clamp(26px,5vw,72px);overflow:hidden;overflow:clip}
-/* the head stands in the hero's own night, which melts into the paper under the photograph: one film, no cut and no empty band */
-.px-head{position:relative;z-index:0;background:none}
-.px-head::before{content:"";position:absolute;z-index:-1;left:-100vw;right:-100vw;top:-900px;bottom:-250px;pointer-events:none;
-  background:linear-gradient(180deg,#04304F 0,#04304F calc(100% - 300px),rgba(4,48,79,.84) calc(100% - 252px),rgba(4,48,79,.5) calc(100% - 174px),rgba(4,48,79,.16) calc(100% - 90px),rgba(4,48,79,0) 100%)}
-.px-stage2{position:relative;display:grid;grid-template-columns:minmax(0,1fr)}
-.px-fig{--pxh:min(92vw,400px);position:relative;height:var(--pxh);margin:0;display:grid;justify-items:center;align-items:end}
-.px-halo{position:absolute;left:50%;top:6%;width:min(104vw,560px);aspect-ratio:1;transform:translateX(-50%);border-radius:50%;background:radial-gradient(circle,rgba(255,214,150,.5) 0,rgba(250,141,37,.34) 26%,rgba(242,101,41,.12) 50%,rgba(242,101,41,0) 68%)}
-.px-ring2{inset:auto;left:50%;top:2%;width:min(84vw,430px);height:min(84vw,430px);margin-left:calc(min(84vw,430px) / -2);border-width:4px;border-color:rgba(255,196,128,.6)}
-.px-woman{position:relative;z-index:1;height:var(--pxh);width:auto;max-width:none;will-change:transform}
-
-/* ---------- the tool ---------- */
-.px-tool{display:grid;grid-template-columns:minmax(0,1fr);gap:22px}
-.px-head{display:grid;gap:16px;justify-items:start}
-.px-title{margin-top:2px;font-size:clamp(2.15rem,9.4vw,5rem);line-height:.98}
-.px-title .o{display:block}
-.px-facts{display:none;gap:16px;margin-top:10px}
-.px-facts li{position:relative;padding-left:28px}
-.px-facts li::before{content:"";position:absolute;left:4px;top:.5em;width:9px;height:9px;border-radius:50%;background:var(--lamp);box-shadow:var(--lamp-glow)}
-.px-facts b{display:block;font:620 1.16rem/1.25 var(--f-display);letter-spacing:-.01em}
-.px-facts span{display:block;margin-top:2px;color:var(--text-soft);font-size:1.06rem;line-height:1.45}
-
+/* 24-prefix.css - THE 83, one compact screen (prefix px-). Since 1207: the numeral is built from the intro's own lit glass beads
+   (24-prefix.js, raw WebGL, the same bead shading as 20-hero.js) standing on a dot-grid floor in perspective with a faint dot wall behind;
+   then the headline in one line, one short line of text, and the "see your new number" tool as a pane of night glass right under it.
+   The section ground is the scene's own base colour (#041A2E): the canvas has no edge. */
+.px-sec{background:#041A2E;padding:calc(var(--hdr-h,56px) - 4px) 0 clamp(26px,5vw,64px);overflow:hidden;overflow:clip}
+.px-tool{display:grid;grid-template-columns:minmax(0,1fr);gap:0}
+.px-scene{position:relative;height:clamp(236px,64vw,300px);margin:0 calc(var(--pad) * -1)}
+.px-cv{position:absolute;inset:0;width:100%;height:100%;display:block;opacity:0;transition:opacity .5s linear}
+.px-cv.px-live{opacity:1}
+.px-still{position:absolute;inset:0;display:none;background:radial-gradient(50% 40% at 50% 46%,rgba(250,141,37,.22),rgba(250,141,37,0) 70%)}
+.px-nogl .px-still{display:block}
+.px-nogl .px-still::after{content:"83";position:absolute;left:0;right:0;top:8%;text-align:center;font:800 170px/1 var(--f-display);letter-spacing:.02em;color:#FFB15C;text-shadow:0 0 18px rgba(250,141,37,.7)}
+.px-head{position:relative;display:grid;gap:8px;justify-items:center;text-align:center;margin-top:-4px}
+.px-title{font-size:clamp(1.55rem,7vw,3.2rem);line-height:1.05;white-space:nowrap}
+.px-lead{max-width:24em;font-size:1rem;line-height:1.45;color:rgba(255,255,255,.8)}
+.px-card{margin-top:18px}
 .px-card.rv-in{clip-path:none}
-.px-card{position:relative;z-index:2;overflow:hidden;border-radius:var(--r-l);padding:26px 20px 22px;color:#fff;margin-top:-92px}
+.px-card{position:relative;z-index:2;overflow:hidden;border-radius:var(--r-l);padding:18px 18px 16px;color:#fff}
 #prefix .px-card.glass{border-color:rgba(255,236,205,.3);box-shadow:inset 0 1px 0 rgba(255,243,220,.35),0 34px 60px -30px rgba(3,22,36,.75),0 12px 24px -14px rgba(3,22,36,.4);background:linear-gradient(115deg,rgba(255,255,255,0) 36%,rgba(255,255,255,.07) 45%,rgba(255,255,255,0) 58%),linear-gradient(180deg,#062C4A,#031A2D)}
 .px-card::before{content:"";position:absolute;right:-90px;top:-90px;width:260px;height:260px;border-radius:50%;border:1px solid rgba(255,255,255,.1);box-shadow:0 0 0 46px rgba(255,255,255,.035),0 0 0 100px rgba(255,255,255,.025);pointer-events:none}
 .px-card>*{position:relative}
 .px-label{display:block;font:600 1.08rem/1.3 var(--f-text)}
 .px-label span{font-weight:500;opacity:.72}
-.px-field{position:relative;margin-top:12px}
-.px-in{display:block;width:100%;height:68px;margin:0;padding:0 64px 0 20px;border:2px solid transparent;border-radius:18px;background:#fff;color:var(--ink);font:640 2rem/1 var(--f-display);letter-spacing:.04em;font-variant-numeric:tabular-nums;-webkit-appearance:none;appearance:none;outline:0;transition:border-color .2s,box-shadow .2s}
+.px-field{position:relative;margin-top:10px}
+.px-in{display:block;width:100%;height:60px;margin:0;padding:0 64px 0 20px;border:2px solid transparent;border-radius:18px;background:#fff;color:var(--ink);font:640 2rem/1 var(--f-display);letter-spacing:.04em;font-variant-numeric:tabular-nums;-webkit-appearance:none;appearance:none;outline:0;transition:border-color .2s,box-shadow .2s}
 .px-in::placeholder{color:rgba(3,22,36,.28)}
 .px-in:focus{border-color:var(--orange);box-shadow:0 0 0 4px rgba(250,141,37,.38)}
-.px-clear{position:absolute;right:8px;top:8px;width:52px;height:52px;border-radius:50%;display:grid;place-items:center;color:var(--ink);background:rgba(3,22,36,.07)}
+.px-clear{position:absolute;right:6px;top:6px;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;color:var(--ink);background:rgba(3,22,36,.07)}
 .px-clear[hidden]{display:none}
 .px-clear svg{width:20px;height:20px}
-.px-cap{margin-top:22px;font:600 var(--fs-eyebrow)/1.2 var(--f-text);letter-spacing:.16em;text-transform:uppercase;color:var(--orange);text-align:center}
-.px-out{margin-top:8px;text-align:center;white-space:nowrap;font:640 clamp(2.5rem,12.2vw,4.3rem)/1.05 var(--f-display);letter-spacing:0;font-variant-numeric:tabular-nums lining-nums}
+.px-out{margin-top:10px;text-align:center;white-space:nowrap;font:640 clamp(2.2rem,10.6vw,4rem)/1.05 var(--f-display);letter-spacing:0;font-variant-numeric:tabular-nums lining-nums}
 .px-d{display:inline-block;width:.62em;text-align:center}
 .px-sp{display:inline-block;width:.26em}
 .px-g{color:var(--sun);opacity:.34;transition:opacity .5s var(--e-out),transform .6s var(--e-out);transform:scale(.92)}
@@ -50,23 +41,19 @@
 @keyframes px-ring{0%{transform:scale(.3);opacity:.7}100%{transform:scale(2.6);opacity:0}}
 .px-done .px-out{animation:px-win .7s var(--e-out) both}
 @keyframes px-win{0%{transform:scale(1)}40%{transform:scale(1.07)}100%{transform:scale(1)}}
-.px-msg{min-height:2.8em;margin-top:10px;text-align:center;color:rgba(255,255,255,.84);font-size:1.07rem;line-height:1.4}
+.px-msg{min-height:2.8em;margin-top:4px;text-align:center;color:rgba(255,255,255,.84);font-size:1rem;line-height:1.4}
 .px-msg.px-warn{color:var(--sun)}
-.px-try{width:100%;margin-top:8px;background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(255,255,255,.24)}
-.px-private{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:16px;color:rgba(255,255,255,.7);font-size:1.0625rem;line-height:1.3;text-align:left}
-.px-private svg{width:18px;height:18px;flex:none}
+.px-row{display:grid;gap:8px;margin-top:6px}
+.px-try{width:100%;background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(255,255,255,.24)}
+.px-private{display:flex;align-items:center;justify-content:center;gap:8px;color:rgba(255,255,255,.66);font-size:.92rem;line-height:1.3}
+.px-private svg{width:16px;height:16px;flex:none}
 
 @media (min-width:900px){
-  .px-tool{grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(30px,4vw,64px);align-items:center}
-  .px-head::before{bottom:-900px}                         /* a laptop shows the whole scene at once: it stays in the night */
-  .px-title{font-size:clamp(2.4rem,3.7vw,3.7rem)}
-  .px-stage2{grid-template-columns:minmax(360px,1fr) minmax(0,.9fr);align-items:center}
-  .px-card{order:1;margin:0 -56px 0 0;padding:34px 34px 28px}
-  .px-fig{order:2;--pxh:clamp(400px,56vh,540px);justify-items:start}
-  .px-woman{-webkit-mask-image:linear-gradient(180deg,#000 78%,rgba(0,0,0,0) 100%);mask-image:linear-gradient(180deg,#000 78%,rgba(0,0,0,0) 100%)}
-  .px-halo,.px-ring2{left:50%}
-  .px-facts{display:grid}
+  .px-tool{grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);grid-template-rows:auto auto;column-gap:clamp(30px,4vw,64px);align-items:center}
+  .px-scene{grid-column:1;grid-row:1;height:clamp(300px,40vh,400px);margin:0}
+  .px-head{grid-column:1;grid-row:2}
+  .px-card{grid-column:2;grid-row:1 / span 2;margin:0;padding:30px 30px 24px}
+  .px-title{font-size:clamp(2rem,3vw,3.2rem)}
   .px-out{font-size:clamp(2.3rem,3.1vw,3.3rem)}
-  .px-try{width:auto;display:flex;margin-inline:auto}
 }
 @media (prefers-reduced-motion:reduce){.px-pop,.px-done .px-out,.px-done .px-card-ring{animation:none}}

@@ -6,7 +6,7 @@
 .hdr::before{background:linear-gradient(180deg,#032036,#021A2D);border-bottom:0;box-shadow:0 12px 30px -18px rgba(0,10,20,.8)}
 .hdr::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;background:linear-gradient(90deg,rgba(250,141,37,0),rgba(250,141,37,.55) 30%,rgba(255,203,0,.5) 50%,rgba(250,141,37,.55) 70%,rgba(250,141,37,0));opacity:0;transition:opacity .35s;pointer-events:none}
 .hdr-solid::after,.menu-open .hdr::after{opacity:1}
-.snd,.hdr-menu{height:42px;min-width:42px;background:linear-gradient(180deg,rgba(255,255,255,.1),rgba(255,255,255,.04));border:1px solid rgba(255,255,255,.14);box-shadow:inset 0 1px 0 rgba(255,255,255,.1)}
+.snd,.hdr-menu{height:44px;min-width:44px;background:linear-gradient(180deg,rgba(255,255,255,.1),rgba(255,255,255,.04));border:1px solid rgba(255,255,255,.14);box-shadow:inset 0 1px 0 rgba(255,255,255,.1)}
 .hdr-menu{font-weight:500;letter-spacing:.02em}
 .hdr-nav a{font-weight:500}
 .menu{background:radial-gradient(700px 520px at 100% 0,rgba(250,141,37,.16),rgba(250,141,37,0) 66%),radial-gradient(700px 600px at -100px 70%,rgba(27,117,187,.3),rgba(27,117,187,0) 66%),var(--night)}
@@ -36,26 +36,26 @@
 .ftr-end b{font-weight:600}
 
 /* ---- light that drifts on the orange (two painted orbs: transform only, paused off screen by .offscr) ---- */
-.bd-sky::before,.bd-sky::after,.hp::before,.hp::after{content:"";position:absolute;border-radius:50%;pointer-events:none;will-change:transform}
-.bd-sky::before,.hp::before{left:-18%;top:6%;width:min(92vw,620px);aspect-ratio:1;background:radial-gradient(closest-side,rgba(255,224,150,.5),rgba(255,214,120,.2) 46%,rgba(255,203,0,0) 100%);animation:lx-drift-a 26s ease-in-out infinite alternate}
-.bd-sky::after,.hp::after{right:-26%;top:44%;width:min(104vw,700px);aspect-ratio:1;background:radial-gradient(closest-side,rgba(190,44,4,.46),rgba(196,48,6,.2) 50%,rgba(196,48,6,0) 100%);animation:lx-drift-b 32s ease-in-out infinite alternate}
+.bd-sky::before,.bd-sky::after{content:"";position:absolute;border-radius:50%;pointer-events:none;will-change:transform}
+.bd-sky::before{left:-18%;top:6%;width:min(92vw,620px);aspect-ratio:1;background:radial-gradient(closest-side,rgba(255,224,150,.5),rgba(255,214,120,.2) 46%,rgba(255,203,0,0) 100%);animation:lx-drift-a 26s ease-in-out infinite alternate}
+.bd-sky::after{right:-26%;top:44%;width:min(104vw,700px);aspect-ratio:1;background:radial-gradient(closest-side,rgba(190,44,4,.46),rgba(196,48,6,.2) 50%,rgba(196,48,6,0) 100%);animation:lx-drift-b 32s ease-in-out infinite alternate}
 @keyframes lx-drift-a{from{transform:translate3d(0,0,0) scale(1)}to{transform:translate3d(34%,22%,0) scale(1.18)}}
 @keyframes lx-drift-b{from{transform:translate3d(0,0,0) scale(1.1)}to{transform:translate3d(-30%,-24%,0) scale(.92)}}
-.hp>.wrap{position:relative}
-@media (prefers-reduced-motion:reduce){.bd-sky::before,.bd-sky::after,.hp::before,.hp::after{animation:none}}
+
+@media (prefers-reduced-motion:reduce){.bd-sky::before,.bd-sky::after{animation:none}}
 
 /* ---- 5G: QCell's own campaign picture, standing in its own light ---- */
 
 /* ---- firsts: the 2026 card shows the house itself ---- */
-.fi-pic{flex:1 1 0!important;min-height:0;height:0;width:100%;max-height:230px;object-fit:cover;object-position:50% 40%;border-radius:16px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.16),0 18px 34px -18px rgba(0,0,0,.6);margin-block:4px}
-@media (max-height:719px){.fi-pic{display:none}}
+
+
 
 /* ---- finish: cards, chips and numerals across the page ---- */
 .lead{font-weight:400}
 .sec-head{gap:18px}
-.fi-pic+.fi-fol{margin-top:0}
-.fi-year{font-weight:540}
-.fi-yo{-webkit-text-stroke-width:1px}
+
+
+
 
 /* ================= build 1205b: everything basic rebuilt in DOT LIGHT ================= */
 /* ---- lit surfaces: the active choice is always white-hot orange ---- */
@@ -78,7 +78,7 @@
 .fg-go{color:var(--ink);box-shadow:inset 0 2px 0 rgba(255,255,255,.7),0 0 0 1px rgba(255,217,160,.5),0 0 30px rgba(250,141,37,.75),0 0 90px rgba(250,141,37,.42)}
 .fg-core::after{content:"";position:absolute;inset:7%;border-radius:50%;border:3px dotted rgba(255,196,120,.8);animation:dl-turn 50s linear infinite;pointer-events:none;transition:opacity .4s}
 .fg-run .fg-core::after,.fg-done .fg-core::after{opacity:.25}
-.fg-v,.fi-yf,.hp-111-n,.fg-plan-v{background:linear-gradient(180deg,#fff 0%,#fff 34%,#C9DCF0 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;text-shadow:none}
+.fg-v,.fg-plan-v{background:linear-gradient(180deg,#fff 0%,#fff 34%,#C9DCF0 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;text-shadow:none}
 /* the 14 places: a constellation of lamps on dotted lines, not grey chips */
 .fg-places{display:grid;grid-template-columns:1fr 1fr;gap:0 18px}
 .fg-places li{display:flex;min-height:44px;padding:0;border-radius:0;background:radial-gradient(circle,rgba(255,255,255,.3) 0 1px,transparent 1.5px) 0 100%/9px 3px repeat-x;font-weight:500;gap:11px}
@@ -110,31 +110,25 @@
 .bd-gets{font-weight:600}
 .bd-valid{opacity:.76}
 @media (prefers-reduced-motion:reduce){.bd-bead::after,.fg-core::after{animation:none}}
-.fi-pic{margin-block:4px 12px}
+
 
 /* ================= build 1205d ================= */
 /* the hero's end frame: the app QCell is promoting now, on the same glass */
 /* the app section, now second: the gift and the stores up front */
 /* the firsts ledger, as it was, now opening the firsts timeline */
-.lg-wrap{display:grid;justify-items:center;gap:clamp(14px,2.2vw,26px);text-align:center}
-.lg-k{font:600 clamp(.74rem,1.05vw,.9rem)/1.2 var(--f-text);letter-spacing:.26em;text-transform:uppercase;display:inline-flex;align-items:center;gap:.7em;color:var(--ink)}
-.lg-k::before,.lg-k::after{content:"";width:.42em;height:.42em;border-radius:50%;background:currentColor}
-.lg-pane{position:relative;z-index:0;width:min(84vw,600px);font:680 clamp(2.7rem,14.4vw,5.9rem)/1 var(--f-display);letter-spacing:-.05em;color:var(--ink);padding:.1em 0}
-.lg-pane.rv-in{clip-path:none}
-.lg-pane::before{content:"";position:absolute;z-index:-1;inset:-.18em -.42em -.14em;border-radius:.52em;background:
-    linear-gradient(115deg,rgba(255,255,255,0) 58%,rgba(255,255,255,.3) 68%,rgba(255,255,255,.06) 74%,rgba(255,255,255,0) 84%),
-    radial-gradient(circle,rgba(255,255,255,.6) 0 .8px,rgba(255,255,255,0) 1.3px) 0 0/13px 13px,
-    radial-gradient(120% 70% at 18% 0,rgba(255,255,255,.85),rgba(255,255,255,0) 58%),
-    linear-gradient(172deg,rgba(255,255,255,.5),rgba(255,255,255,.14) 52%,rgba(255,255,255,.3));
-  border:1px solid rgba(255,255,255,.8);
-  box-shadow:inset 0 2px 0 #fff,inset 0 0 0 1px rgba(255,255,255,.25),inset 0 -26px 36px -18px rgba(170,60,0,.34),0 30px 40px -28px rgba(120,26,0,.85),0 70px 90px -50px rgba(120,26,0,.6)}
-.lg-pane>span{display:flex;align-items:baseline;justify-content:space-between;gap:.2em;padding:.13em 0 .1em;white-space:nowrap}
-.lg-pane>span+span{background:radial-gradient(circle,rgba(3,22,36,.5) 0 1.1px,transparent 1.6px) 0 0/10px 3px repeat-x}
-.lg-pane b{font-weight:680}
-.lg-pane i{font:500 .2em/1 var(--f-text);font-style:normal;letter-spacing:.24em;text-transform:uppercase;opacity:.7;transform:translateY(-.9em)}
-.lg-pane em{font-style:normal;font-weight:500;letter-spacing:-.055em}
-.lg-pane b,.lg-pane em{text-shadow:0 1px 0 rgba(255,255,255,.6),0 -1px 0 rgba(120,40,0,.2)}
-@media (min-width:700px){.lg-pane{font-size:clamp(3.4rem,min(7vw,13.6vh),6.6rem);width:min(46vw,660px)}}
+
+
+
+
+
+
+
+
+
+
+
+
+
 /* the power cut speaks */
 .qp-oops{position:absolute;left:0;right:0;top:calc(12vh + 92px);display:grid;gap:8px;justify-items:center;text-align:center;padding:0 24px;color:#fff;pointer-events:none}
 .qp-oops b{font:640 clamp(1.7rem,7.4vw,2.6rem)/1.05 var(--f-display);letter-spacing:-.03em;opacity:0;transform:translate3d(0,8px,0);transition:opacity .5s var(--e-out),transform .7s var(--e-out)}

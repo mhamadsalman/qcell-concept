@@ -196,18 +196,17 @@
     var m = d.createElement('i'); m.className = 'dl-melt ' + cls; m.setAttribute('aria-hidden', 'true'); m.style.background = feather(hex, up);
     if (first && host.firstChild) host.insertBefore(m, host.firstChild); else host.appendChild(m);
   }
-  /* ---- LIGHT ON THE TYPE (1206c: his pick, sample 2 "THE 7" - assets/glow-a.css): marks what the glow file lights. One read pass at ready.
-     .tg = a lit title (white on a dark ground; with .tg-on = white on the orange ground) · .tg-i = an ink title on the orange ground ·
-     .tgw = the title's own words, wrapped so each LINE carries the fill and the halo and the key word beside them keeps its own ·
-     .tg-o / .tg-od = an orange key word on dark / on a light ground · .tg-n = a big numeral (on dark; with .tg-on = on orange) · .tg-nk = an orange numeral on dark. ---- */
+  /* ---- LIGHT ON THE TYPE = ONE LOOK, "THE 7" (his words 2026-12-07: «this should be all the font and text» - assets/glow-a.css). One read pass at ready:
+     .tg = a display title on any ground (+ .tg-plate = it stands on a light ground, so it gets a night plate · + .tg-s = under 34 px) ·
+     .tgw = the title's own words, wrapped so each LINE carries the fill and the halo; its key word (.o) is lit the same, beside them ·
+     .tg-n = a big number or price (24 px+) on a dark or orange ground · .tg-nc = its inner pieces (D, Mbps, a rolling span), see-through to its fill. ---- */
   function litType() {
-    function rgb(col) { var m = /rgba?\(([\d.]+)[, ]+([\d.]+)[, ]+([\d.]+)/.exec(col || ''); return m ? [+m[1], +m[2], +m[3]] : [0, 0, 0]; }
-    function lum(col) { var m = rgb(col); return (0.2126 * m[0] + 0.7152 * m[1] + 0.0722 * m[2]) / 255; }
-    function ground(e) {                                             // what the word really stands on: a dark panel inside an orange section is night
+        function ground(e) {                                             // what the word really stands on: a dark panel inside an orange section is night
       var n = e.parentNode, cs, m, re, t;
       while (n && n.nodeType === 1) {
         t = n.classList.contains('t-orange') ? 'orange' : n.classList.contains('t-paper') || n.classList.contains('t-white') ? 'paper' : n.classList.contains('t-night') || n.classList.contains('t-ink') || n.classList.contains('t-blue') ? 'dark' : '';
         if (t) return t;
+        if (n.classList.contains('glass')) { n = n.parentNode; continue; }   // a glass pane is a sheen over its ground, not a ground
         cs = W.getComputedStyle(n); re = /rgba?\(([\d.]+), ([\d.]+), ([\d.]+)(?:, ([\d.]+))?\)/g;
         while ((m = re.exec(cs.backgroundColor + ' ' + cs.backgroundImage))) {
           if (m[4] !== undefined && +m[4] < 0.6) continue;
@@ -217,32 +216,45 @@
       }
       return '';
     }
-    var marks = [], wraps = [], i, e, cs, g, l;
+    // ONE LOOK = THE 7 (his words 2026-12-07: «this should be all the font and text»): every display title and every big number/price is lit the
+    // same way on every ground (glow-a.css). A title on a light ground gets a night plate (.tg-plate) so the white can read; a number on a light
+    // ground that is not on a dark card stays as its section set it (white cannot read there).
+    var marks = [], wraps = [], i, k, e, cs, g;
     var T = d.querySelectorAll('.h-hero,.h1,.h2,.fi-title,.ftr-slogan');
     for (i = 0; i < T.length; i++) {
-      e = T[i]; if (e.closest('.hero')) continue; cs = W.getComputedStyle(e); l = lum(cs.color); g = e.classList.contains('ftr-slogan') ? 'dark' : ground(e);
-      if (l > 0.8 && g !== 'paper') { marks.push([e, g === 'orange' ? 'tg tg-on' : 'tg']); wraps.push(e); }
-      else if (l < 0.2 && g === 'orange' && !e.closest('.card,.glass')) { marks.push([e, 'tg-i']); wraps.push(e); }
+      e = T[i]; if (e.closest('.hero')) continue; cs = W.getComputedStyle(e); g = e.classList.contains('ftr-slogan') ? 'dark' : ground(e);
+      if (parseFloat(cs.fontSize) < 22) continue;
+      marks.push([e, 'tg' + (g === 'paper' ? ' tg-plate' : '') + (parseFloat(cs.fontSize) < 34 ? ' tg-s' : '')]); wraps.push(e);
     }
-    var O = d.querySelectorAll('.o');
-    for (i = 0; i < O.length; i++) {
-      e = O[i]; if (e.closest('.hero') || e.closest('.t-orange') && !e.closest('.t-night,.t-ink,.t-blue')) continue;
-      marks.push([e, e.parentNode && lum(W.getComputedStyle(e.parentNode).color) > 0.8 ? 'tg-o' : 'tg-od']);
+    function lightNums(root) {                                       // a section that re-renders its numbers (the home plans, the 5G plans) gets them lit again
+      // 1207a: every display number carries the 7 - the 83 tool's digits, the QPower clock/code/steps, the 5G dial; a number on a light
+      // ground gets a night chip (.tg-chip, a wrapper) so the white glow can read - never a plain dark or orange display number.
+      var N = root.querySelectorAll('.price,.num,.fi-year,.px-d,.qp-clock,.qp-code,.fg-tm,.fg-plan b,#qpower .qp-steps strong,#qpower .qp-panel em'), j, q, x, xs, out = [], small;
+      for (j = 0; j < N.length; j++) {
+        x = N[j]; if (x.classList.contains('tg-n') || x.classList.contains('tg-nc')) continue; xs = W.getComputedStyle(x);
+        small = x.matches('#qpower .qp-steps strong,#qpower .qp-panel em') ? 0 : x.matches('.px-d,.qp-clock,.qp-code,.fg-tm,.fg-plan b') ? 20 : 24;
+        if (parseFloat(xs.fontSize) < small || x.closest('.tg-n') || x.closest('.hero') || x.closest('.tg')) continue;
+        if (ground(x) === 'paper' && !(x.parentNode && x.parentNode.classList.contains('tg-chip'))) {
+          var chip = d.createElement('span'); chip.className = 'tg-chip'; x.parentNode.insertBefore(chip, x); chip.appendChild(x);
+        }
+        out.push([x, 'tg-n']);
+        if (!x.classList.contains('bd-price') && !x.classList.contains('fi-year')) { var kids = x.querySelectorAll('*'); for (q = 0; q < kids.length; q++) out.push([kids[q], 'tg-nc']); }
+      }
+      return out;
     }
-    var N = d.querySelectorAll('.price,.num');
-    for (i = 0; i < N.length; i++) {
-      e = N[i]; cs = W.getComputedStyle(e);
-      if (parseFloat(cs.fontSize) < 40) continue;
-      var c2 = cs.webkitTextFillColor && cs.webkitTextFillColor !== cs.color ? (e.parentNode ? W.getComputedStyle(e.parentNode).color : cs.color) : cs.color;
-      var dark = e.closest('.t-night,.t-ink,.t-blue'), light = e.closest('.t-paper,.t-white,.t-orange,.card');
-      var c = rgb(cs.color), orange = c[0] > 215 && c[1] > 80 && c[1] < 200 && c[2] < 110 || /rgb\(2[45]\d, 1[34]\d, [23]\d\)/.test(cs.backgroundImage);   // an orange numeral: by its colour or its orange fill
-      if (dark && (!light || dark.contains(light) === false || light.contains(dark)) && (lum(c2) > 0.45 || cs.webkitTextFillColor !== cs.color)) marks.push([e, orange ? 'tg-nk' : 'tg-n']);
-      else if (lum(cs.color) > 0.8 && (g = ground(e)) && g !== 'paper') marks.push([e, g === 'orange' ? 'tg-n tg-on' : 'tg-n']);
-    }
-    for (i = 0; i < marks.length; i++) { var cl = marks[i][1].split(' '); for (var k = 0; k < cl.length; k++) marks[i][0].classList.add(cl[k]); }
+    marks = marks.concat(lightNums(d));
+    for (i = 0; i < marks.length; i++) { var cl = marks[i][1].split(' '); for (k = 0; k < cl.length; k++) marks[i][0].classList.add(cl[k]); }
     for (i = 0; i < wraps.length; i++) {                             // the title's own words (its direct text) become .tgw spans; the key word (.o) stays beside them
       var n = wraps[i].firstChild, nx, sp;
       while (n) { nx = n.nextSibling; if (n.nodeType === 3 && /\S/.test(n.nodeValue)) { sp = d.createElement('span'); sp.className = 'tgw'; wraps[i].insertBefore(sp, n); sp.appendChild(n); } n = nx; }
+    }
+    if (W.MutationObserver) {
+      var pend = false, mo = new MutationObserver(function (recs) {   // only new ELEMENTS wake it: a counter ticking its text does not
+        var el = false; for (var y = 0; y < recs.length && !el; y++) for (var w = 0; w < recs[y].addedNodes.length; w++) if (recs[y].addedNodes[w].nodeType === 1) { el = true; break; }
+        if (!el || pend) return; pend = true;
+        W.requestAnimationFrame(function () { pend = false; var L = lightNums(d); for (var z = 0; z < L.length; z++) L[z][0].classList.add(L[z][1]); });
+      });
+      mo.observe(d.querySelector('main') || d.body, { childList: true, subtree: true });
     }
   }
   function melts() {
@@ -251,10 +263,9 @@
       var a = list[i], b = list[i + 1], hex = topColour(b); if (!hex) continue;
       var stage = a.classList.contains('hero') ? a.querySelector('.pin-stage') : null;
       if (stage) { var safe = stage.querySelector('.pin-safe'), hm = d.createElement('i'), pxn = b.classList.contains('px-sec'); hm.className = 'dl-melt dl-melt-b dl-melt-in' + (pxn ? ' dl-melt-short' : ''); hm.style.background = feather(pxn ? '#04304F' : hex, false); stage.insertBefore(hm, safe); }   // the 83 section opens in the hero's own night (its head), so the stage only settles to that one colour
-      else if (!b.classList.contains('px-sec')) melt(a, 'dl-melt-b' + (a.classList.contains('qp') ? ' dl-melt-over' : ''), hex, false, false);
+      else melt(a, 'dl-melt-b' + (a.classList.contains('qp') ? ' dl-melt-over' : ''), hex, false, false);
       var bst = b.querySelector('.pin-stage');                     // a pinned scene covers its section: its feather lives inside the stage
-      if (b.classList.contains('px-sec')) { /* its head paints its own night (24-prefix.css) */ }
-      else melt(bst || b, 'dl-melt-t' + (b.classList.contains('qp') ? ' dl-melt-over' : ''), hex, true, true);
+      melt(bst || b, 'dl-melt-t' + (b.classList.contains('qp') ? ' dl-melt-over' : ''), hex, true, true);
     }
   }
 

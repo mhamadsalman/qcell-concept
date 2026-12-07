@@ -42,8 +42,8 @@
       air: { bus: 'amb', bed: { n: 'pink', type: 'bandpass', f: 880, q: 0.55, v: 0.5, lfo: [[0.05, 0.16], [0.13, 0.08]] } }   // warm air: the welcome that fades in on the first swipe
     },
     scenes: {
-      hero:    { el: '#top, .mq', layers: { air: 1 }, demo: [[1.6, 'hero-dive'], [3.4, 'hero-bloom'], [8, 'whoosh']] },
-      app:     { el: '#stream', layers: { air: 0.8 }, demo: [[1.5, 'whoosh'], [4, 'st-on'], [7, 'tap'], [9, 'st-off']] },
+      hero:    { el: '#top', layers: { air: 1 }, demo: [[1.6, 'hero-dive'], [3.4, 'hero-bloom'], [8, 'whoosh']] },
+      app:     { el: '#doors', layers: { air: 0.8 }, demo: [[1.5, 'whoosh'], [4, 'st-on'], [7, 'tap'], [9, 'st-off']] },
       bundles: { el: '#bundles', layers: { air: 0.8 }, demo: [[1.5, 'whoosh'], [3.5, 'bd-tick'], [3.8, 'bd-tick', { rate: 1.05 }], [4.1, 'bd-tick', { rate: 1.1 }], [4.4, 'bd-tick', { rate: 1.15 }], [6.5, 'bd-fam'], [9, 'tap']] },
       fiveg:   { el: '#fiveg', layers: { air: 0.9 }, demo: [[1.5, 'whoosh'], [3.5, 'fg-go'], [4.0, 'fg-stop'], [4.3, 'fg-stop', { rate: 1.12 }], [4.6, 'fg-stop', { rate: 1.24 }], [5.2, 'fg-done'], [9, 'tap']] },
       home:    { el: '#home', layers: { air: 0.8 }, demo: [[1.5, 'whoosh'], [4, 'hm-on', { arg: { n: 3 } }], [6.5, 'hm-off'], [8.5, 'hm-link']] },
@@ -51,9 +51,9 @@
       qpower:  { el: '#qpower', layers: { air: 0.8 }, demo: [[1.5, 'whoosh'], [3.5, 'qp-switch'], [4.2, 'qp-cut'], [7.5, 'qp-on']] },
       qmoney:  { el: '#qmoney', layers: { air: 0.8 }, demo: [[1.5, 'whoosh'], [4, 'qm-coin'], [6.5, 'qm-nope'], [9, 'tap']] },
       devices: { el: '#devices, #tariffs', layers: { air: 0.85 }, read: true, demo: [[1.5, 'whoosh'], [4, 'dv-pick'], [6.5, 'tf-flip'], [9, 'tap']] },
-      firsts:  { el: '#ledger, #firsts', layers: { air: 1 }, demo: [[1.5, 'whoosh'], [3.4, 'fi-bell', { arg: { f: 659.3 } }], [6, 'fi-bell', { arg: { f: 740 } }], [8.6, 'fi-bell', { arg: { f: 880 } }]] },
+      firsts:  { el: '#firsts', layers: { air: 1 }, demo: [[1.5, 'whoosh'], [3.4, 'fi-bell', { arg: { f: 659.3 } }], [6, 'fi-bell', { arg: { f: 740 } }], [8.6, 'fi-bell', { arg: { f: 880 } }]] },
       shops:   { el: '#shops', layers: { air: 0.7 }, read: true, demo: [[1.5, 'whoosh'], [3.5, 'sh-ink'], [6, 'sh-pin'], [8.5, 'sh-pin']] },
-      help:    { el: '#help, body > footer', layers: { air: 0.7 }, read: true, demo: [[1.5, 'whoosh'], [4, 'hp-ring'], [8, 'tap']] }
+      help:    { el: 'body > footer', layers: { air: 0.7 }, read: true, demo: [[1.5, 'whoosh'], [4, 'hp-ring'], [8, 'tap']] }
     },
     sounds: {},
     interactions: [

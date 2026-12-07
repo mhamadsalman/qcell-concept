@@ -341,11 +341,7 @@
       });
       all.innerHTML = t;
       var btn = $('bd-all-btn'), lab = btn.querySelector('.bd-all-t');
-      btn.addEventListener('click', function () {
-        var open = all.hidden; all.hidden = !open;
-        btn.setAttribute('aria-expanded', open ? 'true' : 'false'); lab.textContent = open ? COPY.close : COPY.open;
-        QC.measure();
-      });
+      all.hidden = false; void btn; void lab;                 // TIGHT 1207: the whole list lives in a bottom sheet (86-sheet.js opens it from the row)
     })();
 
     /* ---- start: the first stop, then the knob sweeps to its place the first time the dial is seen ---- */
