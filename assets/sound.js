@@ -17,16 +17,16 @@
   var M = Math, d = document;
 
   /* ---- which bus each sound lives on: 'ui' = small touch sounds (rate-limited, never louder than the accents), everything else = 'accent' ---- */
-  var UI = { tap: 1, tick: 1, pop: 1, 'bd-tick': 1, 'px-tick': 1, 'fg-stop': 1, 'dv-pick': 1, 'tf-flip': 1, 'qp-switch': 1, 'st-off': 1, 'hm-off': 1, 'qm-nope': 1, 'qm-dial': 1, 'qp-dial': 1, 'hp-key': 1, 'sh-fold': 1, 'hm-pick': 1, 'dv-turn': 1, 'fg-pick': 1 };
+  var UI = { tap: 1, tick: 1, pop: 1, 'bd-tick': 1, 'px-tick': 1, 'fg-stop': 1, 'dv-pick': 1, 'tf-flip': 1, 'qp-switch': 1, 'st-off': 1, 'hm-off': 1, 'qm-nope': 1, 'qm-dial': 1, 'qp-dial': 1, 'hp-key': 1, 'sh-fold': 1, 'hm-pick': 1, 'dv-turn': 1, 'fg-pick': 1, 'fg-down': 1 };
   /* ---- THE LEVEL TABLE (dB per sound, on top of its bus) ---- */
-  var DB = { whoosh: -3, 'hero-dive': 0, 'hero-bloom': 0, 'hero-land': -3, 'bd-tick': -1, 'px-tick': 0, 'fg-stop': -1, 'fi-bell': -2, 'qp-cut': 1, 'px-conf': -2, 'hp-ring': -1 };
+  var DB = { whoosh: -3, 'hero-dive': 0, 'hero-bloom': 0, 'hero-land': -3, 'bd-tick': -1, 'px-tick': 0, 'fg-stop': -1, 'fi-bell': -2, 'qp-cut': 1, 'px-conf': -2, 'hp-ring': -1, 'fg-up': -3, 'fg-down': -2 };
   /* how long each rings (s): a short tick must not hold the ui bus's two voices */
   var RING = { hello: 2, tick: .05, 'bd-tick': .05, 'px-tick': .06, 'fg-stop': .08, tap: .12, pop: .15, 'dv-pick': .12, 'tf-flip': .1, 'qp-switch': .08,
-               whoosh: .9, 'hero-dive': 1.4, 'hero-bloom': 2.2, chime: 2, swell: 3, 'fi-bell': 1.2, 'px-chime': 1.2, 'fg-done': 1.2, 'qp-on': 1.6 };
+               whoosh: .9, 'hero-dive': 1.4, 'hero-bloom': 2.2, chime: 2, swell: 3, 'fi-bell': 1.2, 'px-chime': 1.2, 'fg-done': 1.2, 'qp-on': 1.6, 'fg-up': .34, 'fg-down': .1 };
   /* the first-touch cues: the unlock gesture's own sounds (they pass the first-second calm; the engine's header) */
   var FIRST = { hello: 1, 'hero-dive': 1, 'hero-bloom': 1 };
   /* sounds that carry their own pitch step (a rising run of digits, the dial): the engine's random pitch stays off */
-  var OWN = { 'bd-tick': 1, 'px-tick': 1, 'fg-stop': 1 };
+  var OWN = { 'bd-tick': 1, 'px-tick': 1, 'fg-stop': 1, 'fg-up': 1, 'fg-down': 1 };
 
   var SND = W.SiteSound({
     name: 'qcell',

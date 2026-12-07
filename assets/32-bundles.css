@@ -182,3 +182,44 @@
   -webkit-mask-image:radial-gradient(closest-side,#000 88%,rgba(0,0,0,.6) 95%,transparent 100%);mask-image:radial-gradient(closest-side,#000 88%,rgba(0,0,0,.6) 95%,transparent 100%)}
 #bundles .bd-gets{font-size:5.4cqw;filter:drop-shadow(0 0 max(.0215em,1px) rgba(255,236,214,.8)) drop-shadow(0 0 max(.054em,3px) rgba(255,206,160,.64))}
 #bundles .bd-gets .bd-ri{background:linear-gradient(180deg,#fff 0%,#fff 38%,#FFE3BC 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:#fff}
+
+/* 1207c - THE Q IS ALL FLYING PARTS (the owner: «mimic [the 5G circle] down on the other bubble, with the orange background colours ... the circle on it
+   is the logo, but it's basic - remove the edges ... the buttons right and left ... maybe remove the circle from them»). The cream band and the glossy
+   tail capsule are gone: the ring, the tail and the handle (the logo's dot-globe as lamps) are drawn by the particle canvas (32-bundles.js). Under the
+   ring only a soft navy shadow, no edge. The < > are bare glowing chevrons with a trail of three dots, a 44 px hit area, no circle. */
+#bundles .bd-tail{display:none}
+#bundles .bd-plate{transform:translate3d(0,3.2%,0);-webkit-mask-image:none;mask-image:none;
+  background:radial-gradient(closest-side,rgba(3,22,36,0) 70%,rgba(40,18,8,.13) 80%,rgba(3,22,36,.16) 87%,rgba(3,22,36,.07) 94%,rgba(3,22,36,0) 100%)!important;
+  filter:blur(5px)}
+#bundles .bd-halo{opacity:.82}
+#bundles .bd-bead{background:none;border:0;box-shadow:none}
+#bundles .bd-bead::after{display:none}
+#bundles .bd-pcv{left:-10%;top:-10%;width:120%;height:120%;max-width:none;max-height:none;aspect-ratio:1}
+
+#bundles .bd-ctrl{grid-template-columns:48px minmax(0,1fr) 48px;gap:8px}
+#bundles .bd-step{position:relative;width:48px;height:48px;min-width:44px;min-height:44px;border-radius:0;background:none;border:0;box-shadow:none;color:#fff;-webkit-tap-highlight-color:transparent;transition:opacity .3s}
+#bundles .bd-step:active{transform:none}
+#bundles .bd-step svg{width:40px;height:24px;overflow:visible;filter:drop-shadow(0 0 1.5px rgba(255,250,236,.95)) drop-shadow(0 0 5px rgba(255,236,200,.7)) drop-shadow(0 2px 4px rgba(3,22,36,.28))}
+#bundles .bd-prev svg{transform:scaleX(-1)}
+#bundles .bd-chev{stroke:#fff}
+#bundles .bd-step circle{fill:#fff}
+#bundles .bd-t1{opacity:.28}#bundles .bd-t2{opacity:.5}#bundles .bd-t3{opacity:.78}
+#bundles .bd-step:not([disabled]) .bd-t1{animation:bd-trail 2.6s ease-in-out infinite}
+#bundles .bd-step:not([disabled]) .bd-t2{animation:bd-trail 2.6s ease-in-out .18s infinite}
+#bundles .bd-step:not([disabled]) .bd-t3{animation:bd-trail 2.6s ease-in-out .36s infinite}
+@keyframes bd-trail{0%,60%,100%{fill:#fff}30%{fill:#FFF3D6;opacity:1}}
+#bundles .bd-next.bd-nudge svg{animation:bd-nudge-n .34s cubic-bezier(.3,0,.2,1)}
+#bundles .bd-prev.bd-nudge svg{animation:bd-nudge-p .34s cubic-bezier(.3,0,.2,1)}
+@keyframes bd-nudge-n{0%{transform:none}40%{transform:translateX(5px)}100%{transform:none}}
+@keyframes bd-nudge-p{0%{transform:scaleX(-1)}40%{transform:scaleX(-1) translateX(5px)}100%{transform:scaleX(-1)}}
+#bundles .bd-step[disabled]{opacity:.32}
+#bundles .bd-step[disabled] svg{filter:drop-shadow(0 1px 3px rgba(3,22,36,.2))}
+@media (min-width:1000px){
+  #bundles .bd-ctrl{grid-template-columns:56px minmax(0,1fr) 56px}
+  #bundles .bd-step{width:56px;height:56px}
+  .is-mouse #bundles .bd-step:not([disabled]):hover{transform:translateX(0)}
+  .is-mouse #bundles .bd-next:not([disabled]):hover svg{transform:translateX(3px)}
+  .is-mouse #bundles .bd-prev:not([disabled]):hover svg{transform:scaleX(-1) translateX(3px)}
+  #bundles .bd-step svg{transition:transform .3s var(--e-out)}
+}
+@media (prefers-reduced-motion:reduce){#bundles .bd-step circle,#bundles .bd-step svg{animation:none!important}}

@@ -158,3 +158,18 @@
   .fg-places{grid-template-columns:1fr 1fr}
 }
 @media (prefers-reduced-motion:reduce){.fg-btn::after,.fg-where.rv-in .fg-pl svg{animation:none}.fg-chip,.fg-pool{transition:none}}
+
+/* THE UPGRADE BURST (1207c, his «when we switch from lower to higher, there should be some effect ... the audience will SEE that»): added layers only,
+   driven by 30-fiveg.js with the Web Animations API (transform + opacity). The sweep crosses the picked tab, the price rolls inside a reserved width,
+   the glow wash rings the card edge on the 50 and 100 steps. Reduced motion: the layers do not exist. */
+.fg-swc{position:absolute;inset:0;border-radius:inherit;overflow:hidden;pointer-events:none;z-index:3}
+.fg-sw{position:absolute;top:-20%;bottom:-20%;left:0;width:46%;opacity:0;transform:translateX(-130%) skewX(-18deg);background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,246,226,.85) 45%,rgba(255,255,255,.95) 50%,rgba(255,246,226,.85) 55%,rgba(255,255,255,0))}
+.fg-plan b{transform-origin:50% 60%}
+#fiveg .fg-price{position:relative;z-index:0;isolation:isolate}
+.fg-pv{display:inline-block;text-align:left}
+#fiveg .fg-price{transform-origin:50% 70%}
+.fg-pglow{position:absolute;inset:-34% -6% -24%;z-index:-1;border-radius:50%;pointer-events:none;opacity:0;background:radial-gradient(closest-side,rgba(255,196,110,.62),rgba(255,122,0,.26) 52%,rgba(255,122,0,0))}
+.fg-name b{display:inline-block;transform-origin:50% 60%}
+.fg-nv{display:inline-block;text-align:right}
+.fg-wash{position:absolute;inset:0;z-index:3;border-radius:inherit;pointer-events:none;opacity:0;box-shadow:0 0 0 1.5px rgba(255,206,130,.95),0 0 0 3px rgba(255,170,60,.5),0 0 54px 10px rgba(255,133,0,.7),inset 0 0 64px rgba(255,146,40,.55)}
+@media (prefers-reduced-motion:reduce){.fg-swc,.fg-pglow,.fg-wash{display:none}}

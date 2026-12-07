@@ -19,6 +19,21 @@
   if (W.QSound && W.QSound.define) {
     W.QSound.define('fg-step', function (k, t) { k.osc(t, 'sine', 520, 1040, .3, .01, .08, .22); });
     W.QSound.define('fg-land', function (k, t) { k.bell(t, 1318.5, .14, 1.1, 0); });
+    /* THE PLAN SWITCH (1207c, his «the sound design needs work here»): one short rising tone per step up, pitched by the plan reached (D5 F#5 A5 D6),
+       the 100 step adds a small sparkle tail; a softer falling tick on a step down. All 500 Hz-3.6 kHz (the phone-speaker band), under 350 ms, sines and
+       a triangle only (no partial past ~4 kHz), played once by the card's pick() whichever control moved the plan. */
+    var UPF = [587.3, 740, 880, 1174.7];
+    W.QSound.define('fg-up', function (k, t, o) {
+      var n = Math.max(0, Math.min(3, o.n | 0)), f = UPF[n];
+      k.osc(t, 'triangle', f * .79, f, .085, .006, .12 + .01 * n, .2, 0);
+      k.osc(t + .012, 'sine', f * 1.5, f * 2, .09, .005, .035, .13, 0);
+      if (n === 3) { k.osc(t + .1, 'sine', 1760, 1760, 0, .004, .045, .12, -.25); k.osc(t + .16, 'sine', 2349.3, 2349.3, 0, .004, .035, .11, .25); k.osc(t + .22, 'sine', 3136, 3136, 0, .004, .022, .1, 0); }
+    });
+    W.QSound.define('fg-down', function (k, t, o) {
+      var n = Math.max(0, Math.min(3, o.n | 0)), f = UPF[n] * 1.12;
+      k.osc(t, 'sine', f, f * .74, .075, .004, .08, .09, 0);
+      k.noise(t, .014, 'bandpass', 1900, 1700, 2, .03, .001, 0);
+    });
   }
 
   function sprite(stops) {
@@ -153,7 +168,7 @@
         if (st.busy) {
           var u = Math.min(1, (now - st.t0) / st.dur);
           st.cur = st.from + (st.to - st.from) * (st.first ? climb(u) : ease(u));
-          if (u >= 1) { st.cur = st.to; st.busy = false; QC.sfx('fg-land'); }
+          if (u >= 1) { st.cur = st.to; st.busy = false; if (st.first) QC.sfx('fg-land'); }
           paintNum();
         }
         var k = dpr, c = S / 2 * k, R = S * .375 * k, rd = S * .0062 * k, head = pos(st.cur), t = now / 1000, spd = st.cur / 100, sdt = calm ? 0 : Math.min(.05, (dt || 16) / 1000);
@@ -186,20 +201,20 @@
       else if ('IntersectionObserver' in W) { var io = new IntersectionObserver(function (es) { if (es[es.length - 1].intersectionRatio >= .6) { io.disconnect(); enter(); } }, { threshold: [.6] }); io.observe(btn); }   // most of the dial in sight, then it climbs
       else enter();
       btn.addEventListener('click', function () {
-        st.entered = true; QC.sfx('fg-step', { rate: 1 + ((plan + 1) % 4) * .12 });
+        st.entered = true;
         choose(plan + 1, 'dial'); run(STOPS[plan], 950);
       });
       dialApi = { go: function (i) { st.entered = true; run(STOPS[i], 950); }, state: st };
       W.__fgDial = st;
-      if (W.Afford && !QC.still) W.Afford.tap([btn], { id: 'fg-dial', label: 'Tap the dial: next plan', gap: 200, when: function () { return st.entered && !st.busy; } });
+      if (W.Afford && !QC.still) W.Afford.tap([btn], { id: 'fg-dial', label: 'Tap the dial: next plan', labelAt: [.5, .9], gap: 200, when: function () { return st.entered && !st.busy; } });
     })();
 
     /* =================== THE CARD (C3) =================== */
     (function card() {
       var stage = $('.fg-cstage'), seg = $('.fg-seg'), bg = $('.fg-bgc'), inc = $('.fg-inc'), nv = $('.fg-nv'), pv = $('.fg-pv'), nameEl = $('.fg-name');
       if (!stage || !seg || !bg || !inc) return;
-      var btns = $$('.fg-plan'), gb = bg.getContext('2d'), gi = inc.getContext('2d'), DPR = 1;
-      var SP = { 10: .55, 25: .9, 50: 1.4, 100: 2.2 }, S = { i: plan, sp: SP[100], spT: SP[100], ox: 0, oxT: 0, oy: 0, segB: 0, t: 1.3, W: 0, H: 0, w: 0, h: 0, ny: 0, nx: 0 };
+      var btns = $$('.fg-plan'), gb = bg.getContext('2d'), gi = inc.getContext('2d'), DPR = 1, card = $('.fg-card'), wash = $('.fg-wash'), pglow = $('.fg-pglow'), nb = nameEl ? nameEl.querySelector('b') : null, priceEl = $('.fg-price');
+      var SP = { 10: .55, 25: .9, 50: 1.4, 100: 2.2 }, S = { i: plan, sp: SP[100], spT: SP[100], ox: 0, oxT: 0, oy: 0, segB: 0, t: 1.3, W: 0, H: 0, w: 0, h: 0, ny: 0, nx: 0, bu: [], fl: null, dt: .016 };
       function fit() {
         var rb = bg.getBoundingClientRect(), ri = inc.getBoundingClientRect(); if (!ri.width) return;
         DPR = Math.min(W.devicePixelRatio || 1, 2); S.W = rb.width; S.H = rb.height; S.w = ri.width; S.h = ri.height;
@@ -208,20 +223,57 @@
         var b = btns[S.i].getBoundingClientRect(), n = nameEl.getBoundingClientRect();
         S.oxT = b.left + b.width / 2 - ri.left; S.oy = b.top + b.height / 2 - ri.top; S.segB = b.bottom - ri.top; S.ny = n.top - ri.top; S.nx = n.left + n.width / 2 - ri.left;
         if (!S.ox) S.ox = S.oxT;
+        reserve(pv, '12,000'); reserve(nv, '100');
+      }
+      function reserve(el, widest) {                             // NO LAYOUT SHIFT: the rolling number sits in the width of its widest value
+        if (!el) return; var keep = el.textContent; el.style.minWidth = ''; el.textContent = widest;
+        var w = el.getBoundingClientRect().width; el.textContent = keep; if (w) el.style.minWidth = Math.ceil(w) + 'px';
       }
       function tween(el, to) {
         var from = el._cur == null ? to : el._cur; cancelAnimationFrame(el._r);
         if (calm || from === to) { el._cur = to; el.textContent = fmt(to); return; }
-        var t0 = 0; el._r = requestAnimationFrame(function f(now) { if (!t0) t0 = now; var k = Math.min(1, (now - t0) / 720); k = 1 - Math.pow(1 - k, 3); el._cur = Math.round(from + (to - from) * k); el.textContent = fmt(el._cur); if (k < 1) el._r = requestAnimationFrame(f); });
+        var t0 = 0; el._r = requestAnimationFrame(function f(now) { if (!t0) t0 = now; var k = Math.min(1, (now - t0) / 450); k = 1 - Math.pow(1 - k, 3); el._cur = Math.round(from + (to - from) * k); el.textContent = fmt(el._cur); if (k < 1) el._r = requestAnimationFrame(f); });
+      }
+      function A(el, kf, o) { if (el && el.animate) { try { return el.animate(kf, o); } catch (e) { /* */ } } return null; }
+      /* THE UPGRADE BURST (1207c): going UP, the picked tab flashes (a light sweep, its number pops), a ring of the dial's lamp particles bursts out of it,
+         the comet line kicks faster with a bright head that runs the line once, the price rolls up and lifts, the Mbps pops; four levels by the plan reached,
+         the 100 adds a glow wash round the whole card edge. Going DOWN: the same, quieter and reversed - a count down, no burst, a soft settle.
+         Under 700 ms, transform/opacity and the canvas the card already draws; reduced motion = the instant change. */
+      function fx(i, dir) {
+        QC.sfx(dir > 0 ? 'fg-up' : 'fg-down', { n: i });
+        if (calm) return;
+        var b = btns[i], num = b.querySelector('b'), sw = b.querySelector('.fg-sw'), L = i, now = performance.now();
+        S.fl = { t0: now, dir: dir, L: L };
+        if (dir > 0) {
+          var pk = [1.18, 1.26, 1.34, 1.46][L];
+          A(num, [{ transform: 'scale(1)' }, { transform: 'scale(' + pk + ')', offset: .32 }, { transform: 'scale(.96)', offset: .72 }, { transform: 'scale(1)' }], { duration: 440, easing: 'ease-out' });
+          A(sw, [{ transform: 'translateX(-130%) skewX(-18deg)', opacity: 0 }, { opacity: .7 + .1 * L, offset: .2 }, { transform: 'translateX(330%) skewX(-18deg)', opacity: 0 }], { duration: 500, easing: 'cubic-bezier(.3,.6,.3,1)' });
+          A(priceEl, [{ transform: 'translateY(.24em) scale(.94)', opacity: .35 }, { transform: 'translateY(-.06em) scale(' + (1.04 + .02 * L) + ')', opacity: 1, offset: .62 }, { transform: 'none', opacity: 1 }], { duration: 470, easing: 'ease-out' });
+          A(pglow, [{ opacity: 0, transform: 'scale(.6)' }, { opacity: .45 + .18 * L, transform: 'scale(1)', offset: .35 }, { opacity: 0, transform: 'scale(1.18)' }], { duration: 640, easing: 'ease-out' });
+          A(nb, [{ transform: 'scale(1)' }, { transform: 'scale(' + (1.14 + .05 * L) + ')', offset: .35 }, { transform: 'scale(1)' }], { duration: 420, easing: 'ease-out' });
+          if (L >= 2) A(wash, [{ opacity: 0 }, { opacity: L === 3 ? 1 : .5, offset: .28 }, { opacity: 0 }], { duration: L === 3 ? 690 : 540, easing: 'ease-out' });
+          var rb = b.getBoundingClientRect(), ri = inc.getBoundingClientRect(), cx = rb.left + rb.width / 2 - ri.left, cy = rb.top + rb.height / 2 - ri.top;
+          var ring = [6, 12, 18, 26][L], sparks = [4, 9, 15, 24][L], q, a, v;
+          for (q = 0; q < ring; q++) { a = q / ring * TAU + Math.random() * .2; v = 170 + 70 * L; S.bu.push({ x: cx, y: cy, vx: Math.cos(a) * v, vy: Math.sin(a) * v * .8, life: 0, L: .55 + .05 * L, r: 9 + 2.6 * L }); }
+          for (q = 0; q < sparks; q++) { a = Math.random() * TAU; v = 60 + Math.random() * (150 + 90 * L); S.bu.push({ x: cx + (Math.random() - .5) * rb.width * .5, y: cy, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 30, life: 0, L: .35 + Math.random() * .3, r: 4 + Math.random() * (6 + 3 * L) }); }
+          S.sp = S.spT * (2.2 + .7 * L);                        // the comet visibly kicks, then eases back to the plan's own pace
+        } else {
+          A(num, [{ transform: 'scale(.88)' }, { transform: 'scale(1)' }], { duration: 340, easing: 'ease-out' });
+          A(priceEl, [{ transform: 'translateY(-.16em)', opacity: .5 }, { transform: 'none', opacity: 1 }], { duration: 430, easing: 'ease-out' });
+          A(nb, [{ transform: 'scale(.92)', opacity: .6 }, { transform: 'none', opacity: 1 }], { duration: 340, easing: 'ease-out' });
+          S.sp = S.spT * .35;
+        }
       }
       function pick(i) {
+        var was = S.i;
         S.i = i; seg.style.setProperty('--i', i);
         btns.forEach(function (b, k) { b.setAttribute('aria-pressed', k === i ? 'true' : 'false'); });
         S.spT = SP[STOPS[i]]; tween(nv, STOPS[i]); tween(pv, PRICES[i]);
         var b = btns[i].getBoundingClientRect(), ri = inc.getBoundingClientRect(); S.oxT = b.left + b.width / 2 - ri.left;
         if (calm) { S.ox = S.oxT; S.sp = S.spT; draw(); }
+        if (i !== was) fx(i, i > was ? 1 : -1);
       }
-      btns.forEach(function (b, k) { b.addEventListener('click', function () { QC.sfx('fg-step', { rate: 1 + k * .12 }); pick(k); choose(k, 'card'); }); });
+      btns.forEach(function (b, k) { b.addEventListener('click', function () { pick(k); choose(k, 'card'); }); });
       nv._cur = 100; pv._cur = 12000;
       function orbs(g, w, h) {
         g.clearRect(0, 0, w, h); var t = S.t * .22, C = [['255,133,0', .7, 150], ['255,203,0', .45, 110], ['43,163,255', .6, 160], ['242,101,41', .6, 130], ['120,210,255', .4, 100]];
@@ -238,18 +290,31 @@
         g.clearRect(0, 0, w, h);
         var x0 = S.nx, y0 = S.ny - 9, x1 = S.ox, y1 = S.segB + 9, my = (y0 + y1) / 2, pts = [[x0, y0]], px = x0, py = y0, acc = 0, step = 8.5, k, u, x, y;
         for (k = 1; k <= 90; k++) { u = k / 90; var a = 1 - u; x = a * a * a * x0 + 3 * a * a * u * x0 + 3 * a * u * u * x1 + u * u * u * x1; y = a * a * a * y0 + 3 * a * a * u * my + 3 * a * u * u * my + u * u * u * y1; acc += Math.hypot(x - px, y - py); px = x; py = y; if (acc >= step) { pts.push([x, y]); acc = 0; } }
-        var n = pts.length; g.globalAlpha = 1; g.fillStyle = 'rgba(255,255,255,.34)';
+        var n = pts.length, FL = S.fl, fu = -9, fe = 0, fpos = -9;
+        if (FL) { fu = (performance.now() - FL.t0) / 460; if (fu >= 1) { S.fl = null; FL = null; } else { fe = 1 - Math.pow(1 - fu, 2); fpos = FL.dir > 0 ? 1 - fe : fe; } }
+        g.globalAlpha = 1; g.fillStyle = 'rgba(255,255,255,.34)';
         for (k = 0; k < n; k++) g.fillRect(pts[k][0] - 1, pts[k][1] - 1, 2, 2);
         g.globalCompositeOperation = 'lighter';
-        for (k = 0; k < n; k++) { u = k / (n - 1); var I = 0; for (var c = 0; c < 2; c++) { var dd = frac(S.t * .62 + c * .5) * 1.5 - u; if (dd >= 0) I = Math.max(I, Math.exp(-dd * 7)); } lamp(g, LAMP, pts[k][0], pts[k][1], 5 + 8 * I, .12 + I); }
+        for (k = 0; k < n; k++) { u = k / (n - 1); var I = 0; for (var c = 0; c < 2; c++) { var dd = frac(S.t * .62 + c * .5) * 1.5 - u; if (dd >= 0) I = Math.max(I, Math.exp(-dd * 7)); } if (FL) I = Math.max(I, Math.exp(-Math.abs(u - fpos) * 16) * (FL.dir > 0 ? 1.6 : .7) * (1 - fu * .4)); lamp(g, LAMP, pts[k][0], pts[k][1], 5 + 8 * I, .12 + I); }
+        if (FL && n > 1) {                                       // the bright head that runs the line once (tab -> name going up, name -> tab going down)
+          var fi = fpos * (n - 1), f0 = Math.floor(fi), f1 = Math.min(n - 1, f0 + 1), fr = fi - f0, hx = pts[f0][0] + (pts[f1][0] - pts[f0][0]) * fr, hy = pts[f0][1] + (pts[f1][1] - pts[f0][1]) * fr;
+          var up = FL.dir > 0, fa = (1 - fu) * (up ? 1 : .5);
+          lamp(g, LAMP, hx, hy, up ? 26 + 6 * FL.L : 14, fa); lamp(g, LAMP, hx, hy, up ? 11 + 2 * FL.L : 7, Math.min(1, fa * 1.4));
+          if (up && fu < .35) lamp(g, LAMP, x1, y1, 30 + 10 * FL.L, (1 - fu / .35) * .9);
+        }
         lamp(g, LAMP, x1, y1, 13, .95);
+        for (k = S.bu.length - 1; k >= 0; k--) {                  // the burst: the dial's lamp particles flying out of the picked tab
+          var bp = S.bu[k]; bp.life += S.dt; if (bp.life >= bp.L) { S.bu.splice(k, 1); continue; }
+          var dr = Math.max(0, 1 - S.dt * 3.4); bp.vx *= dr; bp.vy *= dr; bp.x += bp.vx * S.dt; bp.y += bp.vy * S.dt;
+          var bk = 1 - bp.life / bp.L; lamp(g, LAMP, bp.x, bp.y, bp.r * (.45 + .55 * bk), Math.pow(bk, 1.2));
+        }
         for (k = 0; k < 16; k++) { var tw = Math.pow((Math.sin(S.t * 1.3 + k * 2.4) + 1) / 2, 6); lamp(g, LAMP, rnd(40 + k) * w, rnd(70 + k) * h, 5, tw * .7); }
         g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
       }
       function draw() { orbs(gb, S.W, S.H); path(gi, S.w, S.h); }
       var lt = 0;
       function frame(now) {
-        var dt = lt ? Math.min(.05, (now - lt) / 1000) : .016; lt = now;
+        var dt = lt ? Math.min(.05, (now - lt) / 1000) : .016; lt = now; S.dt = dt;
         if (!S.w) fit();
         S.sp += (S.spT - S.sp) * Math.min(1, dt * 3); S.ox += (S.oxT - S.ox) * Math.min(1, dt * 8); S.t += dt * S.sp; draw();
       }
