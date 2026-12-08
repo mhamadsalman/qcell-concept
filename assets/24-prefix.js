@@ -64,8 +64,8 @@
     '  p=mix(aScat,h,e);float sw=(1.0-e)*2.4;float cs=cos(sw),sn=sin(sw);p.xy=vec2(p.x*cs-p.y*sn,p.x*sn+p.y*cs);',   // they swirl in, as in the intro
     '  float br=sin(uT*1.15+seed*40.0);float wv=exp(-pow((h.x-uWave)*2.4,2.0));',
     '  s=wt*(1.0+0.07*br+0.22*wv+0.3*pk)*mix(0.35,1.0,e);',
-    '  hot=clamp(smoothstep(0.45,1.0,wt)*0.9+0.1*br+0.6*wv+0.9*pk,0.0,1.0);',
-    '  col=mix(vec3(0.80,0.22,0.02),vec3(1.0,0.50,0.07),wt);halo=0.12+0.24*wt+0.4*wv+0.45*pk;',
+    '  hot=clamp(smoothstep(0.45,1.0,wt)*0.42+0.06*br+0.4*wv+0.7*pk,0.0,0.8);',                // 1208a: ONE ORANGE - a warm core only, never white
+    '  col=mix(vec3(0.91,0.29,0.024),vec3(1.0,0.455,0.0),wt);halo=0.09+0.16*wt+0.3*wv+0.4*pk;',  // body rgb(255,116,0), edge rgb(232,74,6) = the 5G chip
     '  a=step(0.01,wt)*smoothstep(0.0,0.25,t);',
     ' }else if(kind<1.5){',                                                              // loose lamps in depth
     '  p=aHome+vec3(sin(uT*0.21+seed*30.0)*0.07,sin(uT*0.17+seed*17.0)*0.06,0.0);',
@@ -95,7 +95,7 @@
     ' float disc=1.0-smoothstep(1.0-ed,1.0+vAa,dd);',
     ' float z=sqrt(max(0.0,1.0-dd*dd));float sharp=1.0-vBlur;',
     ' vec3 c=vCol*(0.70+0.30*z);',
-    ' c=mix(c,vec3(1.0,0.95,0.84),clamp(vHot*(exp(-dd*dd*2.4)*sharp+0.4*vBlur),0.0,1.0));',
+    ' c=mix(c,vec3(1.0,0.66,0.16),clamp(vHot*(exp(-dd*dd*2.4)*sharp+0.4*vBlur),0.0,1.0));',     // 1208a: the hot core is warm amber (the 5G chip's top), not white
     ' vec3 n=vec3(vUv.x,dy,z);',
     ' c+=pow(max(dot(n,vec3(-0.42,0.52,0.74)),0.0),20.0)*0.3*sharp*step(dd,1.0);',
     ' float hh=clamp(1.0-(dd-0.5)/1.8,0.0,1.0);float halo=hh*hh*hh*vHalo;',

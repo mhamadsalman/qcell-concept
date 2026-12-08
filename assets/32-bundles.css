@@ -223,3 +223,33 @@
   #bundles .bd-step svg{transition:transform .3s var(--e-out)}
 }
 @media (prefers-reduced-motion:reduce){#bundles .bd-step circle,#bundles .bd-step svg{animation:none!important}}
+
+/* 1208a - THE SEGMENTED CONTROL, iOS grade (his note: «basic and low quality at the edges»). A frosted dark-navy glass track with a 0.5 px white
+   hairline and a soft inner shadow; the selected thumb is the 5G orange chip (ONE ORANGE) lifted off the orange ground by a navy-tinted shadow and a
+   navy hairline; labels navy, the selected one white; the thumb slides on a soft spring. */
+#bundles .bd-tabs.glass{padding:4px;border:0;border-radius:999px;
+  background:linear-gradient(180deg,rgba(3,22,36,.27),rgba(3,22,36,.18));
+  -webkit-backdrop-filter:blur(18px) saturate(1.5);backdrop-filter:blur(18px) saturate(1.5);
+  box-shadow:inset 0 0 0 .5px rgba(255,255,255,.26),inset 0 1px 0 rgba(255,255,255,.16),inset 0 2px 7px rgba(3,22,36,.3),0 0 0 1px rgba(3,22,36,.1),0 1px 0 rgba(255,255,255,.22)}
+#bundles .bd-tabs-thumb{left:4px;top:4px;bottom:4px;border-radius:999px;overflow:hidden;background:var(--lit);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.9),inset 0 10px 14px -8px rgba(255,236,190,.75),inset 0 -12px 16px -8px rgba(255,214,90,.7),inset 0 0 0 1px rgba(255,214,160,.55),
+    0 0 0 .5px rgba(3,22,36,.4),0 3px 8px rgba(3,22,36,.3),0 10px 22px -6px rgba(3,22,36,.42);
+  transition:transform .55s cubic-bezier(.34,1.32,.52,1)}
+#bundles .bd-tabs-thumb::before{content:"";position:absolute;left:12%;right:12%;top:0;height:1px;background:linear-gradient(90deg,transparent,#fff 30%,#fff 70%,transparent);opacity:.95}
+#bundles .bd-tabs-thumb::after{content:"";position:absolute;left:20%;right:20%;bottom:-8px;height:16px;border-radius:50%;background:radial-gradient(closest-side,rgba(255,250,220,.85),rgba(255,224,130,.5) 45%,transparent);filter:blur(3px)}
+#bundles .bd-tab{min-height:46px;color:#031624;font-weight:650;letter-spacing:-.01em;transition:color .3s,text-shadow .3s;-webkit-tap-highlight-color:transparent}
+#bundles .bd-tab[aria-selected="true"],.is-mouse #bundles .bd-tab[aria-selected="true"]:hover{color:#fff;font-weight:750;text-shadow:0 1px 2px rgba(120,30,0,.7)}
+@media (prefers-reduced-motion:reduce){#bundles .bd-tabs-thumb{transition-duration:.01s}}
+
+/* 1208a - "the ring is pages": the dots under it say which pack of how many; the chevrons are navy and plainly visible on the orange */
+#bundles .bd-dots{display:flex;justify-content:center;align-items:center;gap:7px;min-height:14px;margin:-2px 0 -6px;pointer-events:none}
+#bundles .bd-dots i{display:block;width:7px;height:7px;border-radius:999px;background:rgba(3,22,36,.3);transition:width .45s cubic-bezier(.34,1.32,.52,1),background-color .3s}
+#bundles .bd-dots i.on{width:22px;background:#031624;box-shadow:0 1px 0 rgba(255,255,255,.3)}
+#bundles .bd-dots b{margin-left:6px;font:700 .8125rem/1 var(--f-text);letter-spacing:.02em;color:#031624;opacity:.72;font-variant-numeric:tabular-nums}
+#bundles .bd-chev{stroke:#031624;stroke-width:3.6}
+#bundles .bd-step svg{width:46px;height:28px}
+#bundles .bd-step circle{fill:#031624}
+#bundles .bd-step svg{filter:drop-shadow(0 1px 0 rgba(255,255,255,.45)) drop-shadow(0 4px 8px rgba(3,22,36,.22))}
+#bundles .bd-step:not([disabled]) .bd-t1,#bundles .bd-step:not([disabled]) .bd-t2,#bundles .bd-step:not([disabled]) .bd-t3{animation-name:bd-trail-b}
+@keyframes bd-trail-b{0%,60%,100%{fill:#031624}30%{fill:#1B75BB;opacity:1}}
+#bundles .bd-step[disabled]{opacity:.28}

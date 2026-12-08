@@ -1,0 +1,6 @@
+/* 85-streams.css (1208a) - THE SIGNATURE canvas (85-streams.js): behind the section's content, above its painted ground.
+   .qs-ground = the canvas is live and draws its own small moving lamp ground, so the big static dot horizon (dl-night / dl-day, layer 2 of the
+   t-night / t-paper ground in base.css) is sized to nothing. No WebGL = no class = the painted ground stays. */
+.qs-cv{position:absolute;left:0;top:0;width:100%;height:100%;z-index:0;pointer-events:none;display:block}
+.qs-on>.wrap{position:relative;z-index:1}
+.sec.qs-ground{background-size:auto,0 0,auto,auto,auto}

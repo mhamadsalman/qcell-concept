@@ -83,7 +83,7 @@
     var arc = sec.querySelector('.bd-arc'), glow = sec.querySelector('.bd-arc-glow'), arcSvg = sec.querySelector('.bd-svg-arc');
     var gTicks = sec.querySelector('.bd-ticks'), gStops = sec.querySelector('.bd-stops'), track = sec.querySelector('.bd-track');
     var eKick = $('bd-kicker'), eNum = $('bd-num'), eGets = $('bd-gets'), eValid = $('bd-valid'), eUssd = $('bd-ussd'), eCode = $('bd-code');
-    var eHow = $('bd-how'), eNote = $('bd-note'), bPrev = $('bd-prev'), bNext = $('bd-next');
+    var eDots = $('bd-dots'), eHow = $('bd-how'), eNote = $('bd-note'), bPrev = $('bd-prev'), bNext = $('bd-next');
     var eSr = $('bd-sr'), srT = 0;
     var NS = 'http://www.w3.org/2000/svg';
     var canAnim = !!(lens.animate) && !QC.reduced;
@@ -149,6 +149,10 @@
       band.setAttribute('aria-valuemax', n); band.setAttribute('aria-valuenow', cur + 1); band.setAttribute('aria-valuetext', say);
       clearTimeout(srT); srT = setTimeout(function () { eSr.textContent = say; }, 320);
       bPrev.disabled = cur <= 0; bNext.disabled = cur >= n - 1;
+      if (eDots) {                                          // 1208a: page dots under the ring - the current pack is the long one, then "2 of 4"
+        var j; if (eDots._n !== n) { eDots._n = n; var dh = ''; for (j = 0; j < n; j++) dh += '<i></i>'; eDots.innerHTML = dh + '<b></b>'; }
+        var dc = eDots.children; for (j = 0; j < n; j++) dc[j].className = j === cur ? 'on' : ''; dc[n].textContent = (cur + 1) + ' of ' + n;
+      }
       var lim = angOf(cur) + .1, i;
       for (i = 0; i < minor.length; i++) minor[i].el.classList.toggle('bd-lit', minor[i].a <= lim);
       for (i = 0; i < majors.length; i++) { majors[i].classList.toggle('bd-lit', i <= cur); stops[i].classList.toggle('bd-lit', i <= cur); }
@@ -238,7 +242,7 @@
     /* ---- the tabs ---- */
     (function () {
       tabs.style.gridTemplateColumns = 'repeat(' + DIAL.length + ',minmax(0,1fr))';
-      var thumb = tabs.querySelector('.bd-tabs-thumb'); if (thumb) thumb.style.width = 'calc((100% - 10px) / ' + DIAL.length + ')';
+      var thumb = tabs.querySelector('.bd-tabs-thumb'); if (thumb) thumb.style.width = 'calc((100% - 8px) / ' + DIAL.length + ')';
       DIAL.forEach(function (f, i) {
         var b = d.createElement('button'); b.type = 'button'; b.className = 'bd-tab'; b.setAttribute('role', 'tab'); b.setAttribute('data-fam', f.key); b.setAttribute('data-quiet', '');
         b.setAttribute('aria-controls', 'bd-lens'); b.textContent = f.tab; b.setAttribute('aria-label', f.tab + ': ' + f.name);
@@ -313,6 +317,28 @@
     function nudge(b) { b.classList.remove('bd-nudge'); void b.offsetWidth; b.classList.add('bd-nudge'); }   // 1207c: the bare chevron answers the tap with a short push its way
     bPrev.addEventListener('click', function () { nudge(bPrev); go(tgt - 1); });
     bNext.addEventListener('click', function () { nudge(bNext); go(tgt + 1); });
+    /* 1208a: the ring is swiped like pages - a sideways swipe over the price goes to the next / previous pack - and it says so once: the ring peeks
+       ~24 px to the left and springs back (the next chevron nudges with it) after it has come into view */
+    (function () {
+      var sx = 0, sy = 0, sid = null;
+      lens.addEventListener('pointerdown', function (e) { sid = e.pointerId; sx = e.clientX; sy = e.clientY; });
+      lens.addEventListener('pointerup', function (e) {
+        if (e.pointerId !== sid) return; sid = null;
+        var dx = e.clientX - sx, dy = e.clientY - sy;
+        if (M.abs(dx) > 36 && M.abs(dx) > M.abs(dy) * 1.3) { var b = dx < 0 ? bNext : bPrev; if (!b.disabled) { nudge(b); go(tgt + (dx < 0 ? 1 : -1)); } }
+      });
+      lens.addEventListener('pointercancel', function () { sid = null; });
+      if (QC.still || QC.reduced || !dial.animate) return;
+      var peeked = false;
+      QC.inview(dial, function (v) {
+        if (!v || peeked) return; peeked = true;
+        setTimeout(function () {
+          if (drag) return;
+          dial.animate([{ transform: 'translate3d(0,0,0)' }, { transform: 'translate3d(-24px,0,0)', offset: .4 }, { transform: 'translate3d(3px,0,0)', offset: .78 }, { transform: 'translate3d(0,0,0)' }], { duration: 950, easing: 'cubic-bezier(.45,0,.25,1)' });
+          if (!bNext.disabled) nudge(bNext);
+        }, 1400);
+      }, '0px 0px -30% 0px');
+    })();
 
     /* ---- under the dial: the two families without a published validity, and the whole list ---- */
     function dialBtn(f) { return '<a class="ussd" href="' + tel(f.code) + '" aria-label="' + esc(COPY.dial + f.code + ', ' + f.then) + '">' + esc(f.code) + '</a><span class="bd-then">' + esc(f.then) + '</span>'; }
@@ -395,6 +421,12 @@
     function rnd(n) { var x = M.sin(n * 127.1 + 311.7) * 43758.5453; return x - M.floor(x); }
     function sprite(stops) { var c = d.createElement('canvas'); c.width = c.height = 96; var x = c.getContext('2d'), r = x.createRadialGradient(48, 48, 0, 48, 48, 48); stops.forEach(function (s) { r.addColorStop(s[0], s[1]); }); x.fillStyle = r; x.fillRect(0, 0, 96, 96); return c; }
     var HOT = sprite([[0, 'rgba(255,255,255,1)'], [.13, 'rgba(255,253,246,1)'], [.27, 'rgba(255,241,214,.8)'], [.5, 'rgba(255,224,178,.27)'], [.78, 'rgba(255,212,150,.06)'], [1, 'rgba(255,212,150,0)']]);
+    /* 1208a: white lamps vanish on the orange ground (his note) - the ring is QCell BLUE now: ELEC = an electric spark (a pale core, #6FB6FF, #1B75BB),
+       NAVY = the deep-blue body, both LAID (source-over) so they read dark-on-orange; a few white-hot orange sparks stay ('lighter') for heat. */
+    var ELEC = sprite([[0, 'rgba(236,246,255,1)'], [.14, 'rgba(111,182,255,1)'], [.34, 'rgba(27,117,187,.85)'], [.62, 'rgba(11,79,134,.22)'], [1, 'rgba(11,79,134,0)']]);
+    var NAVY = sprite([[0, 'rgba(27,117,187,.95)'], [.26, 'rgba(20,96,160,.7)'], [.58, 'rgba(5,57,97,.2)'], [1, 'rgba(5,57,97,0)']]);
+    var GLOW = sprite([[0, 'rgba(111,182,255,.5)'], [.5, 'rgba(27,117,187,.16)'], [1, 'rgba(27,117,187,0)']]);
+    var FIRE = sprite([[0, 'rgba(255,255,255,1)'], [.15, 'rgba(255,238,196,1)'], [.34, 'rgba(255,170,60,.7)'], [.62, 'rgba(255,116,0,.2)'], [1, 'rgba(255,116,0,0)']]);
     var CREAM = sprite([[0, 'rgba(255,250,238,.95)'], [.22, 'rgba(255,238,210,.62)'], [.55, 'rgba(255,226,186,.16)'], [1, 'rgba(255,226,186,0)']]);
     var EMBER = sprite([[0, 'rgba(160,46,0,.7)'], [.3, 'rgba(160,46,0,.34)'], [1, 'rgba(160,46,0,0)']]);
     var SHADE = sprite([[0, 'rgba(3,22,36,.55)'], [.35, 'rgba(3,22,36,.24)'], [1, 'rgba(3,22,36,0)']]);
@@ -430,32 +462,37 @@
         if (p.dk === 1) lamp(EMBER, p.x, p.y, rd * (1.3 + 1.6 * p.z), .3 + .22 * p.z);
         else if (p.dk === 2) lamp(SHADE, p.x, p.y + rd * .8, rd * (1.5 + 2 * p.z), .26 + .2 * p.z);
       }
-      g.globalCompositeOperation = 'lighter';
-      var boost = (1 + .2 * act) * (calm ? 1.7 : 1);
-      for (q = 0; q < N; q++) {
-        p = P[q]; if (p.dk) continue;
-        if (p.rel <= run + .6) lamp(HOT, p.x, p.y, rd * (.75 + 1.75 * p.z), (.17 + .46 * p.z) * boost);
-        else if (p.k < .8) lamp(CREAM, p.x, p.y, rd * (.8 + 1.4 * p.z), (.16 + .28 * p.z) * boost * (p.rel > a1 - a0 ? .8 : 1));
+      var boost = (1 + .2 * act) * (calm ? 1.5 : 1);
+      for (q = 0; q < N; q++) {                                         // the blue body: laid, so it reads on orange
+        p = P[q]; if (p.dk || p.k > .86) continue;
+        if (p.rel <= run + .6) lamp(ELEC, p.x, p.y, rd * (.8 + 1.8 * p.z), (.42 + .5 * p.z) * boost);
+        else if (p.k < .8) lamp(NAVY, p.x, p.y, rd * (.8 + 1.4 * p.z), (.22 + .3 * p.z) * boost * (p.rel > a1 - a0 ? .8 : 1));
       }
+      g.globalCompositeOperation = 'lighter';
+      for (q = 0; q < N; q++) {                                         // a few white-hot orange sparks among them
+        p = P[q]; if (p.dk || p.k <= .86) continue;
+        lamp(FIRE, p.x, p.y, rd * (.7 + 1.5 * p.z), (.3 + .5 * p.z) * boost * (p.rel <= run + .6 ? 1 : .6));
+      }
+      g.globalCompositeOperation = 'source-over';
       /* the Q's tail: a short stream leaving the ring at half past four, where the dial ends */
       var tx = M.cos(45 * RAD), ty = M.sin(45 * RAD), full = .55 + .45 * M.min(1, run / (a1 - a0));
       for (q = 0; q < NT; q++) {
         p = T[q]; p.u += dt * (.2 + .24 * p.z) * (1 + act); if (p.u >= 1) p.u -= 1;
         var fd = p.u < .12 ? p.u / .12 : p.u > .78 ? (1 - p.u) / .22 : 1, tr = R * (.965 + .5 * p.u), lat = p.sd * R * .05 * (1 - .35 * p.u);
-        lamp(p.k > .55 ? HOT : CREAM, c + tx * tr - ty * lat, c + ty * tr + tx * lat, rd * (.8 + 1.6 * p.z), (.18 + .46 * p.z) * fd * full * (calm ? 1.6 : 1));
+        lamp(p.k > .55 ? ELEC : NAVY, c + tx * tr - ty * lat, c + ty * tr + tx * lat, rd * (.8 + 1.6 * p.z), (.3 + .5 * p.z) * fd * full * (calm ? 1.4 : 1));
       }
       /* flyers: they peel off the handle while the ring turns, and burst on a landing */
       if (!calm && act > .08 && FLY.length < 80 && M.random() < dt * 30 * act) FLY.push({ a: ang - (sv > 0 ? 1 : -1) * M.random() * 14, r: R * (1 + (M.random() - .5) * .05), va: sv * (.35 + .5 * M.random()), vr: (M.random() < .5 ? 1 : -.6) * (.04 + .16 * M.random()) * R, life: 0, L: .5 + M.random() * .6, z: M.random() });
-      for (q = FLY.length - 1; q >= 0; q--) { var fl = FLY[q]; fl.life += dt; if (fl.life >= fl.L) { FLY.splice(q, 1); continue; } fl.a += fl.va * dt; fl.r += fl.vr * dt; var fk = 1 - fl.life / fl.L, fa = (fl.a - 90) * RAD; lamp(HOT, c + M.cos(fa) * fl.r, c + M.sin(fa) * fl.r, rd * (.7 + 1.4 * fl.z) * (.4 + .6 * fk), .8 * fk); }
+      for (q = FLY.length - 1; q >= 0; q--) { var fl = FLY[q]; fl.life += dt; if (fl.life >= fl.L) { FLY.splice(q, 1); continue; } fl.a += fl.va * dt; fl.r += fl.vr * dt; var fk = 1 - fl.life / fl.L, fa = (fl.a - 90) * RAD; lamp(fl.z > .7 ? FIRE : ELEC, c + M.cos(fa) * fl.r, c + M.sin(fa) * fl.r, rd * (.7 + 1.4 * fl.z) * (.4 + .6 * fk), .85 * fk); }
       /* the handle: the logo's dot-globe as lamps, turning slowly, breathing; a landing makes it flash */
       var ha = (ang - 90) * RAD, gx = c + M.cos(ha) * R, gyy = c + M.sin(ha) * R, lf = M.max(0, 1 - (t - landAt) / .45);
       var gR = S / 1.2 * .064 * k * (calm ? 1 : 1 + .045 * M.sin(t * 2.6) + .1 * lf), yaw = calm ? .6 : t * .55, cy = M.cos(yaw), sy = M.sin(yaw), cx = M.cos(.38), sx = M.sin(.38);
-      lamp(CREAM, gx, gyy, gR * 1.9, .12 + .1 * lf); g.globalCompositeOperation = 'source-over';   // the dots are laid, not added: each stays a lamp of its own, the centre never melts into a blob
+      lamp(GLOW, gx, gyy, gR * 1.9, .5 + .3 * lf); g.globalCompositeOperation = 'source-over';   // the dots are laid, not added: each stays a lamp of its own, the centre never melts into a blob
       for (q = 0; q < NG; q++) {
         var v = G[q], x1 = v[0] * cy - v[2] * sy, z1 = v[0] * sy + v[2] * cy, y2 = v[1] * cx - z1 * sx, z2 = v[1] * sx + z1 * cx;
         if (z2 < -.2) continue;
         var fr = (z2 + .2) / 1.2;
-        lamp(HOT, gx + x1 * gR, gyy + y2 * gR, rd * (.45 + .75 * fr), (.55 + .45 * fr));
+        lamp(ELEC, gx + x1 * gR, gyy + y2 * gR, rd * (.5 + .8 * fr), (.6 + .4 * fr));
       }
       g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
     }
