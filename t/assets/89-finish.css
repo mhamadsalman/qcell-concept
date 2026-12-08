@@ -62,8 +62,8 @@
 .fg-go,.bd-tabs-thumb,.bd-ussd,.fg-done .fg-clock{background:var(--lit)}
 .fg-picked .fg-plan-v{background:none;-webkit-text-fill-color:currentColor}
 .bd-tabs-thumb{box-shadow:var(--lit-glow)}
-.bd-tab[aria-selected="true"],.is-mouse .bd-tab[aria-selected="true"]:hover{color:var(--ink)}
-.bd-ussd{color:var(--ink);box-shadow:var(--lit-glow)}
+.bd-tab[aria-selected="true"],.is-mouse .bd-tab[aria-selected="true"]:hover{color:#fff}
+.bd-ussd{color:var(--lit-ink);text-shadow:var(--lit-ts);box-shadow:var(--lit-glow)}
 /* ---- lamps for every bullet ---- */
 .mq-row li::before,.fg-places li::before,.menu-list a::after{background:var(--lamp);box-shadow:var(--lamp-glow)}
 .menu-list a::after{transform:none;opacity:1;width:7px;height:7px}
@@ -75,7 +75,7 @@
 .fg-hz{position:absolute;left:0;right:0;top:150px;height:520px;background:url(dl-night.webp) center top/max(100%,820px) auto no-repeat;will-change:transform}
 .fg-sec::after{content:"";position:absolute;left:0;right:0;bottom:0;height:520px;background:url(dl-night.webp) center bottom/max(100%,760px) auto no-repeat;pointer-events:none}
 .fg-sec>.wrap{position:relative;z-index:1}
-.fg-go{color:var(--ink);box-shadow:inset 0 2px 0 rgba(255,255,255,.7),0 0 0 1px rgba(255,217,160,.5),0 0 30px rgba(250,141,37,.75),0 0 90px rgba(250,141,37,.42)}
+.fg-go{color:#fff;text-shadow:var(--lit-ts);box-shadow:var(--lit-glow),0 0 40px rgba(255,110,0,.45)}
 .fg-core::after{content:"";position:absolute;inset:7%;border-radius:50%;border:3px dotted rgba(255,196,120,.8);animation:dl-turn 50s linear infinite;pointer-events:none;transition:opacity .4s}
 .fg-run .fg-core::after,.fg-done .fg-core::after{opacity:.25}
 .fg-v,.fg-plan-v{background:linear-gradient(180deg,#fff 0%,#fff 34%,#C9DCF0 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;text-shadow:none}
@@ -136,3 +136,19 @@
 .qp-o1 .qp-oops b,.qp-o2 .qp-oops span{opacity:1;transform:none}
 .qp-local .qp-oops{top:14px}
 .sec.lg{padding-bottom:calc(var(--sec-y,72px) + 96px)}   /* the pane's shadow dies before the section melts into the night below */
+
+/* ================= build 1208a: ONE ORANGE (his pick: the 5G chip and its Call 111 button) =================
+   Every selected/primary orange surface is the 5G glass (--lit / --lit-glow, base.css) with WHITE bold text and the dark-amber 1 px shadow.
+   The pale white-hot radial with dark ink is gone everywhere. Navy buttons on the orange ground (.t-orange .btn-primary) stay navy. */
+.btn-primary,.sh-call,#home .hm-tab.hm-sel,.dv-pick.dv-on,.dv-n,.dv-steps .dv-n,.tf-free,.ftr-radio .st-play,.fg-go,.bd-ussd,.fg-done .fg-clock{background:var(--lit);box-shadow:var(--lit-glow);color:var(--lit-ink);text-shadow:var(--lit-ts)}
+.t-orange .btn-primary{text-shadow:none}
+.btn-primary,.sh-call,#home .hm-tab.hm-sel,.dv-pick.dv-on,.bd-ussd,.tf-free{font-weight:800}
+/* the labels riding a sliding orange thumb turn white */
+.dv-tab[aria-selected="true"],.tf-tab[aria-selected="true"]{color:#fff;text-shadow:var(--lit-ts);font-weight:700}
+.dv-tabs-thumb,.tf-switch-thumb,.hm-tab.hm-sel{overflow:hidden}
+.dv-tabs-thumb::before,.tf-switch-thumb::before{content:"";position:absolute;left:12%;right:12%;top:0;height:1px;background:linear-gradient(90deg,transparent,#fff 30%,#fff 70%,transparent);opacity:.95}
+/* the buttons carry the 5G glass's 1 px white top line and its slow light sweep */
+.btn-primary:not(.t-orange .btn-primary),.bd-ussd{position:relative;overflow:hidden;isolation:isolate}
+.btn-primary:not(.t-orange .btn-primary)::before,.bd-ussd::before{content:"";position:absolute;left:8%;right:8%;top:0;height:1px;background:linear-gradient(90deg,transparent,#fff 25%,#fff 75%,transparent);opacity:.95;pointer-events:none}
+.btn-primary:not(.t-orange .btn-primary)::after,.bd-ussd::after{content:"";position:absolute;top:-20%;bottom:-20%;left:-40%;width:34%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.55),transparent);transform:skewX(-18deg);animation:fg-sweep 5.4s cubic-bezier(.4,0,.2,1) infinite;pointer-events:none}
+@media (prefers-reduced-motion:reduce){.btn-primary::after,.bd-ussd::after{animation:none;opacity:0}}

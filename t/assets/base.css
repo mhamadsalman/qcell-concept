@@ -68,7 +68,7 @@ ul,ol{list-style:none}
 /* ---- buttons (48 px tall at least: thumbs and older eyes) ---- */
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:.6em;min-height:52px;padding:.85em 1.5em;border-radius:var(--r-pill);font:600 1.02rem/1 var(--f-text);letter-spacing:.01em;transition:transform .35s var(--e-out),box-shadow .35s var(--e-out),background-color .25s,color .25s;white-space:nowrap}
 .btn:active{transform:scale(.97)}
-.btn-primary{background:linear-gradient(165deg,#FFA23C 0%,#F8842A 46%,#EE5F1F 100%);color:var(--ink);box-shadow:var(--glow-orange)}
+.btn-primary{background:linear-gradient(180deg,rgba(255,160,30,.96),rgba(255,116,0,.9) 48%,rgba(232,74,6,.95));color:#fff;box-shadow:var(--glow-orange)}
 .t-orange .btn-primary{background:linear-gradient(165deg,#0B3552,#031624);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 16px 34px -12px rgba(60,16,0,.6)}
 .btn-ghost{border:1px solid var(--line);color:var(--text)}
 .btn-white{background:#fff;color:var(--ink);box-shadow:var(--shadow-1)}
@@ -132,8 +132,11 @@ ul,ol{list-style:none}
    Never a bloom: no text-shadow blur over 2 px, no blurred twin, no haze around words. White titles are clean white. site\_qa\t_play.py fails on any of it. */
 :root{
   --hot:#FFF3DC; --warm:#FFD9A0;
-  --lit:radial-gradient(130% 150% at 30% 0%,#FFF3DC 0%,#FFD9A0 22%,#FA8D25 60%,#F26529 100%);
-  --lit-glow:inset 0 1px 0 rgba(255,255,255,.75),inset 0 -1px 0 rgba(160,50,0,.22),0 0 0 1px rgba(255,217,160,.4),0 10px 28px -8px rgba(250,141,37,.85),0 0 26px rgba(250,141,37,.4);
+  /* 1208a ONE ORANGE (his pick): every lit surface = the 5G chip / Call 111 glass (30-fiveg.css .fg-chip .fg-btn): a vertical warm-to-deep run,
+     glass inset light top and bottom, white bold text with a dark-amber 1 px shadow (--lit-ink, --lit-ts). The pale white-hot radial is retired. */
+  --lit:linear-gradient(180deg,rgba(255,160,30,.96),rgba(255,116,0,.9) 48%,rgba(232,74,6,.95));
+  --lit-glow:inset 0 1px 0 rgba(255,255,255,.9),inset 0 10px 14px -8px rgba(255,236,190,.7),inset 0 -12px 16px -8px rgba(255,214,90,.65),inset 0 0 0 1px rgba(255,214,160,.55),0 10px 28px -6px rgba(255,110,0,.55);
+  --lit-ink:#fff; --lit-ts:0 1px 2px rgba(120,30,0,.7);
   --lamp:radial-gradient(circle,#FFF3DC 0,#FFC27A 36%,#FA8D25 100%);
   --lamp-glow:0 0 0 .22em rgba(250,141,37,.2),0 0 .7em rgba(250,141,37,.85),0 0 1.6em rgba(250,141,37,.4);
   --glow-orange:var(--lit-glow);
@@ -147,7 +150,7 @@ ul,ol{list-style:none}
 .price,.num{text-shadow:none}
 
 /* ---- white-hot orange: every lit surface runs from a near-white core through the brand orange to the deep orange only at its edge ---- */
-.btn-primary{background:var(--lit);box-shadow:var(--lit-glow)}
+.btn-primary{background:var(--lit);box-shadow:var(--lit-glow);color:var(--lit-ink);text-shadow:var(--lit-ts);font-weight:800}
 /* ---- the lamp: bullets, eyebrows, live states ---- */
 .dl-dot,.eyebrow::before{background:var(--lamp);box-shadow:var(--lamp-glow)}
 .dl-dot{display:inline-block;width:.5em;height:.5em;border-radius:50%;flex:none}
