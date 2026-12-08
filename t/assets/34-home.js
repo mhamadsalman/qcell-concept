@@ -72,13 +72,66 @@
       var href = a[0] === 'app-ios' ? DATA.app.ios : a[0] === 'app-android' ? DATA.app.android : a[0];
       return '<a class="' + (first ? 'btn btn-primary' : 'hm-lnk') + '" href="' + href + '"' + (href.indexOf('http') === 0 ? ' rel="noopener"' : '') + '>' + esc(a[1]) + '</a>';
     }
+    /* 1208g - THE SPEED STREAM (his note: «make something creative like the dots of the signature website ... tell the audience they can choose and
+       click»). The rail is a thin current of tiny glittering points in the signature's grammar (white-hot cores, gold halos, 0.6-1.6 px) flowing
+       towards the faster speeds; it burns gold up to the picked speed and pools brightest around it (a few points circle the orb), past it only a
+       faint white dust runs on. Each stop is a small lamp, the picked one an orb; a tap leaves a soft ripple, and the first time the rail is seen
+       the next speed pulses once. One 2D canvas, DPR <= 3, paused off-screen (QC.loop), a still frame under reduced motion / #still. */
+    var rail = (function () {
+      var cv = d.createElement('canvas'), g = cv.getContext && cv.getContext('2d'), M = Math, TAU = M.PI * 2, i, Wd = 0, Hd = 0, dpr = 1, xs = [], uSel = 0, xSel = 0, surge = 0, lt = 0;
+      if (!g) return { cv: null, size: function () {}, pick: function () {} };
+      cv.className = 'hm-rail'; cv.setAttribute('aria-hidden', 'true');
+      function rnd(n) { var x = M.sin(n * 127.1 + 311.7) * 43758.5453; return x - M.floor(x); }
+      function sprite(st) { var c = d.createElement('canvas'); c.width = c.height = 48; var x = c.getContext('2d'), r = x.createRadialGradient(24, 24, 0, 24, 24, 24); st.forEach(function (s) { r.addColorStop(s[0], s[1]); }); x.fillStyle = r; x.fillRect(0, 0, 48, 48); return c; }
+      var GOLD = sprite([[0, 'rgba(255,255,255,1)'], [.15, 'rgba(255,248,226,1)'], [.3, 'rgba(255,214,140,.7)'], [.52, 'rgba(250,141,37,.22)'], [.78, 'rgba(242,101,41,.05)'], [1, 'rgba(242,101,41,0)']]);
+      var DUST = sprite([[0, 'rgba(255,255,255,.95)'], [.2, 'rgba(225,238,255,.7)'], [.45, 'rgba(160,200,240,.16)'], [1, 'rgba(160,200,240,0)']]);
+      var N = 460, NO = 18, P = [], O = [];
+      for (i = 0; i < N; i++) P.push({ u: rnd(i + 3), v: (rnd(i + 7) + rnd(i + 8) + rnd(i + 9) - 1.5) / 1.5, z: rnd(i + 11), sp: .7 + .6 * rnd(i + 13), tw: rnd(i + 17) * TAU });
+      for (i = 0; i < NO; i++) O.push({ a: rnd(i + 40) * TAU, r: .8 + .5 * rnd(i + 41), z: rnd(i + 42), w: (rnd(i + 43) > .5 ? 1 : -1) * (1.2 + 1.4 * rnd(i + 44)), tw: rnd(i + 45) * TAU });
+      function lamp(s, x, y, r, a) { if (a <= .015) return; g.globalAlpha = a > 1 ? 1 : a; g.drawImage(s, x - r, y - r, r * 2, r * 2); }
+      function size() {
+        var host = cv.parentNode; if (!host) return; Wd = host.offsetWidth; Hd = 34; if (!Wd) return;
+        dpr = M.min(W.devicePixelRatio || 1, 3); cv.width = M.round(Wd * dpr); cv.height = M.round(Hd * dpr);
+        xs = []; var bs = host.querySelectorAll('.hm-tier'); for (var j = 0; j < bs.length; j++) xs.push(bs[j].offsetLeft + bs[j].offsetWidth / 2);
+        pick(false); if (calm) draw(performance.now());
+      }
+      function pick(go) { if (xs.length) { xSel = xs[M.min(idx, xs.length - 1)]; uSel = xSel / Wd; } if (go) surge = 1; }
+      var calm = QC.reduced || QC.still;
+      function draw(now) {
+        if (!Wd) { size(); if (!Wd) return; }
+        var dt = calm ? 0 : (lt ? M.min(.05, (now - lt) / 1000) : .016), t = calm ? 2.4 : now / 1000, k = dpr, mid = 17 * k, x0 = (xs[0] || 0) * k, x1 = (xs[xs.length - 1] || Wd) * k, q, p;
+        lt = now; surge = M.max(0, surge - dt * 1.4);
+        g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, cv.width, cv.height);
+        g.globalCompositeOperation = 'lighter';
+        var xs0 = xSel * k;
+        for (q = 0; q < N; q++) {
+          p = P[q]; p.u += dt * (.05 + .05 * p.sp) * (1 + 2.2 * surge); if (p.u > 1) p.u -= 1;
+          var x = x0 - 10 * k + p.u * (x1 - x0 + 20 * k), th = p.u * 9 + t * 1.3 + p.v * 2;
+          var y = mid + M.sin(p.u * 7.5 + t * .9) * 1.6 * k + p.v * 2.6 * k * M.cos(th), near = .5 + .5 * p.v * M.sin(th);
+          var edge = M.min(1, (x - x0 + 10 * k) / (14 * k), (x1 + 10 * k - x) / (14 * k)); if (edge <= 0) continue;
+          var tw = .6 + .4 * M.sin(t * (2.4 + 2 * p.z) + p.tw), pool = M.exp(-M.pow((x - xs0) / (26 * k), 2));
+          if (x <= xs0 + 4 * k) lamp(GOLD, x, y, k * (1.3 + 1.6 * near + 1.2 * pool), (.5 + .45 * near + .45 * pool + .3 * surge) * tw * edge);
+          else lamp(DUST, x, y, k * (1 + 1 * near), (.16 + .26 * near) * tw * edge * (p.z > .2 ? 1 : 0));
+        }
+        for (q = 0; q < NO; q++) {                                       // a few points circle the picked orb
+          p = O[q]; p.a += dt * p.w * (1 + surge); var rr = (10 + 5 * p.r + 4 * surge) * k;
+          lamp(GOLD, xs0 + M.cos(p.a) * rr, mid + M.sin(p.a) * rr * .55, k * (1.1 + 1.3 * p.z), (.4 + .55 * p.z) * (.6 + .4 * M.sin(t * 3 + p.tw)));
+        }
+        g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
+      }
+      W.addEventListener('resize', function () { size(); });
+      if (calm) setTimeout(size, 200); else QC.loop(tiersBox, draw);
+      return { cv: cv, size: size, pick: pick };
+    })();
+    function ripple(b, cls) { if (!b || QC.reduced) return; var s = d.createElement('span'); s.className = 'hm-rip' + (cls ? ' ' + cls : ''); s.setAttribute('aria-hidden', 'true'); b.appendChild(s); setTimeout(function () { if (s.parentNode) s.parentNode.removeChild(s); }, 1500); }
     function swap(el) { el.classList.remove('hm-swap'); void el.offsetWidth; el.classList.add('hm-swap'); }
     function tierButtons() {
       var f = DATA.fams[fam], h = '';
       if (!f.tiers) { tiersBox.innerHTML = '<p class="hm-tiers-facts">' + esc(f.line) + '</p>'; return; }
-      h = '<p class="hm-tiers-l">' + esc(DATA.tiersLabel) + '</p><div class="hm-tiers-r">';
+      h = '<div class="hm-tiers-h"><p class="hm-tiers-l">' + esc(DATA.tiersLabel) + '</p><p class="hm-hint" aria-hidden="true"><i></i>Tap a speed</p></div><div class="hm-tiers-r">';
       for (var i = 0; i < f.tiers.length; i++) h += '<button class="hm-tier' + (i === idx ? ' hm-sel' : i < idx ? ' hm-under' : '') + '" type="button" data-i="' + i + '" data-quiet aria-pressed="' + (i === idx) + '" aria-label="' + esc(f.tiers[i].say || (f.tiers[i].s + ' Mbps')) + '">' + esc(f.tiers[i].s) + '</button>';
       tiersBox.innerHTML = h + '</div>';
+      var rr = tiersBox.querySelector('.hm-tiers-r'); if (rr && rail.cv) { rr.insertBefore(rail.cv, rr.firstChild); rail.size(); }
     }
     function panel() {
       var f = DATA.fams[fam], t = f.tiers ? f.tiers[idx] : null, i, h;
@@ -120,10 +173,16 @@
       idx = n;
       var all = tiersBox.querySelectorAll('.hm-tier');
       for (var j = 0; j < all.length; j++) { all[j].classList.toggle('hm-sel', j === idx); all[j].classList.toggle('hm-under', j < idx); all[j].setAttribute('aria-pressed', j === idx ? 'true' : 'false'); }
-      show('tier'); swap(big); swap(prices);
+      show('tier'); swap(big); swap(prices); rail.pick(true); ripple(b); if (ev.isTrusted) tiersBox.classList.add('hm-used');
     });
 
     tierButtons(); show();
+    /* the first time the rail is seen: the next speed pulses once, so it reads as a choice a thumb can make */
+    var cued = false;
+    if (!QC.still && !QC.reduced) QC.inview(tiersBox, function (v) {
+      if (!v || cued || !tiersBox.querySelector('.hm-tier')) return; cued = true;
+      setTimeout(function () { var b = tiersBox.querySelector('.hm-tier[data-i="' + (idx + 1) + '"]') || tiersBox.querySelector('.hm-tier[data-i="' + (idx - 1) + '"]'); ripple(b, 'hm-cue'); setTimeout(function () { ripple(b, 'hm-cue'); }, 260); }, 700);
+    }, '0px 0px -25% 0px');
     if (QC.still || QC.reduced) { awake = true; setLevel(DATA.fams[fam].tiers[idx].lv); }
     else QC.inview($('.hm-shot'), function (v) { if (v && !awake) { awake = true; show('tier'); } }, '0px 0px -30% 0px');
 
@@ -134,7 +193,7 @@
       W.Afford.demo(tiersBox, {
         id: 'hm-tiers', touch: $('.hm-pick'), when: function () { return awake && !!tierBtn(0); },
         steps: [function () { hFrom = idx; var b = tierBtn(idx + 1) || tierBtn(idx - 1); if (b) b.click(); }, function () { var b = tierBtn(hFrom); if (b) b.click(); }], stepGap: 1250, hintDelay: 400,
-        hint: 'tap', loops: 2, label: 'Tap a speed', labelAt: [.77, -.07],
+        hint: 'tap', loops: 2,                                     // 1208g: the words live in the rail's own header (.hm-hint), never over the label
         path: function (t, host) { var b = tierBtn(hFrom + 1) || tierBtn(hFrom - 1) || host, r = host.getBoundingClientRect(), q = b.getBoundingClientRect(); return { x: q.left - r.left + q.width / 2, y: q.top - r.top + q.height / 2 }; }
       });
       W.Afford.tap(tabs, { id: 'hm-tabs', ghost: false, gap: 170 });

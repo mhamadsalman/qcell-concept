@@ -4,3 +4,9 @@
 .qs-cv{position:absolute;left:0;top:0;width:100%;height:100%;z-index:0;pointer-events:none;display:block}
 .qs-on>.wrap{position:relative;z-index:1}
 .sec.qs-ground{background-size:auto,0 0,auto,auto,auto}
+/* 1208g: the doors band is not a .sec, its painted dot ground goes too once the warm field (mode glow) is live · bleed = the canvas runs past the
+   section's foot (85-streams.js sets its height + mask), so the section sits one layer above the next one and its dots dissolve over that one's head */
+.doors.qs-ground{background-size:auto,0 0,auto,auto,auto}
+.sec.qs-bleed{z-index:2}
+#qmoney.qs-bleed{z-index:3}   /* qmoney bleeds over qpower, which bleeds over devices */
+.qs-bleed>.qs-cv{z-index:1}

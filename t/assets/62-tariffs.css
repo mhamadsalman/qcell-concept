@@ -116,3 +116,11 @@
   .tf-row-month .price{font-size:3rem}
 }
 @media (prefers-reduced-motion:reduce){.tf-panel.tf-on{animation:none}.tf-ring{animation:none}.tf-disc img{transform:none!important}}
+/* 1208g «make numbers smaller»: the four rates at ~62% - a refined numeral on a snug night chip, light kept inside the letters (no wide bloom) */
+.tf-rate dd{font-size:clamp(1.9rem,9.4vw,2.4rem);letter-spacing:-.035em;line-height:1}
+.tf-rate dd small{font-size:.42em;vertical-align:.95em;margin-right:.08em}
+.tf-rate dl{gap:12px;margin-top:10px}
+.tf-rate dl div{gap:7px;justify-items:start}
+#tariffs .tf-rate .tg-chip{padding:9px 13px 10px;border-radius:14px}
+#tariffs .tf-rate .tg-n,#tariffs .tf-rate .tg-n *{text-shadow:0 0 1px rgba(255,255,255,.55),0 0 .05em rgba(255,255,255,.45)!important}
+@media (min-width:1000px){.tf-rate dd{font-size:clamp(2rem,2.6vw,2.5rem)}}

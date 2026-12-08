@@ -23,7 +23,7 @@
     gold: { c1: [.42, .72, 1], c2: [1, .95, .86], c3: [1, .56, .16], dot: [1, .58, .18], lit: [1, .97, .9], light: 0 },
     blue: { c1: [.03, .2, .38], c2: [.1, .45, .74], c3: [.26, .6, .92], dot: [.05, .24, .42], lit: [.98, .5, .12], light: 1 }
   };
-  var MODES = { drift: 0, twinkle: 1, orbit: 2, rise: 3, sway: 4 };
+  var MODES = { drift: 0, twinkle: 1, orbit: 2, rise: 3, sway: 4, glow: 5 };
   var VS = [
     'attribute vec4 aP;',
     'uniform float uT,uDpr,uScroll,uAmt,uMode,uHz,uRibC,uDotA,uLight;uniform vec4 uFlow,uBand,uRing;uniform vec3 uC1,uC2,uC3,uDot,uLit;',
@@ -44,6 +44,13 @@
     '  float bl=abs(p.z-.05);float big=step(.94,h(s+6.));',
     '  gl_PointSize=(1.3+1.9*h(s+5.)+big*2.6)*ps*uDpr*(1.+bl*6.5)*(rib<0.?1.3:1.);',
     '  vA=(.7+.55*h(s+7.))/(1.+bl*bl*26.)*(1.+pu*1.6+big*.8)*(rib<0.?.42:1.)*uAmt;vSharp=1./(1.+bl*9.);',
+    ' }else if(rib>-2.5&&uMode>4.5){',                              // 1208g THE WARM FIELD (glow): a flat field of small lamps, each wandering a little, a warm amber light passing over them
+    '  vec2 w=vec2(sin(uT*.23+s*2.1),cos(uT*.19+s*1.3))*.011;float X=u*2.-1.+w.x,Y=v+w.y*1.6;',
+    '  float g=pow(.5+.5*sin(X*1.5-Y*1.2-uT*.95+h(s+4.)*.7),4.);float g2=pow(.5+.5*sin(-X*1.1-Y*.8-uT*.74+2.1),8.)*.7;g=max(g,g2);',   // two slow light bands (~6.6 s / ~8.5 s), crossing
+    '  float br=.5+.5*sin(uT*(.6+.5*h(s+5.))+s*7.);float lit=step(.93,h(s+2.));',
+    '  vC=mix(uDot*.7,vec3(1.,.7,.3),clamp(g*1.1,0.,1.));vC=mix(vC,uLit,lit*g*.8);',
+    '  gl_Position=vec4(X,1.-2.*Y,0.,1.);gl_PointSize=(2.6+2.2*g+lit*1.2)*uDpr;',
+    '  vA=(.3+.3*br+1.1*g)*(1.+lit*.4)*uDotA*smoothstep(0.,.16,Y)*smoothstep(1.,.84,Y);vSharp=1.;',
     ' }else if(rib>-2.5){',                                         // THE LAMP GROUND: a perspective field of small lamps at the foot
     '  float X=u*2.-1.,dd=v,a=1.,lift=0.;',
     '  if(uMode<.5){dd=fract(v+uT*.016+uScroll*.22);X+=sin(uT*.13+s)*.012;}',                    // drift: rows glide toward you, scroll adds parallax
@@ -105,9 +112,14 @@
 
     el.insertBefore(cv, el.firstChild); el.classList.add('qs-on'); el.__qs = true;
     if (dt) el.classList.add('qs-ground');
-    var calm = QC.reduced || QC.still, dpr = 1, cw = 0, ch = 0, T = 0, lt = 0, scr = 0, scrT = .5;
+    var calm = QC.reduced || QC.still, dpr = 1, cw = 0, ch = 0, T = 0, lt = 0, scr = 0, scrT = .5, bleed = o.bleed || 0;
+    if (bleed) {                                                     // 1208g NO SEAM: the canvas runs on past the section's foot and dissolves there, so the next section opens in drifting dots, not a line
+      el.classList.add('qs-bleed'); cv.style.height = 'calc(100% + ' + bleed + 'px)';
+      var mk = 'linear-gradient(180deg,#000 0,#000 calc(100% - ' + (bleed + 130) + 'px),rgba(0,0,0,.45) calc(100% - ' + Math.round(bleed * .55) + 'px),transparent 100%)';
+      cv.style.webkitMaskImage = mk; cv.style.maskImage = mk;
+    }
     function size() {
-      var wc = el.clientWidth, hc = el.clientHeight; if (!wc || !hc) return;
+      var wc = el.clientWidth, hc = el.clientHeight + bleed; if (!wc || hc <= bleed) return;
       dpr = Math.min(W.devicePixelRatio || 1, 2); if (wc * hc * dpr * dpr > 2.6e6) dpr = Math.sqrt(2.6e6 / (wc * hc));
       cw = Math.round(wc * dpr); ch = Math.round(hc * dpr); if (cv.width !== cw || cv.height !== ch) { cv.width = cw; cv.height = ch; } gl.viewport(0, 0, cw, ch);
       if (fl) {
@@ -140,10 +152,11 @@
     var $ = function (s) { return d.querySelector(s); };
     var qm = $('#qmoney');
     if (qm) mount(qm, { palette: 'gold', seed: 2, density: .9, flow: { y: $('#qmoney .am-phone') || .4, dir: 1, tilt: .35, amp: .8, speed: .85, bend: .9, ribs: 4, amt: .85 },
-      ring: { el: $('#qmoney .am-phone'), rx: .74, ry: .84 }, dots: { mode: 'drift', h: 300 } });                    // silk arcing over the phone, lamps orbiting it, the ground gliding in
+      ring: { el: $('#qmoney .am-phone'), rx: .74, ry: .84 }, dots: { mode: 'drift', h: 360 }, bleed: 170 });                    // silk arcing over the phone, lamps orbiting it, the ground gliding in
     mount($('#devices'), { palette: 'gold', seed: 3, flow: { y: .3, dir: -1, tilt: -.8, amp: 1.15, speed: .7, ribs: 4, amt: .8 }, dots: { mode: 'twinkle', h: 220 } });  // runs right-to-left, climbing; a light wave rolls the ground
-    mount($('#firsts'), { palette: 'gold', seed: 4, density: .8, flow: { y: .5, dir: 1, tilt: .1, amp: .6, speed: 1.15, bend: -1.1, ribs: 3, amt: .9 }, dots: { mode: 'rise', h: 240, n: .8 }, dotAmt: 1.4 });  // a valley of silk; embers rise
-    mount($('#qpower'), { palette: 'gold', seed: 5, flow: false, dots: { mode: 'orbit', h: 360, n: 1.1 } });                                          // the ground turns slowly
+    mount($('#firsts'), { palette: 'gold', seed: 4, density: .8, flow: { y: .5, dir: 1, tilt: .1, amp: .6, speed: 1.15, bend: -1.1, ribs: 3, amt: .9 }, dots: { mode: 'rise', h: 240, n: .8 }, dotAmt: 1.4, bleed: 150 });  // a valley of silk; embers rise
+    mount($('#doors'), { palette: 'gold', seed: 7, flow: false, dots: { mode: 'glow', n: .5 }, dotAmt: 1 });                                         // 1208g the doors: a warm field, lamps wandering, amber light passing
+    mount($('#qpower'), { palette: 'gold', seed: 5, flow: false, dots: { mode: 'orbit', h: 360, n: 1.1 }, bleed: 150 });                                          // the ground turns slowly
     mount($('#tariffs'), { palette: 'blue', seed: 6, flow: false, dots: { mode: 'sway', h: 260 }, dotAmt: .9 });                                       // paper: ink lamps on a side wind
   });
 })(window);
