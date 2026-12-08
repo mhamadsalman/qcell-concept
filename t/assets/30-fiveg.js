@@ -6,6 +6,9 @@
               Lamp particles orbit the ring, their speed tied to the Mbps. The pill = the 1 GB film time: 8,000 megabits / speed (13:20, 5:20, 2:40, 1:20).
               1206 BUG (his «I'm clicking it, it's not going up, and it didn't move when I entered»): the old dial had no entry trigger at all (it sat on GO), and its
               ramp used a back-ease that reached and clamped at the target in ~0.45 s of a 1.15 s ramp - on the default 100 plan a tap read 100 -> 100, nothing seen.
+              1208i (his «start at level 10, stay 1-2 seconds, then go to 25 ... tell them in a better way ... write on the dot»): it shows 10 on arrival,
+              holds 1.5 s, climbs to 25 with the landing burst and rests there; then a glass «Drag me» pill rides the handle dot (a curved arrow along the
+              ring), breathing, gone for good after the first drag or tap. The handle (and a sideways drag on the ring) turns the dial; a tap still steps.
    THE CARD   his pick C3: the glass-orange chip slides, the price counts, dots run a path from the picked plan to the name. Picking a plan moves the dial, and back. */
 (function (W) {
   'use strict';
@@ -49,7 +52,7 @@
   function fmt(n) { return Math.round(n).toLocaleString('en-US'); }
 
   QC.ready(function () {
-    var plan = 3, dialApi = null, cardApi = null;
+    var plan = 1, dialApi = null, cardApi = null;
     function choose(i, from) {                       // ONE plan state: the dial and the card both follow it
       plan = (i + STOPS.length) % STOPS.length;
       if (from !== 'init' && from !== 'dial' && dialApi) dialApi.go(plan);
@@ -132,7 +135,8 @@
       var btn = $('.fg-dial'), cv = $('.fg-dcv'), nEl = $('.fg-n'), pill = $('.fg-pill'), tm = $('.fg-tm');
       if (!btn || !cv || !cv.getContext) return;
       var g = cv.getContext('2d'), S = 0, dpr = 1;
-      var st = { cur: 0, from: 0, to: STOPS[plan], t0: 0, dur: 0, entered: false, busy: false, shown: -1 };
+      var st = { cur: STOPS[0], from: 0, to: STOPS[plan], t0: 0, dur: 0, entered: false, busy: false, shown: -1, intro: !calm, touched: false, burst: 0, flash: -9 };
+      var grip = $('.fg-grip'), cue = $('.fg-cue'), arr = $('.fg-cue-arr'), capV = $('[data-fg="v"]'), holdT = 0, cueT = 0, gripKey = '';
       var pos = function (v) { return Math.sqrt(Math.max(0, v) / 100); };   // 10, 25, 50 and 100 sit evenly on the arc
       var A0 = Math.PI * .75, SW = Math.PI * 1.5, NP = 320, P = [], FLY = [], lb = $('.fg-dlb'), gL = lb && lb.getContext ? lb.getContext('2d') : null, lbKey = '';
       /* THE RING IS ALL FLYING PARTS (his note on 1207a: «I like the flying parts. Let's make it all flying parts»): no bead chain - streams of fine lamp
@@ -147,16 +151,16 @@
       function climb(u) { return 1 - Math.pow(1 - u, 3.2); }
       function setTime(v) { pill.classList.add('fg-flip'); setTimeout(function () { tm.textContent = mmss(MEGABITS / v); pill.classList.remove('fg-flip'); }, 180); }
       function run(to, dur, first) {
-        st.from = st.cur; st.to = to; st.t0 = performance.now(); st.dur = dur; st.first = !!first; st.busy = true; setTime(to);
+        st.from = st.cur; st.to = to; st.t0 = performance.now(); st.dur = dur; st.first = !!first; st.busy = true; st.intro = false; clearTimeout(holdT); setTime(to);
         if (calm) { st.cur = to; st.busy = false; paintNum(); draw(performance.now(), 16); }
       }
       function paintNum() { var n = Math.round(st.cur); if (n !== st.shown) { st.shown = n; nEl.textContent = n; } }
       function labels(k, c, R, rd) {
-        if (!gL) return; var key = plan + '|' + STOPS.map(function (v) { return st.cur >= v - .5 ? 1 : 0; }).join('') + '|' + S;
+        if (!gL) return; var key = plan + (st.intro ? 'i' : '') + '|' + STOPS.map(function (v) { return st.cur >= v - .5 ? 1 : 0; }).join('') + '|' + S;
         if (key === lbKey) return; lbKey = key;
         gL.setTransform(1, 0, 0, 1, 0, 0); gL.clearRect(0, 0, lb.width, lb.height); gL.textAlign = 'center'; gL.textBaseline = 'middle';
         for (var s = 0; s < STOPS.length; s++) {
-          var fa = A0 + SW * pos(STOPS[s]), on = st.cur >= STOPS[s] - .5, mine = s === plan, lx = c + Math.cos(fa) * (R + S * .085 * k), ly = c + Math.sin(fa) * (R + S * .085 * k);
+          var fa = A0 + SW * pos(STOPS[s]), on = st.cur >= STOPS[s] - .5, mine = st.intro ? s === 0 : s === plan, lx = c + Math.cos(fa) * (R + S * .085 * k), ly = c + Math.sin(fa) * (R + S * .085 * k);
           gL.globalCompositeOperation = 'source-over'; gL.globalAlpha = 1; gL.font = (mine ? '800 ' : '600 ') + Math.round(S * (mine ? .052 : .042) * k) + 'px Satoshi, sans-serif';
           gL.fillStyle = mine ? '#fff' : on ? 'rgba(255,217,160,.9)' : 'rgba(255,255,255,.42)'; gL.fillText(STOPS[s], lx, ly);
           gL.globalCompositeOperation = 'lighter'; lamp(gL, on ? LAMP : COOL, c + Math.cos(fa) * R, c + Math.sin(fa) * R, rd * (mine ? 5.5 : 3.6), on ? .9 : .3);
@@ -168,7 +172,7 @@
         if (st.busy) {
           var u = Math.min(1, (now - st.t0) / st.dur);
           st.cur = st.from + (st.to - st.from) * (st.first ? climb(u) : ease(u));
-          if (u >= 1) { st.cur = st.to; st.busy = false; if (st.first) QC.sfx('fg-land'); }
+          if (u >= 1) { st.cur = st.to; st.busy = false; st.burst = st.first ? 1 : .45; st.flash = now; if (st.first) { QC.sfx('fg-land'); if (capV) capV.textContent = STOPS[plan]; cueT = setTimeout(showCue, 420); } }
           paintNum();
         }
         var k = dpr, c = S / 2 * k, R = S * .375 * k, rd = S * .0062 * k, head = pos(st.cur), t = now / 1000, spd = st.cur / 100, sdt = calm ? 0 : Math.min(.05, (dt || 16) / 1000);
@@ -191,22 +195,64 @@
           if (!calm && FLY.length < 46 && Math.random() < sdt * (8 + 34 * spd)) FLY.push({ a: ha - Math.random() * Math.min(.9, SW * head), r: R * (1 + (Math.random() - .5) * .05), va: (.25 + .9 * Math.random()) * (1 + 2 * spd) * (Math.random() < .2 ? -.3 : 1), vr: (Math.random() < .55 ? 1 : -.5) * (.05 + .22 * Math.random()) * R, life: 0, L: .7 + Math.random() * .9, z: Math.random() });
           for (q = FLY.length - 1; q >= 0; q--) { var fl = FLY[q]; fl.life += sdt; if (fl.life >= fl.L) { FLY.splice(q, 1); continue; } fl.a += fl.va * sdt; fl.r += fl.vr * sdt; var fk = 1 - fl.life / fl.L; lamp(g, LAMP, c + Math.cos(fl.a) * fl.r, c + Math.sin(fl.a) * fl.r, rd * (.7 + 1.4 * fl.z) * (.4 + .6 * fk), .75 * fk); }
           var hx = c + Math.cos(ha) * R, hy = c + Math.sin(ha) * R;
-          lamp(g, LAMP, hx, hy, rd * 8, calm ? .8 : .14); lamp(g, LAMP, hx, hy, rd * 4, calm ? 1 : .26);
+          if (st.burst && !calm) {                                     // THE LANDING BURST: lamps flung out of the handle, a flash on it
+            for (var bq = 0, bn = Math.round(44 * st.burst); bq < bn; bq++) { var bv = Math.random(); FLY.push({ a: ha + (Math.random() - .5) * .16, r: R * (1 + (Math.random() - .5) * .03), va: (Math.random() - .5) * (1.2 + 2.2 * bv), vr: (Math.random() < .62 ? 1 : -.7) * (.12 + .5 * bv) * R, life: 0, L: .5 + Math.random() * .7, z: Math.random() }); }
+            st.burst = 0;
+          }
+          var flk = Math.max(0, 1 - (now - st.flash) / 520);
+          lamp(g, LAMP, hx, hy, rd * (8 + 10 * flk), calm ? .8 : .14 + .5 * flk); lamp(g, LAMP, hx, hy, rd * 4, calm ? 1 : .26 + .5 * flk);
         }
         g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
+        if (grip) {                                                    // the grip (and its cue) ride the handle: dial px = D * (.5 + .435 * cos)
+          var gk = head.toFixed(4) + '|' + S; if (gk !== gripKey) { gripKey = gk; var D = S / 1.16, gha = A0 + SW * head;
+            grip.style.transform = 'translate3d(' + (D * (.5 + .435 * Math.cos(gha))).toFixed(1) + 'px,' + (D * (.5 + .435 * Math.sin(gha))).toFixed(1) + 'px,0)';
+            if (arr) arr.style.transform = 'rotate(' + (gha + Math.PI / 2).toFixed(3) + 'rad)'; }
+        }
       }
       QC.loop(btn, draw);
-      function enter() { if (st.entered) return; st.entered = true; st.cur = 0; run(STOPS[plan], 2300, true); }
+      function showCue() { if (st.touched || !cue || calm) return; cue.classList.add('on'); }
+      function touched() { if (st.touched) return; st.touched = true; clearTimeout(cueT); if (cue && cue.classList.contains('on')) { cue.classList.remove('on'); cue.classList.add('off'); } }
+      function enter() {                                               // 10 on arrival, a 1.5 s hold, then the climb to 25 and the landing burst
+        if (st.entered) return; st.entered = true; st.cur = STOPS[0]; st.shown = -1; paintNum(); tm.textContent = mmss(MEGABITS / STOPS[0]); if (capV) capV.textContent = STOPS[0];
+        holdT = setTimeout(function () { if (st.intro) run(STOPS[plan], 1700, true); }, 1500);
+      }
+      paintNum(); tm.textContent = mmss(MEGABITS / STOPS[0]);
       if (calm) { st.entered = true; st.cur = STOPS[plan]; tm.textContent = mmss(MEGABITS / STOPS[plan]); paintNum(); setTimeout(function () { draw(performance.now(), 16); }, 60); }
       else if ('IntersectionObserver' in W) { var io = new IntersectionObserver(function (es) { if (es[es.length - 1].intersectionRatio >= .6) { io.disconnect(); enter(); } }, { threshold: [.6] }); io.observe(btn); }   // most of the dial in sight, then it climbs
       else enter();
+      /* DRAG: the handle (touch-action:none) turns it in every direction; the ring itself takes a sideways drag (pan-y keeps the page scrolling).
+         The value follows the finger live, the plan (and the card) step as it passes each speed, the release settles on the nearest plan. */
+      var drag = null, dragged = false;
+      function fOf(e) {
+        var a = Math.atan2(e.clientY - drag.cy, e.clientX - drag.cx), rel = a - A0; rel = ((rel % TAU) + TAU) % TAU;
+        return rel <= SW ? rel / SW : (rel > SW + (TAU - SW) / 2 ? 0 : 1);
+      }
+      function nearest(f) { var bi = 0, bd = 9; for (var j = 0; j < STOPS.length; j++) { var dd = Math.abs(pos(STOPS[j]) - f); if (dd < bd) { bd = dd; bi = j; } } return bi; }
+      btn.addEventListener('pointerdown', function (e) {
+        if (e.button) return; touched();
+        var b = btn.getBoundingClientRect(), dx = e.clientX - (b.left + b.width / 2), dy = e.clientY - (b.top + b.height / 2), onGrip = grip && grip.contains(e.target);
+        if (!onGrip && Math.sqrt(dx * dx + dy * dy) < b.width * .3) return;   // the centre (the number) is a tap, never a drag
+        drag = { id: e.pointerId, cx: b.left + b.width / 2, cy: b.top + b.height / 2, x0: e.clientX, y0: e.clientY, moved: false };
+      });
+      btn.addEventListener('pointermove', function (e) {
+        if (!drag || e.pointerId !== drag.id) return;
+        if (!drag.moved) { if (Math.abs(e.clientX - drag.x0) + Math.abs(e.clientY - drag.y0) < 8) return; drag.moved = true; st.entered = true; st.intro = false; clearTimeout(holdT); try { btn.setPointerCapture(e.pointerId); } catch (x) { /* */ } }
+        var f = fOf(e); st.busy = false; st.cur = 100 * f * f; paintNum();
+        var i = nearest(f); if (i !== plan) { choose(i, 'dial'); setTime(STOPS[i]); }
+      });
+      function release(e) {
+        if (!drag || e.pointerId !== drag.id) return; var m = drag.moved; drag = null;
+        if (m) { dragged = e.type === 'pointerup'; run(STOPS[plan], 420); }
+      }
+      btn.addEventListener('pointerup', release); btn.addEventListener('pointercancel', release);
       btn.addEventListener('click', function () {
-        st.entered = true;
+        if (dragged) { dragged = false; return; }
+        touched(); st.entered = true;
+        if (st.intro) { run(STOPS[plan], 950, true); return; }        // a tap during the hold: straight to 25
         choose(plan + 1, 'dial'); run(STOPS[plan], 950);
       });
-      dialApi = { go: function (i) { st.entered = true; run(STOPS[i], 950); }, state: st };
+      dialApi = { go: function (i) { st.entered = true; touched(); run(STOPS[i], 950); }, state: st };
       W.__fgDial = st;
-      if (W.Afford && !QC.still) W.Afford.tap([btn], { id: 'fg-dial', label: 'Tap the dial: next plan', labelAt: [.5, .9], gap: 200, when: function () { return st.entered && !st.busy; } });
     })();
 
     /* =================== THE CARD (C3) =================== */
@@ -274,7 +320,7 @@
         if (i !== was) fx(i, i > was ? 1 : -1);
       }
       btns.forEach(function (b, k) { b.addEventListener('click', function () { pick(k); choose(k, 'card'); }); });
-      nv._cur = 100; pv._cur = 12000;
+      nv._cur = STOPS[plan]; pv._cur = PRICES[plan];
       function orbs(g, w, h) {
         g.clearRect(0, 0, w, h); var t = S.t * .22, C = [['255,133,0', .7, 150], ['255,203,0', .45, 110], ['43,163,255', .6, 160], ['242,101,41', .6, 130], ['120,210,255', .4, 100]];
         g.globalCompositeOperation = 'lighter';

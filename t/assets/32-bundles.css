@@ -254,3 +254,12 @@
 #bundles .bd-step:not([disabled]) .bd-t1,#bundles .bd-step:not([disabled]) .bd-t2,#bundles .bd-step:not([disabled]) .bd-t3{animation-name:bd-trail-b}
 @keyframes bd-trail-b{0%,60%,100%{fill:#031624}30%{fill:#1B75BB;opacity:1}}
 #bundles .bd-step[disabled]{opacity:.28}
+
+/* 1208i - THE RING IS THE SIGNATURE STREAM (32-bundles.js): the old blue/gold glitter is gone; the white-gold streams need the navy they were made on,
+   so a soft deep-navy glow sits behind the ring band (no hard disc: it feathers into the orange on both sides), a softer arm of it under the Q's tail.
+   The warm halo outside is turned down so the band reads as night light, not on orange. */
+#bundles .bd-plate{inset:-17%;transform:none;filter:blur(7px);
+  background:radial-gradient(closest-side,rgba(3,22,36,.5) 0,rgba(3,22,36,.62) 50%,rgba(3,26,44,.8) 59%,rgba(3,26,44,.82) 68%,rgba(3,22,36,.6) 77%,rgba(3,22,36,.26) 88%,rgba(3,22,36,.08) 95%,rgba(3,22,36,0) 100%)!important}
+#bundles .bd-plate::after{display:block;content:"";position:absolute;inset:auto;left:77.5%;top:77.5%;width:36%;height:15%;margin:-7.5% 0 0 -18%;border:0;box-shadow:none;border-radius:50%;transform:rotate(45deg);
+  background:radial-gradient(closest-side,rgba(3,26,44,.55),rgba(3,22,36,.22) 60%,rgba(3,22,36,0))}
+#bundles .bd-halo{opacity:.45}

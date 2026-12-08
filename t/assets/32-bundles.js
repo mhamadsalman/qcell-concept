@@ -404,104 +404,110 @@
 })(window);
 
 
-/* 1208g - THE Q IS FINE GLITTER (the owner, 1208: «for the circle it's shit - low quality, what the fuck are those!!!» - the blue sparks had grown into
-   big blurry blobs, a fuzzy clump at the handle and smeared trails). Rebuilt in the signature's own grammar (#fiveg THE FIELD): hundreds of tiny
-   points - a white-hot core 0.6-1.6 px wide inside a tiny halo, never wider than ~5 px - flowing along the ring as four silk ribbons that twist
-   (depth = size + brightness) like a current, plus a sparse dust. Electric blue (#F8FCFF / #BFE0FF cores, #6FB6FF, #1B75BB halo) is LAID (source-over)
-   so it reads on the orange; a few white-gold sparks are added ('lighter'). The run up to the picked bundle is lit and pools brighter toward the
-   handle; the rest of the circle is a fine navy dust; light pulses travel along the current. The Q's tail streams out at half past four, the
-   handle is the logo's dot-globe as fine points. No trails (each frame is cleared - nothing smears), DPR <= 3 so the points stay sharp on an
-   iPhone, paused off-screen (QC.loop), one still frame under reduced motion / #still. */
+/* 1208i - THE Q IS THE SIGNATURE STREAM (the owner, 1208: «remove those yellow/blue dots, I don't like them. Make it this one, exactly the same» - the
+   site's particle streams, 85-streams.js / the #fiveg ribbons / the #qmoney arcs). The blue+gold glitter is gone. The ring is now drawn by the SAME
+   point rendering as 85-streams.js (its fragment shader verbatim, its size / depth-of-field / colour formulas): five silk ribbons of tiny lamps -
+   white-hot cores, warm gold and soft cream halos, a few pale-blue specks - twisting in depth (out of focus = bigger, softer, dimmer) as they flow
+   clockwise round the ring, light pulses running the current, a sparse dust around it. The Q's tail streams out at half past four; the handle is
+   the logo's dot-globe in the same lamps. Lit up to the picked bundle, faint after it; a landing bursts lamps out of the handle. A soft deep-navy
+   glow sits behind the band (32-bundles.css, .bd-plate) so the white-gold reads exactly as it does on navy. WebGL, every position computed in the
+   vertex shader, DPR <= 3, paused off-screen (QC.loop), one still frame under reduced motion / #still; no WebGL = the dial still works, no ring. */
 (function (W) {
   'use strict';
   var d = document, sec = d.getElementById('bundles'), QC = W.QC; if (!sec || !QC) return;
   QC.ready(function () {
-    var cv = sec.querySelector('.bd-pcv'), dial = sec.querySelector('.bd-dial'); if (!cv || !cv.getContext || !dial) return;
-    var g = cv.getContext('2d'), S = 0, dpr = 1, calm = QC.reduced || QC.still, M = Math, RAD = M.PI / 180, TAU = M.PI * 2, i;
-    var phone = QC.touch || W.innerWidth < 700;
+    var cv = sec.querySelector('.bd-pcv'), dial = sec.querySelector('.bd-dial'); if (!cv || !dial) return;
+    var gl = null; try { gl = cv.getContext('webgl', { alpha: true, premultipliedAlpha: true, antialias: false }); } catch (e) { /* */ }
+    if (!gl) return;
+    var M = Math, RAD = M.PI / 180, calm = QC.reduced || QC.still, phone = QC.touch || W.innerWidth < 700;
+    var VS = [
+      'attribute vec4 aP;',
+      'uniform float uT,uDpr,uPh,uRun,uA0,uA1,uHead,uLand,uDir,uAct,uR,uGR;uniform vec3 uC1,uC2,uC3;',
+      'varying vec3 vC;varying float vA,vSharp;',
+      'float h(float n){return fract(sin(n)*43758.5453);}',
+      'vec2 at(float b,float r){return vec2(sin(b),cos(b))*r;}',
+      'void main(){float u=aP.x,v=aP.y,rib=aP.z,s=aP.w,T=uT,TAU=6.28319;vec2 p;float z=0.,pu=0.,lit=1.,big=step(.94,h(s+6.)),dust=1.,sz=1.;',
+      ' float pk=h(s+8.);vC=pk<.08?uC1:(pk<.4?uC2:mix(uC2,uC3,.5+.5*h(s+4.)));',
+      ' float bst=exp(-uLand*3.2);',
+      ' if(rib>-.5){',                                                   // THE RIBBONS: the streams' silk, bent round the ring
+      '  float b=TAU*u+uPh*(.7+.6*h(s+61.)),ph=rib*1.83,w=.085+.05*h(rib+.5);',
+      '  float th=b*4.+T*.16*2.+ph;',
+      '  float wave=sin(b*3.+T*.2+ph)*.028+sin(b*7.-T*.27+ph*1.3)*.008;',
+      '  z=v*w*sin(th)*2.4+sin(b*2.1+rib*1.7+T*.05)*.42-rib*.1+.2;',
+      '  float off=(rib-2.)*.011+wave+v*w*.3*cos(th);',
+      '  pu=exp(-pow(fract(b/TAU*2.-T*.12+rib*.37)-.5,2.)*110.);vC=mix(vC,uC2,pu*.7);',
+      '  float rel=mod(b-uA0,TAU),hd=rel-uRun;',
+      '  lit=rel<=uRun+.01?1.25+.9*max(0.,1.-(uRun-rel)/1.2):.23;',
+      '  float near=exp(-hd*hd*10.)*bst;off+=near*(h(s+12.)-.35)*.09;lit*=1.+near*2.2;',
+      '  p=at(b,uR*(1.+off));',
+      ' }else if(rib>-1.5){',                                            // THE DUST: a sparse drift around the band
+      '  float b=TAU*u+uPh*.35*(.6+.4*h(s+3.));z=.7-h(s+2.)*1.4;p=at(b,uR*(1.+(v-.5)*.3+sin(T*.3+s)*.01));',
+      '  float rel=mod(b-uA0,TAU);lit=rel<=uRun+.01?1.:.35;dust=.34;',
+      ' }else if(rib>-2.5){',                                            // THE Q TAIL: a stream leaving the ring at half past four
+      '  float tu=fract(u+T*(.07+.08*h(s+3.))*(1.+uAct));float fd=tu<.12?tu/.12:(tu>.7?(1.-tu)/.3:1.);',
+      '  vec2 dir=at(uA1,1.),nrm=vec2(dir.y,-dir.x);float tw=sin(tu*9.+T*.6+s)*.012;',
+      '  p=dir*uR*(.97+.5*tu)+nrm*uR*((v*2.-1.)*.05*(1.-.45*tu)+tw);z=(v-.5)*.9*sin(tu*7.+s)+.05;',
+      '  pu=exp(-pow(fract(tu*1.3-T*.35)-.5,2.)*90.);vC=mix(vC,uC2,pu*.6);',
+      '  lit=fd*(.45+.55*min(1.,uRun/(uA1-uA0)))*(1.+pu*.8);',
+      ' }else if(rib>-3.5){',                                            // THE HANDLE: the logo\'s dot-globe, same lamps, turning
+      '  float i=u*110.,gy=1.-2.*(i+.5)/110.,gr=sqrt(max(0.,1.-gy*gy)),gt=i*2.399963;vec3 g=vec3(cos(gt)*gr,gy,sin(gt)*gr);',
+      '  float yw=T*.55,cy=cos(yw),sy=sin(yw);g=vec3(g.x*cy-g.z*sy,g.y,g.x*sy+g.z*cy);float ct=cos(.38),st=sin(.38);g=vec3(g.x,g.y*ct-g.z*st,g.y*st+g.z*ct);',
+      '  float gR=uGR*(1.+.04*sin(T*2.6)+.12*bst);p=at(uHead,uR)+vec2(g.x,g.y)*gR;z=.05+(1.-(g.z+1.)*.5)*.25;',
+      '  lit=(.55+.45*(g.z+1.)*.5)*(1.+bst*1.2)*step(-.3,g.z)*1.3;vC=mix(uC2,vC,.35);big=0.;sz=1.7;',
+      ' }else{',                                                         // THE BURST: lamps flung out of the handle when a bundle lands
+      '  float a=h(s)*TAU,sp=.08+.3*h(s+1.),L=.45+.6*h(s+2.),age=uLand;float k=1.-exp(-age*4.);',
+      '  vec2 dv=vec2(cos(a),sin(a));dv+=at(uHead+1.5708*uDir,1.)*.7*h(s+5.);',
+      '  p=at(uHead,uR)+dv*sp*k*uR;z=(h(s+3.)-.5)*.5;lit=age<L?pow(1.-age/L,1.3)*1.6:0.;',
+      ' }',
+      ' float ps=1.55/(2.7-z);p*=1.+(ps-.574)*.06;',
+      ' gl_Position=vec4(p,0.,1.);',
+      ' float bl=abs(z-.05);',
+      ' gl_PointSize=(1.3+1.9*h(s+5.)+big*2.6)*ps*uDpr*(1.+bl*6.5)*(dust<1.?1.3:1.)*sz;',
+      ' vA=(.7+.55*h(s+7.))/(1.+bl*bl*26.)*(1.+pu*1.6+big*.8)*dust*lit*(1.+.25*uAct);',
+      ' vSharp=1./(1.+bl*9.);}'
+    ].join('\n');
+    var FS = [                                                           // 85-streams.js, the gold (on navy) branch, verbatim
+      'precision mediump float;varying vec3 vC;varying float vA,vSharp;',
+      'void main(){vec2 q=gl_PointCoord*2.-1.;float r2=dot(q,q);if(r2>1.)discard;',
+      ' float halo=mix(smoothstep(1.,.45,r2)*.5,exp(-r2*4.2),vSharp);float core=exp(-r2*30.)*vSharp;',
+      ' vec3 c=(vC*halo*.6+vec3(1.,.98,.94)*core)*vA;gl_FragColor=vec4(c,clamp(max(c.r,max(c.g,c.b))*.85,0.,1.));}'
+    ].join('\n');
+    function sh(t, src) { var s = gl.createShader(t); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; }
+    var pr = gl.createProgram();
+    try { gl.attachShader(pr, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(pr); if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(pr)); } catch (e) { if (W.console) console.warn('bundles ring', e); return; }
+    gl.useProgram(pr);
     function rnd(n) { var x = M.sin(n * 127.1 + 311.7) * 43758.5453; return x - M.floor(x); }
-    function sprite(stops) { var c = d.createElement('canvas'); c.width = c.height = 64; var x = c.getContext('2d'), r = x.createRadialGradient(32, 32, 0, 32, 32, 32); stops.forEach(function (s) { r.addColorStop(s[0], s[1]); }); x.fillStyle = r; x.fillRect(0, 0, 64, 64); return c; }
-    /* the core is the inner ~20 % of a sprite, the halo is spent by ~60 %: drawn 2-5 css px wide, it is a point, never a blob */
-    var SPARK = sprite([[0, 'rgba(250,253,255,1)'], [.14, 'rgba(214,236,255,1)'], [.26, 'rgba(191,224,255,.95)'], [.4, 'rgba(111,182,255,.6)'], [.6, 'rgba(27,117,187,.2)'], [.82, 'rgba(27,117,187,.05)'], [1, 'rgba(27,117,187,0)']]);
-    var INK = sprite([[0, 'rgba(16,92,158,1)'], [.24, 'rgba(27,117,187,.8)'], [.5, 'rgba(11,79,134,.2)'], [1, 'rgba(11,79,134,0)']]);
-    var GOLD = sprite([[0, 'rgba(255,255,255,1)'], [.15, 'rgba(255,247,220,1)'], [.32, 'rgba(255,210,120,.55)'], [.58, 'rgba(255,172,48,.12)'], [1, 'rgba(255,172,48,0)']]);
-    var MIST = sprite([[0, 'rgba(111,182,255,.32)'], [.45, 'rgba(27,117,187,.1)'], [1, 'rgba(27,117,187,0)']]);
-    function lamp(s, x, y, r, a) { if (a <= .015) return; g.globalAlpha = a > 1 ? 1 : a; g.drawImage(s, x - r, y - r, r * 2, r * 2); }
-    /* the current: four ribbons + dust; angles in the dial's degrees (0 = 12 o'clock, clockwise) */
-    var RIBS = 4, PER = phone ? 560 : 760, DUST = phone ? 300 : 420, N = RIBS * PER + DUST, P = [];
-    for (i = 0; i < N; i++) { var gs = (rnd(i + 7) + rnd(i + 8) + rnd(i + 9) - 1.5) / 1.5; P.push({ a: rnd(i + 5) * 360, rib: i < RIBS * PER ? i % RIBS : -1, v: gs, z: rnd(i + 50), sp: .7 + .6 * rnd(i + 61), tw: rnd(i + 130) * TAU, gold: rnd(i + 170) > .968 }); }
-    var NT = phone ? 200 : 260, T = []; for (i = 0; i < NT; i++) T.push({ u: rnd(i + 300), z: rnd(i + 340), sd: (rnd(i + 380) + rnd(i + 381) - 1), tw: rnd(i + 420) * TAU, gold: rnd(i + 430) > .93 });   // the Q's tail
-    var NG = 110, G = []; for (i = 0; i < NG; i++) { var gy = 1 - 2 * (i + .5) / NG, gr = M.sqrt(1 - gy * gy), th = i * 2.399963; G.push([M.cos(th) * gr, gy, M.sin(th) * gr]); }   // the logo's dot-globe
-    var FLY = [], lt = 0, pAng = null, sv = 0, land = 0, landAt = -9;
-    function size() { var w = cv.offsetWidth; if (!w) return; dpr = M.min(W.devicePixelRatio || 1, 3); S = w; cv.width = cv.height = M.round(S * dpr); }   // offsetWidth: the layout size, never the reveal's scale
+    var RIBS = 5, PER = phone ? 1500 : 2000, DUST = phone ? 420 : 640, TAIL = phone ? 340 : 460, GLOBE = 110, BURST = 170;
+    var N = RIBS * PER + DUST + TAIL + GLOBE + BURST, data = new Float32Array(N * 4), k = 0, i, r;
+    for (r = 0; r < RIBS; r++) for (i = 0; i < PER; i++) { var sd = 11 + r * 9973 + i * 1.7; data[k++] = rnd(sd); data[k++] = (M.floor(rnd(sd + 1) * 9) / 4 - 1) + (rnd(sd + 2) - .5) * .06; data[k++] = r; data[k++] = rnd(sd + 3) * 100; }
+    for (i = 0; i < DUST; i++) { data[k++] = rnd(700 + i); data[k++] = rnd(1700 + i); data[k++] = -1; data[k++] = rnd(2700 + i) * 100; }
+    for (i = 0; i < TAIL; i++) { data[k++] = rnd(3700 + i); data[k++] = (rnd(4700 + i) + rnd(4900 + i)) / 2; data[k++] = -2; data[k++] = rnd(5700 + i) * 100; }
+    for (i = 0; i < GLOBE; i++) { data[k++] = i / GLOBE; data[k++] = 0; data[k++] = -3; data[k++] = rnd(6700 + i) * 100; }
+    for (i = 0; i < BURST; i++) { data[k++] = 0; data[k++] = 0; data[k++] = -4; data[k++] = rnd(7700 + i) * 100; }
+    var buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW);
+    var aP = gl.getAttribLocation(pr, 'aP'); gl.enableVertexAttribArray(aP); gl.vertexAttribPointer(aP, 4, gl.FLOAT, false, 0, 0);
+    var U = {}; ['uT', 'uDpr', 'uPh', 'uRun', 'uA0', 'uA1', 'uHead', 'uLand', 'uDir', 'uAct', 'uR', 'uGR', 'uC1', 'uC2', 'uC3'].forEach(function (n) { U[n] = gl.getUniformLocation(pr, n); });
+    gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); gl.disable(gl.DEPTH_TEST); gl.clearColor(0, 0, 0, 0);
+    gl.uniform3f(U.uC1, .42, .72, 1); gl.uniform3f(U.uC2, 1, .95, .86); gl.uniform3f(U.uC3, 1, .56, .16);   // the streams' gold palette: pale blue, white-hot cream, warm gold
+    gl.uniform1f(U.uR, .725); gl.uniform1f(U.uGR, .064 / 1.2 * 2);
+    var dpr = 1, S = 0, lt = 0, T = 0, ph = 0, pAng = null, sv = 0, land = 0, landAt = -99;
+    function size() { var w = cv.offsetWidth; if (!w) return; dpr = M.min(W.devicePixelRatio || 1, 3); S = w; var px = M.round(S * dpr); if (cv.width !== px) { cv.width = cv.height = px; } gl.viewport(0, 0, px, px); gl.uniform1f(U.uDpr, dpr); }   // offsetWidth: the layout size, never the reveal's scale
     size(); W.addEventListener('resize', function () { size(); if (calm) draw(performance.now()); });
-    function fr(x) { return x - M.floor(x); }
     function draw(now) {
       if (!S) { size(); if (!S) return; }
-      var dt = calm ? 0 : (lt ? M.min(.05, (now - lt) / 1000) : .016); lt = now;
-      var A = sec.__bdA || [-135, 135], a0 = A[0], a1 = A[1], ang = sec.__bdAng == null ? a0 : sec.__bdAng, run = M.max(0, ang - a0), t = calm ? 3.2 : now / 1000;
+      var dt = calm ? 0 : (lt ? M.min(.05, (now - lt) / 1000) : .016); lt = now; T += dt;
+      var A = sec.__bdA || [-135, 135], ang = sec.__bdAng == null ? A[0] : sec.__bdAng;
       if (pAng === null) pAng = ang;
       var vang = dt ? (ang - pAng) / dt : 0; pAng = ang; sv += (vang - sv) * M.min(1, dt * 9); var act = M.min(1, M.abs(sv) / 240);
-      var k = dpr, c = S / 2 * k, R = S * .3625 * k, q, p;
-      g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, cv.width, cv.height);
-      if (!calm && sec.__bdLand && sec.__bdLand !== land) {             // a bundle landed: a small burst of glitter from the handle
-        land = sec.__bdLand; landAt = t; var dir = sec.__bdDir || 1;
-        for (q = 0; q < 34 && FLY.length < 120; q++) FLY.push({ a: ang + (M.random() - .5) * 6, r: R * (1 + (M.random() - .5) * .04), va: dir * (30 + 110 * M.random()) * (M.random() < .2 ? -.4 : 1), vr: (M.random() < .6 ? 1 : -.65) * (.06 + .26 * M.random()) * R, life: 0, L: .45 + M.random() * .6, z: M.random(), gold: M.random() < .2 });
-      }
-      var boost = 1 + .25 * act, gold = [];
-      /* the current: every point moves once and is laid (source-over) - lit blue up to the picked bundle, a fine navy dust after it */
-      for (q = 0; q < N; q++) {
-        p = P[q];
-        p.a += dt * ((p.rib < 0 ? 8 : 15 + 9 * p.sp) + sv * (.45 + .5 * p.z)); p.a = ((p.a % 360) + 360) % 360;
-        var rel = (((p.a - a0) % 360) + 360) % 360, ar = p.a * RAD, off, near;
-        if (p.rib >= 0) {
-          var ph = p.rib * 1.83, th = ar * 4 + t * .9 + ph, w = .0075 + .0025 * (p.rib & 1);
-          off = (p.rib - 1.5) * .011 + .015 * M.sin(ar * 3 + t * .55 + ph) + .006 * M.sin(ar * 7 - t * .9 + ph * 1.3) + p.v * w * M.cos(th);
-          near = .5 + .5 * p.v * M.sin(th);                            // the ribbon twists: its near side is bigger and brighter
-        } else { off = p.v * .055 + .01 * M.sin(t * .7 + p.tw); near = p.z * .7; }
-        var ca = (p.a - 90) * RAD, rr = R * (1 + off), x = c + M.cos(ca) * rr, y = c + M.sin(ca) * rr;
-        var twk = .62 + .38 * M.sin(t * (2.2 + 2 * p.z) + p.tw);
-        var pu = p.rib >= 0 ? M.exp(-M.pow(fr(p.a / 180 - t * .12 + p.rib * .37) - .5, 2) * 110) : 0;   // light pulses travel along the current
-        if (p.gold) { gold.push(x, y, near, twk, rel <= run + .6 ? 1 : .55); continue; }
-        if (rel <= run + .6) {
-          var pool = run > 0 ? M.max(0, 1 - (run - rel) / 70) : 0;      // pools brighter toward the handle
-          lamp(SPARK, x, y, k * (1.5 + 1.7 * near + .8 * pu + .5 * pool), (.62 + .45 * near + .4 * pu + .3 * pool) * twk * boost);
-        } else if (p.z > .3 || p.rib < 0) {
-          lamp(INK, x, y, k * (1.1 + 1.2 * near), (.34 + .4 * near + .25 * pu) * twk * (rel > a1 - a0 ? .8 : 1));
-        }
-      }
-      /* the Q's tail: a fine stream leaving the ring at half past four, where the dial ends */
-      var tx = M.cos(45 * RAD), ty = M.sin(45 * RAD), full = .55 + .45 * M.min(1, run / (a1 - a0));
-      for (q = 0; q < NT; q++) {
-        p = T[q]; if (!calm) { p.u += dt * (.16 + .2 * p.z) * (1 + act); if (p.u >= 1) p.u -= 1; }
-        var fd = p.u < .12 ? p.u / .12 : p.u > .72 ? (1 - p.u) / .28 : 1, tr = R * (.97 + .46 * p.u), lat = p.sd * R * .045 * (1 - .4 * p.u);
-        var px = c + tx * tr - ty * lat, py = c + ty * tr + tx * lat, tk = .62 + .38 * M.sin(t * 3 + p.tw);
-        if (p.gold) { gold.push(px, py, p.z, tk, fd * full); continue; }
-        lamp(SPARK, px, py, k * (1.4 + 1.6 * p.z), (.5 + .5 * p.z) * fd * full * tk);
-      }
-      /* flyers: fine glitter peeling off the handle while the ring turns, and a burst on a landing */
-      if (!calm && act > .08 && FLY.length < 120 && M.random() < dt * 45 * act) FLY.push({ a: ang - (sv > 0 ? 1 : -1) * M.random() * 14, r: R * (1 + (M.random() - .5) * .04), va: sv * (.35 + .5 * M.random()), vr: (M.random() < .5 ? 1 : -.6) * (.03 + .13 * M.random()) * R, life: 0, L: .5 + M.random() * .6, z: M.random(), gold: M.random() < .15 });
-      for (q = FLY.length - 1; q >= 0; q--) {
-        var fl = FLY[q]; fl.life += dt; if (fl.life >= fl.L) { FLY.splice(q, 1); continue; }
-        fl.a += fl.va * dt; fl.r += fl.vr * dt; var fk = 1 - fl.life / fl.L, fa = (fl.a - 90) * RAD, fx = c + M.cos(fa) * fl.r, fy = c + M.sin(fa) * fl.r;
-        if (fl.gold) gold.push(fx, fy, fl.z, 1, fk); else lamp(SPARK, fx, fy, k * (1 + 1.3 * fl.z) * (.5 + .5 * fk), .9 * fk);
-      }
-      /* the handle: the logo's dot-globe as fine points, turning slowly, breathing; a landing makes it flash */
-      var ha = (ang - 90) * RAD, gx = c + M.cos(ha) * R, gyy = c + M.sin(ha) * R, lf = M.max(0, 1 - (t - landAt) / .45);
-      var gR = S / 1.2 * .064 * k * (calm ? 1 : 1 + .04 * M.sin(t * 2.6) + .1 * lf), yaw = calm ? .6 : t * .55, cy = M.cos(yaw), sy = M.sin(yaw), cx = M.cos(.38), sx = M.sin(.38);
-      lamp(MIST, gx, gyy, gR * 1.5, .45 + .3 * lf);
-      for (q = 0; q < NG; q++) {
-        var v = G[q], x1 = v[0] * cy - v[2] * sy, z1 = v[0] * sy + v[2] * cy, y2 = v[1] * cx - z1 * sx, z2 = v[1] * sx + z1 * cx;
-        if (z2 < -.25) continue;
-        var fz = (z2 + .25) / 1.25;
-        lamp(SPARK, gx + x1 * gR, gyy + y2 * gR, k * (1.2 + 1.4 * fz), .5 + .5 * fz);
-      }
-      /* the white-gold sparks, added on top: a few, fine */
-      g.globalCompositeOperation = 'lighter';
-      for (q = 0; q < gold.length; q += 5) lamp(GOLD, gold[q], gold[q + 1], k * (1.4 + 1.6 * gold[q + 2]), (.4 + .55 * gold[q + 2]) * gold[q + 3] * gold[q + 4]);
-      g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
+      ph += dt * (.3 + sv * RAD * .5);                                  // the current runs clockwise; turning the ring drags it along
+      if (!calm && sec.__bdLand && sec.__bdLand !== land) { land = sec.__bdLand; landAt = T; }
+      gl.clear(gl.COLOR_BUFFER_BIT);
+      gl.uniform1f(U.uT, calm ? 40 : T + 40); gl.uniform1f(U.uPh, ph + (calm ? 3 : 0));
+      gl.uniform1f(U.uA0, A[0] * RAD); gl.uniform1f(U.uA1, A[1] * RAD); gl.uniform1f(U.uRun, M.max(0, ang - A[0]) * RAD); gl.uniform1f(U.uHead, ang * RAD);
+      gl.uniform1f(U.uLand, calm ? 99 : T - landAt); gl.uniform1f(U.uDir, sec.__bdDir || 1); gl.uniform1f(U.uAct, act);
+      gl.drawArrays(gl.POINTS, 0, N);
     }
-    sec.__bdDraw = draw;
+    sec.__bdDraw = draw; W.__bdRing = { n: N, frames: function () { return T; } };
     if (calm) { setTimeout(function () { size(); draw(performance.now()); }, 200); return; }
     QC.loop(dial, draw);
   });

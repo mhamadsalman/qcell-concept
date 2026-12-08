@@ -35,7 +35,7 @@
 
 /* ---------- THE DIAL ---------- */
 .fg-speed{position:relative;display:grid;justify-items:center;margin-top:calc(-1 * min(15vw,70px));z-index:2}
-#fiveg .fg-dial{position:relative;display:block;width:min(84vw,340px);height:min(84vw,340px);aspect-ratio:1;padding:0;border:0;border-radius:50%;background:none;box-shadow:none;color:#fff;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+#fiveg .fg-dial{position:relative;display:block;width:min(84vw,340px);height:min(84vw,340px);aspect-ratio:1;padding:0;border:0;border-radius:50%;background:none;box-shadow:none;color:#fff;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:pan-y}
 .fg-dial::before{content:"";position:absolute;inset:9%;border-radius:50%;background:radial-gradient(closest-side,rgba(2,22,40,.92),rgba(2,22,40,.66) 64%,rgba(2,22,40,0));pointer-events:none}
 .fg-dial:focus-visible{outline:2px solid rgba(255,255,255,.8);outline-offset:4px}
 /* TRUE CIRCLE (1207b) - THE OVAL'S CAUSE: base.css gives every canvas max-width:100%, so the ring canvas (width 116%) was capped at the box width
@@ -173,3 +173,26 @@
 .fg-nv{display:inline-block;text-align:right}
 .fg-wash{position:absolute;inset:0;z-index:3;border-radius:inherit;pointer-events:none;opacity:0;box-shadow:0 0 0 1.5px rgba(255,206,130,.95),0 0 0 3px rgba(255,170,60,.5),0 0 54px 10px rgba(255,133,0,.7),inset 0 0 64px rgba(255,146,40,.55)}
 @media (prefers-reduced-motion:reduce){.fg-swc,.fg-pglow,.fg-wash{display:none}}
+
+/* 1208i - THE DIAL SAYS «DRAG ME» (his «write on the dot 'scroll it' something like this so they understand»): the grip rides the handle dot
+   (30-fiveg.js moves it with one transform), a 48 px hit area that takes the whole touch (touch-action:none) so the handle turns in every direction.
+   After the climb lands at 25, a small glass pill sits on the dot - a glowing core, «Drag me», a curved arrow along the ring - breathing gently;
+   the first drag or tap sends it away for good. */
+#fiveg .fg-grip{position:absolute;left:0;top:0;z-index:3;width:48px;height:48px;margin:-24px 0 0 -24px;border-radius:50%;touch-action:none;cursor:grab;pointer-events:auto;will-change:transform}
+#fiveg .fg-cue{position:absolute;left:50%;top:50%;display:inline-flex;align-items:center;gap:6px;padding:7px 9px 7px 8px;border-radius:999px;white-space:nowrap;isolation:isolate;pointer-events:none;
+  opacity:0;transform:translate(-50%,-50%) scale(.55);filter:blur(4px);transition:opacity .45s ease-out,transform .7s cubic-bezier(.34,1.5,.5,1),filter .45s ease-out;
+  background:linear-gradient(180deg,rgba(255,255,255,.26) 0%,rgba(255,255,255,.09) 55%,rgba(255,214,160,.16) 100%);
+  -webkit-backdrop-filter:blur(10px) saturate(1.8) brightness(1.1);backdrop-filter:blur(10px) saturate(1.8) brightness(1.1);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.9),inset 0 0 0 1px rgba(255,255,255,.18),inset 0 -8px 12px -8px rgba(255,190,110,.6),0 8px 22px -8px rgba(0,10,24,.85),0 0 22px -4px rgba(255,150,50,.55)}
+#fiveg .fg-cue::after{content:"";position:absolute;inset:-1px;border-radius:inherit;z-index:-1;box-shadow:0 0 0 0 rgba(255,214,150,.55);opacity:0}
+#fiveg .fg-cue.on{opacity:1;filter:none;transform:translate(-50%,-50%) scale(1);animation:fg-cue-breathe 2.4s ease-in-out .8s infinite}
+#fiveg .fg-cue.on::after{animation:fg-cue-ring 2.4s ease-out .8s infinite}
+#fiveg .fg-cue.off{opacity:0;filter:blur(3px);transform:translate(-50%,-50%) scale(.7);transition-duration:.28s,.3s,.28s;animation:none}
+#fiveg .fg-cue-dot{display:block;flex:none;width:10px;height:10px;border-radius:50%;background:radial-gradient(circle,#fff 0,#FFF3DC 32%,#FFB54A 66%,rgba(255,133,0,0) 100%);box-shadow:0 0 8px 2px rgba(255,176,80,.75)}
+#fiveg .fg-cue b{font:700 .8125rem/1 var(--f-text);letter-spacing:.01em;color:#fff;text-shadow:0 1px 6px rgba(0,10,24,.5)}
+#fiveg .fg-cue-arr{display:block;flex:none;width:19px;height:13px;color:#FFD9A0;overflow:visible}
+#fiveg .fg-cue.on .fg-cue-arr g{animation:fg-cue-go 2.4s ease-in-out .8s infinite}
+@keyframes fg-cue-breathe{0%,100%{transform:translate(-50%,-50%) scale(1)}50%{transform:translate(-50%,-50%) scale(1.06)}}
+@keyframes fg-cue-ring{0%{opacity:.9;box-shadow:0 0 0 0 rgba(255,214,150,.55)}70%,100%{opacity:0;box-shadow:0 0 0 9px rgba(255,214,150,0)}}
+@keyframes fg-cue-go{0%,100%{transform:translateX(-1px)}50%{transform:translateX(2.5px)}}
+@media (prefers-reduced-motion:reduce){#fiveg .fg-cue.on,#fiveg .fg-cue.on::after,#fiveg .fg-cue.on .fg-cue-arr g{animation:none}}
