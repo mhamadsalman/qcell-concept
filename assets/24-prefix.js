@@ -116,7 +116,7 @@
       try { x2 = c2.getContext('2d', { willReadFrequently: true }); } catch (e) { /* */ }
       if (!x2) return pts;
       x2.fillStyle = '#000'; x2.fillRect(0, 0, cw, ch); x2.fillStyle = '#fff'; x2.textAlign = 'center'; x2.textBaseline = 'alphabetic';
-      x2.font = '800 330px "Bricolage Grotesque","Arial Black","Segoe UI",system-ui,sans-serif';
+      x2.font = '800 330px "Satoshi","Arial Black","Segoe UI",system-ui,sans-serif';
       try { x2.letterSpacing = '6px'; } catch (e) { /* */ }
       var mt = x2.measureText('83'), asc = mt.actualBoundingBoxAscent || 240, desc = mt.actualBoundingBoxDescent || 0;
       x2.fillText('83', cw / 2, ch / 2 + (asc - desc) / 2);
@@ -235,7 +235,7 @@
     if (!boot()) { sec.classList.add('px-nogl'); return; }
     cv.addEventListener('webglcontextlost', function (e) { e.preventDefault(); NB = 0; }, false);
     cv.addEventListener('webglcontextrestored', function () { try { boot(); } catch (e) { /* */ } }, false);
-    if (d.fonts && d.fonts.load) { try { d.fonts.load('800 100px "Bricolage Grotesque"', '83').then(function () { if (gl) fill(); }, function () { }); } catch (e) { /* */ } }
+    if (d.fonts && d.fonts.load) { try { d.fonts.load('800 100px "Satoshi"', '83').then(function () { if (gl) fill(); }, function () { }); } catch (e) { /* */ } }
     if (W.ResizeObserver) { try { new ResizeObserver(layout).observe(scene); } catch (e) { /* */ } } else W.addEventListener('resize', layout);
     layout();
     if (calm) return;
