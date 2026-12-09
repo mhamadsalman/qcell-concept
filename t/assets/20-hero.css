@@ -1,19 +1,29 @@
 /* 20-hero.css - THE ORB, a lit 3D scene since 1206a (prefix: hero-). The first paint is this file alone: the night ground, nothing else.
    The canvas, the words and the proof line come in over it; the scroll (20-hero.js) only ever sets transform and opacity. */
 .hero{background:#021E33}
+/* 1209 ONE PAGE: the hero is the normal top of the page, not a pinned stop. 88svh, so the 5G section peeks in under it on the first screen. */
+#top.hero{position:relative;height:88vh;height:88svh;min-height:520px}
+#top .pin-stage{position:relative;top:auto;height:100%}
+#top .pin-safe{height:100%}
+#top .dl-melt-b{display:none}
+/* THE SEAM: the hero's foot fades into 5G's own night (#02131F, its ground at 50vh in 30-fiveg.css). 30-fiveg.css still overlaps the old
+   pinned intro by -50svh; that would lay the 5G head over these words, so on this pair the overlap is cancelled and the 5G top is backed
+   by the same night (its ground starts clear). Move these two lines into 30-fiveg.css when that file is next touched. */
+#top.hero+#fiveg.fg-sec{margin-top:0;padding-top:clamp(22px,3vw,48px);background-color:#02131F}   /* + its head peeks in on the first screen */
+#top.hero+#fiveg .fg-head>.eyebrow,#top.hero+#fiveg .fg-title{opacity:1;transform:none}   /* 1209b: the peek is seen at once - the reveal's -10% bottom band held it at 0 on the first screen */
+.hero-fade{position:absolute;left:0;right:0;bottom:-1px;height:36%;background:linear-gradient(180deg,rgba(2,19,31,0) 0,rgba(2,19,31,.42) 40%,rgba(2,19,31,.86) 74%,#02131F 100%);pointer-events:none}
 .hero-stage{background:radial-gradient(120% 70% at 50% 36%,rgba(11,79,134,.42) 0,rgba(11,79,134,0) 62%),linear-gradient(180deg,#021E33 0%,#032B49 58%,#053961 100%)}
 .hero-cv{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .35s linear;pointer-events:none}
 .hero-cv.hero-live{opacity:1}
 .hero-fb{position:absolute;left:0;top:0;width:10px;height:10px;display:none;will-change:transform;pointer-events:none}
 .hero-nogl .hero-fb{display:block}
 .hero-nogl .hero-cv{display:none}
-.hero-end{position:absolute;inset:0;background:radial-gradient(60% 40% at 50% 34%,rgba(250,141,37,.3),rgba(250,141,37,0) 70%),linear-gradient(180deg,#021E33,#053961);opacity:0;will-change:opacity;pointer-events:none}
 .hero-orbcv{display:block;width:100%;height:100%}
 
 /* ---- the words: phone = the bottom of the screen, under the orb ---- */
 .hero-safe{pointer-events:none}
 .hero-words{position:absolute;z-index:0;left:0;right:0;bottom:0;padding:0 var(--pad) calc(22px + var(--safe-b));display:grid;gap:16px}
-.hero-scrim{position:absolute;z-index:-1;left:0;right:0;top:-64px;bottom:0;background:linear-gradient(180deg,rgba(3,40,68,0) 0,rgba(3,40,68,.74) 64px,rgba(4,46,78,.84) 100%);will-change:opacity}
+.hero-scrim{position:absolute;z-index:-1;left:0;right:0;top:-64px;bottom:0;background:linear-gradient(180deg,rgba(3,40,68,0) 0,rgba(3,40,68,.74) 64px,rgba(3,34,58,.84) 62%,#02131F 100%)}
 .hero-g1,.hero-g2{display:grid;justify-items:start;will-change:transform,opacity}
 .hero-g1{gap:14px}
 .hero-g2{gap:20px}
@@ -24,24 +34,23 @@
 .hero-cta .btn{min-height:54px;padding-inline:1.35em}
 .hero-cta2{display:none}
 .hero-cta .btn-ghost{border-color:rgba(255,255,255,.34);background:rgba(2,30,51,.35)}
-.hero-gone .hero-words{visibility:hidden}
 
-/* the entrance: pure CSS, so the words never wait for a script. Readable by 1.5 s. */
-.hero-w{animation:hero-in .95s var(--e-out) both}
-.hero-w1{animation-delay:.3s}.hero-w2{animation-delay:.42s}.hero-w3{animation-delay:.54s}.hero-w4{animation-delay:.7s}.hero-w5{animation-delay:.82s}
+/* the entrance: pure CSS, so the words never wait for a script. 1209: the whole intro reads in ~1 s. */
+.hero-w{animation:hero-in .72s var(--e-out) both}
+.hero-w1{animation-delay:.06s}.hero-w2{animation-delay:.14s}.hero-w3{animation-delay:.24s}.hero-w4{animation-delay:.34s}.hero-w5{animation-delay:.42s}
 @keyframes hero-in{from{opacity:0;transform:translate3d(0,26px,0)}to{opacity:1;transform:none}}
 .is-still .hero-w{animation:none}
 
-/* THE SCROLL CUE (1206a): a column of dots with one lamp falling through it like a signal + "Scroll" in small caps.
-   It arrives 1.5 s after load and leaves for good on the first move (.hero-moved, set by 20-hero.js). The intro now ends on drifting lamps and hands the screen to the next section. */
-.hero-scroll{margin-left:auto;display:inline-flex;align-items:center;gap:11px;padding:2px 4px 2px 0;opacity:0;animation:hero-cue-in .9s var(--e-out) 1.5s forwards;pointer-events:none}
+/* THE SCROLL CUE (1206a): a column of dots with one lamp falling through it like a signal + "Scroll" in small caps. 1209: it arrives as
+   the intro settles (.hero-cue, ~1.1 s, set by 20-hero.js), fades while the page is scrolled (.hero-moved) and comes back at the top. */
+.hero-scroll{margin-left:auto;display:inline-flex;align-items:center;gap:11px;padding:2px 4px 2px 0;opacity:0;transform:translate3d(0,-8px,0);transition:opacity .8s var(--e-out),transform .8s var(--e-out);pointer-events:none}
 .hero-scroll b{font:600 .7rem/1 var(--f-text);letter-spacing:.34em;text-transform:uppercase;color:rgba(255,255,255,.82)}
 .hero-scroll i{position:relative;display:block;width:7px;height:45px;background:radial-gradient(circle,rgba(255,196,128,.55) 0 1.5px,rgba(255,196,128,0) 2.1px) 50% 0/7px 9px repeat-y}
 .hero-scroll i::after{content:"";position:absolute;left:0;top:0;width:7px;height:7px;border-radius:50%;background:var(--lamp);box-shadow:var(--lamp-glow);animation:hero-fall 1.7s cubic-bezier(.5,0,.6,1) infinite}
-@keyframes hero-cue-in{from{opacity:0;transform:translate3d(0,-8px,0)}to{opacity:1;transform:none}}
 @keyframes hero-fall{0%{transform:translate3d(0,-3px,0);opacity:0}16%{opacity:1}78%{opacity:1}100%{transform:translate3d(0,39px,0);opacity:0}}
-.hero-moved .hero-words .hero-scroll{animation:none;opacity:0}
-.is-still .hero-scroll{animation:none;opacity:1}
+.hero-cue .hero-scroll{opacity:1;transform:none}
+.hero-cue.hero-moved .hero-scroll{opacity:0;transition-duration:.3s}
+.is-still .hero-scroll{opacity:1;transform:none;transition:none}
 
 
 /* ---- 1440: words left, the orb large on the right ---- */
@@ -67,5 +76,5 @@
 }
 @media (prefers-reduced-motion:reduce){
   .hero-scroll i::after{animation:none;opacity:1}
-  .hero-scroll{animation:none;opacity:1}
+  .hero-scroll{opacity:1;transform:none;transition:none}
 }

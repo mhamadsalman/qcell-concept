@@ -411,7 +411,7 @@
    clockwise round the ring, light pulses running the current, a sparse dust around it. The Q's tail streams out at half past four; the handle is
    the logo's dot-globe in the same lamps. Lit up to the picked bundle, faint after it; a landing bursts lamps out of the handle. A soft deep-navy
    glow sits behind the band (32-bundles.css, .bd-plate) so the white-gold reads exactly as it does on navy. WebGL, every position computed in the
-   vertex shader, DPR <= 3, paused off-screen (QC.loop), one still frame under reduced motion / #still; no WebGL = the dial still works, no ring. */
+   vertex shader, DPR <= 2, paused off-screen (QC.loop), one still frame under reduced motion / #still; no WebGL = the dial still works, no ring. */
 (function (W) {
   'use strict';
   var d = document, sec = d.getElementById('bundles'), QC = W.QC; if (!sec || !QC) return;
@@ -454,10 +454,15 @@
       '  float yw=T*.55,cy=cos(yw),sy=sin(yw);g=vec3(g.x*cy-g.z*sy,g.y,g.x*sy+g.z*cy);float ct=cos(.38),st=sin(.38);g=vec3(g.x,g.y*ct-g.z*st,g.y*st+g.z*ct);',
       '  float gR=uGR*(1.+.04*sin(T*2.6)+.12*bst);p=at(uHead,uR)+vec2(g.x,g.y)*gR;z=.05+(1.-(g.z+1.)*.5)*.25;',
       '  lit=(.55+.45*(g.z+1.)*.5)*(1.+bst*1.2)*step(-.3,g.z)*1.3;vC=mix(uC2,vC,.35);big=0.;sz=1.7;',
-      ' }else{',                                                         // THE BURST: lamps flung out of the handle when a bundle lands
+      ' }else if(rib>-4.5){',                                            // THE BURST: lamps flung out of the handle when a bundle lands
       '  float a=h(s)*TAU,sp=.08+.3*h(s+1.),L=.45+.6*h(s+2.),age=uLand;float k=1.-exp(-age*4.);',
       '  vec2 dv=vec2(cos(a),sin(a));dv+=at(uHead+1.5708*uDir,1.)*.7*h(s+5.);',
       '  p=at(uHead,uR)+dv*sp*k*uR;z=(h(s+3.)-.5)*.5;lit=age<L?pow(1.-age/L,1.3)*1.6:0.;',
+      ' }else{',                                                         // 1209a THE INSIDE: the same lamps, few, drifting slowly in the black disc
+      '  float sp=.55+.9*h(s+9.),a0=u*TAU+T*.018*(h(s+4.)-.4),rr=sqrt(v)*.8;',
+      '  p=(vec2(cos(a0),sin(a0))*rr+vec2(sin(T*.07*sp+s),cos(T*.055*sp+s*1.3))*.06)*uR;',
+      '  float rn=length(p)/uR;z=.6-h(s+2.)*1.2;big=step(.86,h(s+6.));',
+      '  lit=(1.-smoothstep(.66,.9,rn))*(.72+.28*sin(T*.6*sp+s*3.))*mix(.7,1.,smoothstep(.15,.6,rn))*2.6;dust=1.;',
       ' }',
       ' float ps=1.55/(2.7-z);p*=1.+(ps-.574)*.06;',
       ' gl_Position=vec4(p,0.,1.);',
@@ -477,13 +482,14 @@
     try { gl.attachShader(pr, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(pr); if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(pr)); } catch (e) { if (W.console) console.warn('bundles ring', e); return; }
     gl.useProgram(pr);
     function rnd(n) { var x = M.sin(n * 127.1 + 311.7) * 43758.5453; return x - M.floor(x); }
-    var RIBS = 5, PER = phone ? 1500 : 2000, DUST = phone ? 420 : 640, TAIL = phone ? 340 : 460, GLOBE = 110, BURST = 170;
-    var N = RIBS * PER + DUST + TAIL + GLOBE + BURST, data = new Float32Array(N * 4), k = 0, i, r;
+    var RIBS = 5, PER = phone ? 1500 : 2000, DUST = phone ? 420 : 640, TAIL = phone ? 340 : 460, GLOBE = 110, BURST = 170, IN = phone ? 110 : 150;
+    var N = RIBS * PER + DUST + TAIL + GLOBE + BURST + IN, data = new Float32Array(N * 4), k = 0, i, r;
     for (r = 0; r < RIBS; r++) for (i = 0; i < PER; i++) { var sd = 11 + r * 9973 + i * 1.7; data[k++] = rnd(sd); data[k++] = (M.floor(rnd(sd + 1) * 9) / 4 - 1) + (rnd(sd + 2) - .5) * .06; data[k++] = r; data[k++] = rnd(sd + 3) * 100; }
     for (i = 0; i < DUST; i++) { data[k++] = rnd(700 + i); data[k++] = rnd(1700 + i); data[k++] = -1; data[k++] = rnd(2700 + i) * 100; }
     for (i = 0; i < TAIL; i++) { data[k++] = rnd(3700 + i); data[k++] = (rnd(4700 + i) + rnd(4900 + i)) / 2; data[k++] = -2; data[k++] = rnd(5700 + i) * 100; }
     for (i = 0; i < GLOBE; i++) { data[k++] = i / GLOBE; data[k++] = 0; data[k++] = -3; data[k++] = rnd(6700 + i) * 100; }
     for (i = 0; i < BURST; i++) { data[k++] = 0; data[k++] = 0; data[k++] = -4; data[k++] = rnd(7700 + i) * 100; }
+    for (i = 0; i < IN; i++) { data[k++] = rnd(8700 + i); data[k++] = rnd(9700 + i); data[k++] = -5; data[k++] = rnd(10700 + i) * 100; }   // 1209a: the floating dots inside the ring, same draw call
     var buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW);
     var aP = gl.getAttribLocation(pr, 'aP'); gl.enableVertexAttribArray(aP); gl.vertexAttribPointer(aP, 4, gl.FLOAT, false, 0, 0);
     var U = {}; ['uT', 'uDpr', 'uPh', 'uRun', 'uA0', 'uA1', 'uHead', 'uLand', 'uDir', 'uAct', 'uR', 'uGR', 'uC1', 'uC2', 'uC3'].forEach(function (n) { U[n] = gl.getUniformLocation(pr, n); });
@@ -491,7 +497,7 @@
     gl.uniform3f(U.uC1, .42, .72, 1); gl.uniform3f(U.uC2, 1, .95, .86); gl.uniform3f(U.uC3, 1, .56, .16);   // the streams' gold palette: pale blue, white-hot cream, warm gold
     gl.uniform1f(U.uR, .725); gl.uniform1f(U.uGR, .064 / 1.2 * 2);
     var dpr = 1, S = 0, lt = 0, T = 0, ph = 0, pAng = null, sv = 0, land = 0, landAt = -99;
-    function size() { var w = cv.offsetWidth; if (!w) return; dpr = M.min(W.devicePixelRatio || 1, 3); S = w; var px = M.round(S * dpr); if (cv.width !== px) { cv.width = cv.height = px; } gl.viewport(0, 0, px, px); gl.uniform1f(U.uDpr, dpr); }   // offsetWidth: the layout size, never the reveal's scale
+    function size() { var w = cv.offsetWidth; if (!w) return; dpr = M.min(W.devicePixelRatio || 1, 2); S = w; var px = M.round(S * dpr); if (cv.width !== px) { cv.width = cv.height = px; } gl.viewport(0, 0, px, px); gl.uniform1f(U.uDpr, dpr); }   // offsetWidth: the layout size, never the reveal's scale
     size(); W.addEventListener('resize', function () { size(); if (calm) draw(performance.now()); });
     function draw(now) {
       if (!S) { size(); if (!S) return; }

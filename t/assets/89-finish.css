@@ -36,7 +36,7 @@
 .ftr-end b{font-weight:600}
 
 /* ---- light that drifts on the orange (two painted orbs: transform only, paused off screen by .offscr) ---- */
-.bd-sky::before,.bd-sky::after{content:"";position:absolute;border-radius:50%;pointer-events:none;will-change:transform}
+.bd-sky::before,.bd-sky::after{content:"";position:absolute;border-radius:50%;pointer-events:none}
 .bd-sky::before{left:-18%;top:6%;width:min(92vw,620px);aspect-ratio:1;background:radial-gradient(closest-side,rgba(255,224,150,.5),rgba(255,214,120,.2) 46%,rgba(255,203,0,0) 100%);animation:lx-drift-a 26s ease-in-out infinite alternate}
 .bd-sky::after{right:-26%;top:44%;width:min(104vw,700px);aspect-ratio:1;background:radial-gradient(closest-side,rgba(190,44,4,.46),rgba(196,48,6,.2) 50%,rgba(196,48,6,0) 100%);animation:lx-drift-b 32s ease-in-out infinite alternate}
 @keyframes lx-drift-a{from{transform:translate3d(0,0,0) scale(1)}to{transform:translate3d(34%,22%,0) scale(1.18)}}
@@ -161,3 +161,5 @@
 :is(#home,#qpower,#devices,#shops)>.dl-melt-t{height:200px}
 /* 1208g the ticker band had a solid ground and an orange rim line (line 16): now it melts in and out over the warm field, no edge */
 #doors .mq{box-shadow:none;background:linear-gradient(180deg,rgba(3,26,44,0) 0%,rgba(3,26,44,.16) 22%,rgba(3,26,44,.34) 50%,rgba(3,26,44,.16) 78%,rgba(3,26,44,0) 100%)}
+/* 1209 COOL: a section more than ~320 px off screen (.offscr, core.js) drops its will-change layers - GPU memory is heat on a phone */
+.offscr *,.offscr *::before,.offscr *::after{will-change:auto!important}

@@ -1,13 +1,13 @@
 /* 24-prefix.js - THE 83, one compact screen (1207). His words 2026-12-07: «no need for this to take a full page - optimising ... I want it
    smaller and like the intro animations, exactly the same. Steal the ground of N2 and the font of N1» · «signature is particles».
-   (1) The numeral in LAMP BEADS (raw WebGL, no library): the 83 is drawn once in the site's display face on a 2D canvas and sampled on a
-       hex grid (a bead is bigger where the stroke is thick); each bead is shaded with the intro's own fragment shader (20-hero.js FS:
-       a glass sphere, white-hot heart, orange body, small highlight, added halo, depth of field). The beads swirl in from out of focus
-       and assemble when the section enters (a clock, never scrubbed), then breathe; a wave of light crosses them; a finger or the mouse
-       pushes them aside and heats them white. The ground is N2's: a dot-grid floor in perspective, its dots lit under the numeral
-       (with the beads mirrored on it), and a faint dot wall behind. Loose lamps float in depth and dust rises from the floor.
-       60 fps budget: ~500 quads + one full-screen pass on a ~390 x 260 canvas, DPR <= 2, drawn only on screen (QC.loop);
-       reduced motion / #still = one assembled frame. Test hooks: window.__pxAsm = 0..1 holds the assembly; window.__pxScene().
+   (1) THE 83 IN LIT LAMPS (1209, his words: «the dots are so basic ... make a new one with our new dot system - way more premium»): the
+       numeral is sampled once in the display face on a hex grid; every point is a lamp = a pre-rendered sprite (warm-white core, brand-orange
+       body, soft halo; size and brightness by stroke thickness and depth), added light on ONE 2D canvas. When the section enters, the lamps
+       STREAM in (QStreams' silk: the 8 from the left, the 3 from the right, each head with a fading trail) and land with a flash; then the
+       numeral lives: a slow breath, a wave of light, rare sparks, a faint drift. A dim ambient stream flows behind; a few out-of-focus lamps
+       give depth; a soft orange bloom and a pool of light on a dark ground sit under it (pre-painted once). No floor grid, no reflection.
+       PERF: drawImage only (no shadowBlur, no gradients per frame, no allocations per frame), DPR <= 2, drawn only on screen (QC.loop),
+       60 fps while the stream flies, 30 fps once it rests; reduced motion / #still = the final frame, drawn once. Test: ?pxt=1.2 freezes the clock.
    (2) "See your new number": a local tool. The number never leaves the page: no form, no fetch, no storage.
    THE RULE (QCell's campaign art + PURA's national plan, live since 4 September 2026): old 3XX XXXX -> 83 3XX XXXX, old 5XX XXXX -> 83 5XX XXXX. */
 (function (W) {
@@ -24,92 +24,44 @@
     W.QSound.define('px-conf', function (k, t) { for (var i = 0; i < 7; i++) k.bell(t + i * .055 + k.rnd() * .03, 1800 + k.rnd() * 2400, .05, .35, k.rnd() * 1.4 - .7); });
   }
 
-  /* ================= 1. the 83 in lamp beads ================= */
-  var M = Math, BVS = 'attribute vec2 aP;void main(){gl_Position=vec4(aP,0.0,1.0);}';
-  var BFS = [
-    '#ifdef GL_FRAGMENT_PRECISION_HIGH', 'precision highp float;', '#else', 'precision mediump float;', '#endif',
-    'uniform vec2 uRes,uC,uTilt;uniform float uS,uYf,uAy,uT,uLit,uPK,uG;',
-    'void main(){',
-    ' vec2 xy=gl_FragCoord.xy;vec2 sp=xy/uRes;vec2 p=(xy-uC)/uS;',
-    ' vec3 col=vec3(0.0157,0.102,0.180);',                                               // = the section ground #041A2E: no edge
-    ' float m=smoothstep(0.0,0.2,sp.y)*smoothstep(1.0,0.84,sp.y)*smoothstep(0.0,0.12,sp.x)*smoothstep(1.0,0.88,sp.x);',
-    ' float q2=p.x*p.x/1.6+p.y*p.y/(uAy*uAy*1.5);',
-    ' vec3 aura=vec3(exp(-q2*0.6),exp(-q2*1.1),exp(-q2*2.2));',                          // the intro's volume light: red travels furthest
-    ' vec3 add=vec3(0.80,0.33,0.09)*aura*0.34*uLit+vec3(0.72,0.21,0.02)*exp(-q2*3.0)*0.16*uLit+vec3(0.02,0.10,0.21)*exp(-q2*0.25)*0.55;',
-    ' float fy=uYf-p.y;',
-    ' if(fy<0.0){',                                                                      // the wall behind: a faint dot grid, lit near the beads
-    '  vec2 gp=(p-uTilt*vec2(0.02,0.015))*uG;float d1=smoothstep(0.17,0.07,length(fract(gp)-0.5));',
-    '  float nr=exp(-q2*0.8);add+=vec3(1.0,0.55,0.2)*d1*(0.035+0.42*nr*nr*uLit*(1.0+0.5*uPK));',
-    ' }else{',                                                                           // the ground: a dot grid in perspective, lit under the 83
-    '  float z=0.34/(fy+0.035);float ff=smoothstep(1.15,0.3,fy);vec2 fc=vec2((p.x-uTilt.x*0.05)*z*7.5,z*7.5+uT*0.12);',
-    '  float d2=smoothstep(0.24,0.1,length(fract(fc)-0.5))*smoothstep(0.015,0.16,fy);',
-    '  float lr=exp(-p.x*p.x*0.8)*exp(-fy*1.5)*uLit*ff*(1.0+0.6*uPK);',
-    '  add+=vec3(1.0,0.5,0.1)*(d2*(0.05*ff+1.0*lr)+lr*0.16)+vec3(1.0,0.85,0.6)*d2*lr*lr*0.5;',
-    '  add+=vec3(1.0,0.5,0.14)*exp(-fy*30.0)*0.07*exp(-p.x*p.x*0.4)*uLit;',
-    ' }',
-    ' col+=add*m;',
-    ' col+=(fract(sin(dot(xy+fract(uT*0.37)*vec2(71.0,113.0),vec2(12.9898,78.233)))*43758.5453)-0.5)*0.03*m;',   // the intro's live grain
-    ' gl_FragColor=vec4(col,1.0);',
-    '}'].join('\n');
-  var VS = [
-    'attribute vec3 aHome;attribute vec2 aCorner;attribute vec3 aR;attribute vec3 aScat;',
-    'uniform vec2 uRes,uC,uPtr,uTilt;uniform float uS,uT,uAsm,uMir,uYf,uPK,uWave,uBase,uMaxR;',
-    'varying vec2 vUv;varying vec3 vCol;varying float vA,vHalo,vAa,vL,vBlur,vHot;',
-    'void main(){',
-    ' float seed=aR.x,wt=aR.y,kind=aR.z;vec3 p;float a,hot,halo,s;vec3 col;',
-    ' if(kind<0.5){',                                                                    // a bead of the numeral
-    '  float t=clamp(uAsm*1.7-seed*0.7,0.0,1.0);float e=1.0-pow(1.0-t,4.0);',
-    '  vec3 h=aHome;vec2 dv=h.xy-uPtr;float pk=uPK*exp(-dot(dv,dv)/0.05);',            // the finger pushes the beads aside and heats them
-    '  h.xy+=normalize(dv+vec2(0.0001))*pk*0.09;h.z+=pk*0.45;',
-    '  p=mix(aScat,h,e);float sw=(1.0-e)*2.4;float cs=cos(sw),sn=sin(sw);p.xy=vec2(p.x*cs-p.y*sn,p.x*sn+p.y*cs);',   // they swirl in, as in the intro
-    '  float br=sin(uT*1.15+seed*40.0);float wv=exp(-pow((h.x-uWave)*2.4,2.0));',
-    '  s=wt*(1.0+0.07*br+0.22*wv+0.3*pk)*mix(0.35,1.0,e);',
-    '  hot=clamp(smoothstep(0.45,1.0,wt)*0.42+0.06*br+0.4*wv+0.7*pk,0.0,0.8);',                // 1208a: ONE ORANGE - a warm core only, never white
-    '  col=mix(vec3(0.91,0.29,0.024),vec3(1.0,0.455,0.0),wt);halo=0.09+0.16*wt+0.3*wv+0.4*pk;',  // body rgb(255,116,0), edge rgb(232,74,6) = the 5G chip
-    '  a=step(0.01,wt)*smoothstep(0.0,0.25,t);',
-    ' }else if(kind<1.5){',                                                              // loose lamps in depth
-    '  p=aHome+vec3(sin(uT*0.21+seed*30.0)*0.07,sin(uT*0.17+seed*17.0)*0.06,0.0);',
-    '  s=wt;hot=0.35;halo=0.25;col=vec3(1.0,0.58,0.16);a=0.55*clamp(uAsm*1.5,0.0,1.0)*(0.75+0.25*sin(uT*0.8+seed*40.0));',
-    ' }else{',                                                                           // dust rising off the floor
-    '  float cyc=fract(uT*(0.04+0.05*seed)+seed*7.0);',
-    '  p=vec3(aHome.x+sin(uT*0.4+seed*20.0)*0.06,uYf+cyc*2.3,aHome.z);',
-    '  s=wt;hot=0.5;halo=0.3;col=vec3(1.0,0.62,0.2);a=0.6*sin(cyc*3.14159)*clamp(uAsm*1.5,0.0,1.0);',
-    ' }',
-    ' if(uMir>0.5){if(kind>0.5){gl_Position=vec4(2.0,2.0,2.0,1.0);return;}p.y=2.0*uYf-p.y;a*=0.36*exp(-(uYf-p.y)*2.0);halo*=0.7;}',   // the beads mirrored on the floor
-    ' float ca=cos(uTilt.x*0.3),sa=sin(uTilt.x*0.3);p.xz=vec2(p.x*ca+p.z*sa,-p.x*sa+p.z*ca);',
-    ' float cb=cos(uTilt.y*0.18),sb=sin(uTilt.y*0.18);p.yz=vec2(p.y*cb-p.z*sb,p.y*sb+p.z*cb);',
-    ' float depth=4.0-p.z;if(depth<0.4){gl_Position=vec4(2.0,2.0,2.0,1.0);return;}',
-    ' float f=4.0/depth;vec2 sp=uC+uS*p.xy*f;',
-    ' float r=uBase*s*uS*f;float coc=0.075*uS*abs(f-1.0);',                             // depth of field: off the focus plane a bead grows soft
-    ' float rr=min(sqrt(r*r+coc*coc),uMaxR);float r1=max(rr,0.9);',
-    ' a*=pow(min(r/r1,1.0),1.1);vBlur=clamp(coc/r1,0.0,1.0);if(uMir>0.5)vBlur=max(vBlur,0.5);',
-    ' vUv=aCorner*2.3;vL=0.0;vAa=1.0/r1;vCol=col;vA=a;vHalo=halo*(1.0-0.6*vBlur);vHot=hot;',
-    ' gl_Position=vec4((sp+aCorner*r1*2.3)/uRes*2.0-1.0,0.0,1.0);',
-    '}'].join('\n');
-  var FS = [                                                                              // = the intro's bead (20-hero.js FS), unchanged
-    'precision mediump float;',
-    'varying vec2 vUv;varying vec3 vCol;varying float vA,vHalo,vAa,vL,vBlur,vHot;',
-    'void main(){',
-    ' float dy=max(abs(vUv.y)-vL,0.0);float dd=length(vec2(vUv.x,dy));',
-    ' float ed=max(vAa,vBlur*0.55);',
-    ' float disc=1.0-smoothstep(1.0-ed,1.0+vAa,dd);',
-    ' float z=sqrt(max(0.0,1.0-dd*dd));float sharp=1.0-vBlur;',
-    ' vec3 c=vCol*(0.70+0.30*z);',
-    ' c=mix(c,vec3(1.0,0.66,0.16),clamp(vHot*(exp(-dd*dd*2.4)*sharp+0.4*vBlur),0.0,1.0));',     // 1208a: the hot core is warm amber (the 5G chip's top), not white
-    ' vec3 n=vec3(vUv.x,dy,z);',
-    ' c+=pow(max(dot(n,vec3(-0.42,0.52,0.74)),0.0),20.0)*0.3*sharp*step(dd,1.0);',
-    ' float hh=clamp(1.0-(dd-0.5)/1.8,0.0,1.0);float halo=hh*hh*hh*vHalo;',
-    ' float a=disc*vA*(1.0-0.85*clamp(abs(vUv.y)/(vL+1.0),0.0,1.0)*step(0.02,vL));',
-    ' gl_FragColor=vec4(c*a+vCol*vec3(1.0,0.74,0.42)*halo*vA,a);',
-    '}'].join('\n');
+  /* ================= 1. the 83 in lit lamps (2D canvas, pre-rendered sprites) ================= */
+  var M = Math;
   function rng(s) { var a = s >>> 0; return function () { a = a + 0x6D2B79F5 | 0; var t = M.imul(a ^ a >>> 15, 1 | a); t = t + M.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+  /* a sprite = one radial gradient painted once into a small canvas; every frame only drawImage()s it (no shadowBlur, no per-frame gradients) */
+  function sprite(sz, stops) {
+    var c = d.createElement('canvas'), x = c.getContext('2d'), r = sz / 2, g;
+    c.width = c.height = sz; if (!x) return c;
+    g = x.createRadialGradient(r, r, 0, r, r, r);
+    for (var i = 0; i < stops.length; i += 2) g.addColorStop(stops[i], stops[i + 1]);
+    x.fillStyle = g; x.fillRect(0, 0, sz, sz); return c;
+  }
+  var SB = 0.2;                                                                          // the bead body = 20% of the sprite's radius; the rest is halo
+  function sprites() {
+    return {
+      lamp: sprite(96, [0, 'rgba(255,240,214,1)', .045, 'rgba(255,214,140,1)', .1, 'rgba(255,152,40,1)', .16, 'rgba(255,116,0,1)', .2, 'rgba(214,66,6,.95)',
+        .215, 'rgba(232,74,6,.36)', .3, 'rgba(232,74,6,.16)', .5, 'rgba(210,60,6,.05)', 1, 'rgba(180,50,6,0)']),
+      deep: sprite(64, [0, 'rgba(255,150,50,1)', .1, 'rgba(250,104,10,1)', .19, 'rgba(196,52,6,.9)', .22, 'rgba(210,56,6,.26)', .4, 'rgba(190,50,6,.07)', 1, 'rgba(160,40,6,0)']),
+      glow: sprite(64, [0, 'rgba(255,110,14,.3)', .35, 'rgba(240,84,8,.13)', .7, 'rgba(200,56,6,.03)', 1, 'rgba(180,50,6,0)']),
+      core: sprite(64, [0, 'rgba(255,250,236,1)', .1, 'rgba(255,232,184,.9)', .22, 'rgba(255,170,70,.35)', .5, 'rgba(255,120,20,.08)', 1, 'rgba(255,110,10,0)']),
+      soft: sprite(64, [0, 'rgba(255,128,34,.55)', .5, 'rgba(250,110,24,.42)', .68, 'rgba(240,96,16,.16)', 1, 'rgba(230,86,10,0)'])
+    };
+  }
 
   QC.ready(function () {
-    var scene = $('.px-scene'), cv = $('.px-cv');
+    var scene = $('.px-scene'), cv = $('.px-cv'), cx2 = null;
     if (!scene || !cv) return;
-    var calm = QC.reduced || QC.still, gl = null, prog, bprog, U, BU, buf, ibuf, qbuf, NIDX = 0, NB = 0, F = 11;
-    var TG = { n: 0, g: 0.05, ay: 0.78 }, w = 1, h = 1, dpr = 1, cx = 0, cy = 0, S = 100, yf = -0.84;
-    /* the numeral, sampled once in the display face (the intro's method) */
+    try { cx2 = cv.getContext('2d', { alpha: false }); } catch (e) { /* */ }
+    if (!cx2) { sec.classList.add('px-nogl'); return; }
+    var TEST = /[?&]pxt=([\d.]+)/.exec(location.search), calm = (QC.reduced || QC.still) && !TEST;
+    var SP = sprites(), bloom = d.createElement('canvas'), bx = bloom.getContext('2d');
+    var N = 0, NA = 0, TG = { g: .05, ay: .78 }, w = 1, h = 1, dpr = 1, W2 = 1, H2 = 1, ox = 0, oy = 0, S = 100, END = 3;
+    /* per lamp (normalised, filled once): home, depth, thickness, phase, delay, which side it streams in from, the stream's own lane */
+    var nX, nY, nZ, nK, nP, nD, nSide, nLane, nLift;
+    /* per lamp (device px, at every layout): home, start, bend, size */
+    var hX, hY, sX, sY, cX, cY, rD;
+    /* the ambient stream: dim lamps flowing through the scene behind the numeral (QStreams' silk), + a few out-of-focus lamps (depth) */
+    var aU, aS, aY, aZ, aP, NB = 7, bX, bY, bR, bA;
+
     function sample(want) {
       var cw = 560, ch = 400, c2 = d.createElement('canvas'), x2 = null, pts = [];
       c2.width = cw; c2.height = ch;
@@ -117,16 +69,16 @@
       if (!x2) return pts;
       x2.fillStyle = '#000'; x2.fillRect(0, 0, cw, ch); x2.fillStyle = '#fff'; x2.textAlign = 'center'; x2.textBaseline = 'alphabetic';
       x2.font = '800 330px "Satoshi","Arial Black","Segoe UI",system-ui,sans-serif';
-      try { x2.letterSpacing = '6px'; } catch (e) { /* */ }
+      try { x2.letterSpacing = '10px'; } catch (e) { /* */ }
       var mt = x2.measureText('83'), asc = mt.actualBoundingBoxAscent || 240, desc = mt.actualBoundingBoxDescent || 0;
       x2.fillText('83', cw / 2, ch / 2 + (asc - desc) / 2);
       var im = x2.getImageData(0, 0, cw, ch).data, area = 0, x0 = cw, x1 = 0, y0 = ch, y1 = 0, x, y;
       var inside = function (px, py) { px = px | 0; py = py | 0; return px >= 0 && py >= 0 && px < cw && py < ch && im[(py * cw + px) * 4] > 127; };
       for (y = 0; y < ch; y += 2) for (x = 0; x < cw; x += 2) if (im[(y * cw + x) * 4] > 127) { area += 4; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
       if (area < 2000) return pts;
-      var gp = M.sqrt(area / (0.866 * want)), row = 0, DIR = [1, 0, 0.5, 0.866, -0.5, 0.866, -1, 0, -0.5, -0.866, 0.5, -0.866];
-      for (y = y0 - gp; y <= y1 + gp; y += gp * 0.866, row++) {
-        for (x = x0 - gp + (row % 2 ? gp * 0.5 : 0); x <= x1 + gp; x += gp) {
+      var gp = M.sqrt(area / (0.866 * want)), row = 0, DIR = [1, 0, .5, .866, -.5, .866, -1, 0, -.5, -.866, .5, -.866];
+      for (y = y0 - gp; y <= y1 + gp; y += gp * .866, row++) {
+        for (x = x0 - gp + (row % 2 ? gp * .5 : 0); x <= x1 + gp; x += gp) {
           if (!inside(x, y)) continue;
           var k = 0;
           for (var q = 0; q < 12; q += 2) { if (inside(x + DIR[q] * gp * 1.15, y + DIR[q + 1] * gp * 1.15)) k++; if (inside(x + DIR[q] * gp * 2.3, y + DIR[q + 1] * gp * 2.3)) k++; }
@@ -135,123 +87,138 @@
       }
       var half = (x1 - x0) / 2, mx0 = (x0 + x1) / 2, my0 = (y0 + y1) / 2;
       TG.g = gp / half; TG.ay = (y1 - y0) / 2 / half;
-      for (var i = 0; i < pts.length; i += 3) { pts[i] = (pts[i] - mx0) / half; pts[i + 1] = -(pts[i + 1] - my0) / half; }
+      for (var i = 0; i < pts.length; i += 3) { pts[i] = (pts[i] - mx0) / half; pts[i + 1] = (pts[i + 1] - my0) / half; }
       return pts;
     }
-    function compile(type, src) { var s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s) || 'shader'); return s; }
-    function link(vs, fs, attrs) {
-      var p = gl.createProgram(); gl.attachShader(p, compile(gl.VERTEX_SHADER, vs)); gl.attachShader(p, compile(gl.FRAGMENT_SHADER, fs));
-      for (var i = 0; i < attrs.length; i++) gl.bindAttribLocation(p, i, attrs[i]);
-      gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p) || 'link'); return p;
-    }
-    function unis(p, names) { var o = {}; for (var i = 0; i < names.length; i++) o[names[i]] = gl.getUniformLocation(p, names[i]); return o; }
+    function F(n) { return new Float32Array(n); }
     function fill() {
-      var r = rng(8383), pts = sample(QC.touch ? 720 : 900), n = pts.length / 3, nL = QC.touch ? 34 : 50, nD = QC.touch ? 26 : 40, i, c, o;
-      yf = -TG.ay - 0.07;
-      var order = []; for (i = 0; i < n; i++) order.push(i);
-      for (i = n - 1; i > 0; i--) { var j = (r() * (i + 1)) | 0, tmp = order[i]; order[i] = order[j]; order[j] = tmp; }
-      TG.n = n; NB = n + nL + nD;
-      var data = new Float32Array(NB * 4 * F), idx = new Uint16Array(NB * 6), CX = [-1, 1, 1, -1], CY = [-1, -1, 1, 1];
-      for (i = 0; i < NB; i++) {
-        var hx, hy, hz, sd = r(), wt, kind, sx = 0, sy = 0, sz = 0;
-        if (i < n) {
-          var q = order[i] * 3, kk = pts[q + 2];
-          hx = pts[q]; hy = pts[q + 1]; hz = (r() - 0.5) * 0.04 + (kk - 0.5) * 0.08; wt = 0.3 + 0.7 * M.pow(kk, 1.6); kind = 0;
-          var an = r() * 6.2832, rad = 0.9 + r() * 1.4; sx = M.cos(an) * rad * 1.3; sy = M.sin(an) * rad * 0.8; sz = 0.6 + r() * 1.9;
-        } else if (i < n + nL) {
-          var near = r() < 0.18; hz = near ? 1.4 + r() * 0.9 : -0.8 - r() * 2.6; hx = (r() * 2 - 1) * (near ? 1.5 : 2.4); hy = yf + 0.15 + r() * (TG.ay * 2 + 0.7); wt = near ? 0.35 : 0.4 + r() * 0.5; kind = 1;
-        } else { hx = (r() * 2 - 1) * 1.9; hy = yf; hz = -1.2 + r() * 1.8; wt = 0.18 + r() * 0.2; kind = 2; }
-        for (c = 0; c < 4; c++) {
-          o = (i * 4 + c) * F;
-          data[o] = hx; data[o + 1] = hy; data[o + 2] = hz; data[o + 3] = CX[c]; data[o + 4] = CY[c];
-          data[o + 5] = sd; data[o + 6] = wt; data[o + 7] = kind; data[o + 8] = sx; data[o + 9] = sy; data[o + 10] = sz;
-        }
-        o = i * 6; c = i * 4; idx[o] = c; idx[o + 1] = c + 1; idx[o + 2] = c + 2; idx[o + 3] = c; idx[o + 4] = c + 2; idx[o + 5] = c + 3;
+      var r = rng(8383), pts = sample(QC.touch ? 290 : 400), i, side;
+      N = pts.length / 3; if (!N) return;
+      nX = F(N); nY = F(N); nZ = F(N); nK = F(N); nP = F(N); nD = F(N); nSide = F(N); nLane = F(N); nLift = F(N);
+      hX = F(N); hY = F(N); sX = F(N); sY = F(N); cX = F(N); cY = F(N); rD = F(N);
+      END = 0;
+      for (i = 0; i < N; i++) {
+        nX[i] = pts[i * 3]; nY[i] = pts[i * 3 + 1]; nK[i] = pts[i * 3 + 2];
+        nZ[i] = r() * 2 - 1; nP[i] = r() * 6.2832;
+        nX[i] += (r() - .5) * TG.g * .22; nY[i] += (r() - .5) * TG.g * .22;          // a touch off the grid: hand-set lamps, not an LED sign
+        side = nX[i] < 0 ? -1 : 1; nSide[i] = side;                                    // the 8 streams in from the left, the 3 from the right
+        nLane[i] = (r() + r() + r()) / 3 - .5; nLift[i] = r() * 2 - 1;
+        /* the far end of each digit fills first: the stream runs through the near end to reach it */
+        var reach = (1 - side * nX[i]) / 2;                                            // 0 = at the entry edge .. 1 = far side
+        nD[i] = .12 + (1 - reach) * .95 + r() * .32 + (side > 0 ? .16 : 0);
+        if (nD[i] + 1.15 > END) END = nD[i] + 1.15;
       }
-      NIDX = NB * 6;
-      gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW);
-      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ibuf); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, idx, gl.STATIC_DRAW);
+      NA = QC.touch ? 34 : 54; aU = F(NA); aS = F(NA); aY = F(NA); aZ = F(NA); aP = F(NA);
+      for (i = 0; i < NA; i++) { aU[i] = r(); aS[i] = .018 + r() * .03; aY[i] = (r() + r() - 1) * .5; aZ[i] = r(); aP[i] = r() * 6.2832; }
+      bX = F(NB); bY = F(NB); bR = F(NB); bA = F(NB);
+      for (i = 0; i < NB; i++) { bX[i] = (i + .3 + r() * .4) / NB; bY[i] = r() < .5 ? .08 + r() * .22 : .7 + r() * .26; bR[i] = 16 + r() * 26; bA[i] = .06 + r() * .1; }
       layout();
     }
-    function boot() {
-      try {
-        var opt = { alpha: false, antialias: false, depth: false, stencil: false, premultipliedAlpha: true, powerPreference: 'high-performance' };
-        gl = cv.getContext('webgl', opt) || cv.getContext('experimental-webgl', opt);
-        if (!gl) return false;
-        prog = link(VS, FS, ['aHome', 'aCorner', 'aR', 'aScat']); bprog = link(BVS, BFS, ['aP']);
-        U = unis(prog, ['uRes', 'uC', 'uPtr', 'uTilt', 'uS', 'uT', 'uAsm', 'uMir', 'uYf', 'uPK', 'uWave', 'uBase', 'uMaxR']);
-        BU = unis(bprog, ['uRes', 'uC', 'uTilt', 'uS', 'uYf', 'uAy', 'uT', 'uLit', 'uPK', 'uG']);
-        buf = gl.createBuffer(); ibuf = gl.createBuffer();
-        qbuf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, qbuf); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
-        gl.disable(gl.DEPTH_TEST); gl.disable(gl.CULL_FACE); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
-        fill();
-        return true;
-      } catch (e) { gl = null; return false; }
+    function paintBloom() {
+      bloom.width = W2; bloom.height = H2; if (!bx) return;
+      var g, s = S * dpr, cy = oy, cxp = ox;
+      bx.clearRect(0, 0, W2, H2);
+      bx.save(); bx.translate(cxp, cy); bx.scale(1.25, .78);                             // the warm air around the numeral
+      g = bx.createRadialGradient(0, 0, 0, 0, 0, s * 1.5);
+      g.addColorStop(0, 'rgba(255,104,12,.2)'); g.addColorStop(.35, 'rgba(232,74,6,.1)'); g.addColorStop(.7, 'rgba(160,44,8,.035)'); g.addColorStop(1, 'rgba(120,30,6,0)');
+      bx.fillStyle = g; bx.fillRect(-s * 1.6, -s * 1.6, s * 3.2, s * 3.2); bx.restore();
+      var fy = cy + TG.ay * s + 10 * dpr;                                                // the pool of light the numeral throws on a dark ground
+      bx.save(); bx.translate(cxp, fy); bx.scale(1, .16);
+      g = bx.createRadialGradient(0, 0, 0, 0, 0, s * 1.3);
+      g.addColorStop(0, 'rgba(255,128,30,.34)'); g.addColorStop(.3, 'rgba(240,90,10,.14)'); g.addColorStop(1, 'rgba(200,60,6,0)');
+      bx.fillStyle = g; bx.fillRect(-s * 1.4, -s * 1.4, s * 2.8, s * 2.8); bx.restore();
+      g = bx.createLinearGradient(cxp - s * 1.25, 0, cxp + s * 1.25, 0);                // a hairline horizon where the light meets the ground
+      g.addColorStop(0, 'rgba(255,150,60,0)'); g.addColorStop(.5, 'rgba(255,170,90,.3)'); g.addColorStop(1, 'rgba(255,150,60,0)');
+      bx.fillStyle = g; bx.fillRect(cxp - s * 1.25, fy - .5 * dpr, s * 2.5, dpr);
     }
     function layout() {
-      w = scene.clientWidth || 1; h = scene.clientHeight || 1;
-      dpr = M.min(W.devicePixelRatio || 1, 2);
-      if (gl) { var W2 = M.round(w * dpr), H2 = M.round(h * dpr); if (cv.width !== W2 || cv.height !== H2) { cv.width = W2; cv.height = H2; gl.viewport(0, 0, W2, H2); } }
-      var numH = M.max(150, M.min(190, h * 0.64));                                   // the numeral: 150-190 px tall
-      S = numH / 2 / TG.ay; cx = w / 2; cy = M.max(10, h * 0.05) + numH / 2;
-      if (calm || !alive) draw(performance.now(), 0);
-    }
-    /* the motion: a clock assembles the 83 when the section enters (play-through), then it lives; the finger and the tilt move it */
-    var alive = false, t0 = 0, asm = calm ? 1 : 0, time = calm ? 3.0 : 0, pk = 0, pkT = 0, ptr = [9, 9], tilt = [0, 0], tiltT = [0, 0], tapAt = -9, chimed = calm, shown = false;
-    function draw(now, dt) {
-      if (!gl || !NB) return;
-      var dts = dt / 1000;
-      if (!calm) {
-        time += dts;
-        if (alive) asm = M.min(1, (now - t0) / 1900);
-        if (W.__pxAsm != null) asm = +W.__pxAsm;
-        if (asm > 0.85 && !chimed) { chimed = true; QC.sfx('px-conf', { gain: 0.5 }); }
-        var tap = M.max(0, time - tapAt), burst = M.exp(-tap * 2.2) * (1 - M.exp(-tap * 30)) * 1.3;
-        pk += ((pkT > 0 ? 1 : 0) - pk) * (1 - M.exp(-dts / 0.18)); pk = M.max(pk, burst);
-        tilt[0] += (tiltT[0] - tilt[0]) * (1 - M.exp(-dts / 0.4)); tilt[1] += (tiltT[1] - tilt[1]) * (1 - M.exp(-dts / 0.4));
+      w = scene.clientWidth || 1; h = scene.clientHeight || 1; dpr = M.min(W.devicePixelRatio || 1, 2);
+      W2 = M.round(w * dpr); H2 = M.round(h * dpr);
+      if (cv.width !== W2 || cv.height !== H2) { cv.width = W2; cv.height = H2; }
+      var numH = M.max(140, M.min(200, h * .66));
+      S = numH / 2 / TG.ay; ox = w / 2 * dpr; oy = (M.max(8, h * .04) + numH / 2) * dpr;
+      if (!N) return;
+      var s = S * dpr, gpx = TG.g * s, i, side, lane;
+      for (i = 0; i < N; i++) {
+        side = nSide[i]; lane = nLane[i];
+        hX[i] = ox + nX[i] * s; hY[i] = oy + nY[i] * s;
+        rD[i] = gpx * (.2 + .15 * nK[i]) * (1 + .24 * nZ[i]) / SB * 2;                // sprite size (device px): body by thickness and depth
+        /* the stream: enters low on its own side as a narrow silk band, swings wide, curls up into place */
+        sX[i] = side < 0 ? -24 * dpr : W2 + 24 * dpr; sY[i] = H2 * (side < 0 ? .78 : .2) + lane * 26 * dpr;
+        cX[i] = ox + side * (s * .35 + nLift[i] * s * .25); cY[i] = H2 * (side < 0 ? .98 : .02) + lane * 40 * dpr;
       }
-      var as = asm * asm * (3 - 2 * asm), ww = cv.width, hh = cv.height, gx = cx * dpr, gy = (h - cy) * dpr, gS = S * dpr;
-      var drx = calm ? 0 : M.sin(time * 0.21) * 0.25, dry = calm ? 0 : M.sin(time * 0.17 + 0.5) * 0.2;
-      var tx = tilt[0] + drx, ty = tilt[1] + dry, wave = calm ? -9 : ((time * 0.42) % 3.4) * 1.6 - 2.2;
-      gl.disable(gl.BLEND); gl.useProgram(bprog);
-      gl.bindBuffer(gl.ARRAY_BUFFER, qbuf); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
-      gl.disableVertexAttribArray(1); gl.disableVertexAttribArray(2); gl.disableVertexAttribArray(3);
-      gl.uniform2f(BU.uRes, ww, hh); gl.uniform2f(BU.uC, gx, gy); gl.uniform2f(BU.uTilt, tx, ty);
-      gl.uniform1f(BU.uS, gS); gl.uniform1f(BU.uYf, yf); gl.uniform1f(BU.uAy, TG.ay); gl.uniform1f(BU.uT, time);
-      gl.uniform1f(BU.uLit, as * (0.92 + 0.08 * M.sin(time * 0.9))); gl.uniform1f(BU.uPK, pk); gl.uniform1f(BU.uG, gS / (10 * dpr));
-      gl.drawArrays(gl.TRIANGLES, 0, 3);
-      gl.enable(gl.BLEND); gl.useProgram(prog);
-      gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ibuf);
-      gl.enableVertexAttribArray(1); gl.enableVertexAttribArray(2); gl.enableVertexAttribArray(3);
-      gl.vertexAttribPointer(0, 3, gl.FLOAT, false, F * 4, 0); gl.vertexAttribPointer(1, 2, gl.FLOAT, false, F * 4, 12);
-      gl.vertexAttribPointer(2, 3, gl.FLOAT, false, F * 4, 20); gl.vertexAttribPointer(3, 3, gl.FLOAT, false, F * 4, 32);
-      gl.uniform2f(U.uRes, ww, hh); gl.uniform2f(U.uC, gx, gy); gl.uniform2f(U.uPtr, ptr[0], ptr[1]); gl.uniform2f(U.uTilt, tx, ty);
-      gl.uniform1f(U.uS, gS); gl.uniform1f(U.uT, time); gl.uniform1f(U.uAsm, asm); gl.uniform1f(U.uYf, yf); gl.uniform1f(U.uPK, pk);
-      gl.uniform1f(U.uWave, wave); gl.uniform1f(U.uBase, 0.47 * TG.g); gl.uniform1f(U.uMaxR, 0.08 * M.min(ww, hh));
-      gl.uniform1f(U.uMir, 1); gl.drawElements(gl.TRIANGLES, NIDX, gl.UNSIGNED_SHORT, 0);
-      gl.uniform1f(U.uMir, 0); gl.drawElements(gl.TRIANGLES, NIDX, gl.UNSIGNED_SHORT, 0);
+      paintBloom();
+      if (calm || TEST || !alive) draw(performance.now(), 0, true);
+    }
+
+    var alive = !!TEST, t0 = 0, time = TEST ? +TEST[1] : 0, acc = 0, shown = false, chimed = calm || !!TEST;
+    function lamp(img, x, y, sz, a) { if (a < .01) return; cx2.globalAlpha = a > 1 ? 1 : a; cx2.drawImage(img, x - sz / 2, y - sz / 2, sz, sz); }
+    function draw(now, dt, force) {
+      if (!N) return;
+      var el = 0, i;
+      if (calm) el = END + 4; else if (TEST) el = time; else if (alive) el = (now - t0) / 1000;
+      var settled = el > END + .5;
+      if (!force && !TEST) {                                                            // 60 fps while the stream flies, 30 fps once it rests
+        time += dt / 1000; acc += dt;
+        if ((settled || !alive) && acc < 32) return;
+        acc = 0;
+      }
+      var T = calm ? 6 : time;
+      var lit = M.min(1, M.max(0, (el - .3) / (END - .3))); lit = lit * lit * (3 - 2 * lit);
+      cx2.globalCompositeOperation = 'source-over'; cx2.globalAlpha = 1;
+      cx2.fillStyle = '#041A2E'; cx2.fillRect(0, 0, W2, H2);
+      cx2.globalCompositeOperation = 'lighter';
+      if (lit > .01) { cx2.globalAlpha = lit * (.9 + .1 * M.sin(T * .7)); cx2.drawImage(bloom, 0, 0); }
+      /* depth: big out-of-focus lamps far behind and near the lens */
+      for (i = 0; i < NB; i++) lamp(SP.soft, bX[i] * W2 + M.sin(T * .11 + i * 2.1) * 8 * dpr, bY[i] * H2 + M.cos(T * .09 + i) * 6 * dpr, bR[i] * 2 * dpr, bA[i] * (.35 + .65 * lit));
+      /* the ambient stream: small lamps flowing through, behind the numeral */
+      var ay0 = oy + TG.ay * S * dpr * .35;
+      for (i = 0; i < NA; i++) {
+        var u = (aU[i] + T * aS[i]) % 1, ux = -.08 + u * 1.16;
+        var yy = ay0 + (aY[i] * 70 + M.sin(ux * 5.2 + T * .25 + aP[i] * .3) * 22 - (ux - .5) * 50) * dpr;
+        var z = aZ[i], sz = (3 + z * 5) * dpr * 4.4;
+        lamp(z < .3 ? SP.soft : SP.lamp, ux * W2, yy, z < .3 ? sz * .55 : sz, (.16 + .3 * z) * M.sin(u * 3.1416) * (.45 + .55 * lit));
+      }
+      /* the numeral: each lamp streams in along its curve, lands with a flash, then lives (breath, a slow wave of light, rare sparks, a faint drift) */
+      var wave = ((T * .16) % 1.6) - .3;
+      for (i = 0; i < N; i++) {
+        var p = (el - nD[i]) / 1.05, x, y, a, sz2 = rD[i], hot = 0, dz = nZ[i], ph = nP[i];
+        if (p <= 0) continue;
+        var base = (.7 + .22 * nK[i]) * (.78 + .22 * dz);
+        if (p < 1) {
+          var e = 1 - (1 - p) * (1 - p) * (1 - p), q, m, bxp, byp;
+          for (var k = 3; k >= 0; k--) {                                                 // the head and its fading trail along the same curve
+            q = e - k * .045; if (q < 0) continue; m = 1 - q;
+            bxp = m * m * sX[i] + 2 * m * q * cX[i] + q * q * hX[i]; byp = m * m * sY[i] + 2 * m * q * cY[i] + q * q * hY[i];
+            if (k) lamp(SP.core, bxp, byp, sz2 * (.62 - k * .1), (.5 - k * .13) * M.min(1, p * 5));
+            else { x = bxp; y = byp; }
+          }
+          a = base * M.min(1, p * 4); sz2 *= .7 + .3 * e; hot = .5 * (1 - e);
+        } else {
+          var since = (p - 1) * 1.05, arr = M.exp(-since * 3.2);
+          x = hX[i] + M.sin(T * .5 + ph) * .55 * dpr; y = hY[i] + M.cos(T * .43 + ph * 1.3) * .55 * dpr;
+          var wv = M.exp(-M.pow((nX[i] * .5 + .5 - wave) * 5, 2));
+          var spark = M.pow(M.max(0, M.sin(T * .37 + ph * 9.7)), 40);
+          a = base * (.88 + .12 * M.sin(T * 1.1 + ph * 3)) + .35 * wv + .5 * arr;
+          hot = .85 * arr + .55 * wv * nK[i] + .9 * spark;
+          sz2 *= 1 + .12 * arr + .06 * wv + .22 * spark;
+        }
+        var deep = nK[i] < .5 || dz < -.55, key = (1 - nY[i]) * .5 * nK[i];             // the stroke's heart and its top run hot; edges and the back run deep
+        if (p >= 1 && (i % 4) === 0) lamp(SP.glow, x, y, rD[i] * 2.6, .55 * lit);       // the bloom that follows the shape
+        lamp(deep ? SP.deep : SP.lamp, x, y, deep ? sz2 * .66 : sz2, deep ? a * .8 : a);
+        hot += deep ? 0 : .5 * key * key + (dz > .5 && nK[i] > .75 ? .35 : 0);
+        if (hot > .04) lamp(SP.core, x, y, sz2 * .5, hot);
+      }
+      if (!chimed && el > END * .8) { chimed = true; QC.sfx('px-conf', { gain: .5 }); }
       if (!shown) { shown = true; cv.classList.add('px-live'); }
     }
-    if (!boot()) { sec.classList.add('px-nogl'); return; }
-    cv.addEventListener('webglcontextlost', function (e) { e.preventDefault(); NB = 0; }, false);
-    cv.addEventListener('webglcontextrestored', function () { try { boot(); } catch (e) { /* */ } }, false);
-    if (d.fonts && d.fonts.load) { try { d.fonts.load('800 100px "Satoshi"', '83').then(function () { if (gl) fill(); }, function () { }); } catch (e) { /* */ } }
+    fill();
+    if (d.fonts && d.fonts.load) { try { d.fonts.load('800 100px "Satoshi"', '83').then(function () { fill(); }, function () { }); } catch (e) { /* */ } }
     if (W.ResizeObserver) { try { new ResizeObserver(layout).observe(scene); } catch (e) { /* */ } } else W.addEventListener('resize', layout);
-    layout();
-    if (calm) return;
+    W.__pxScene = function () { return { lamps: N, ambient: NA, end: END, alive: alive, dpr: dpr, w: W2, h: H2, spacing: TG.g * S }; };
+    if (calm || TEST) return;
     QC.inview(scene, function (v) { if (v && !alive) { alive = true; t0 = performance.now(); } }, '0px 0px -22% 0px');
     QC.loop(scene, draw);
-    /* touch: the beads under the finger move aside and glow; a tap sends a surge through them. Passive, never preventDefault */
-    function at(x, y) { var r = scene.getBoundingClientRect(); ptr[0] = (x - r.left - cx) / S; ptr[1] = -(y - r.top - cy) / S; tiltT[0] = M.max(-1, M.min(1, (x - r.left) / r.width * 2 - 1)); tiltT[1] = M.max(-1, M.min(1, (y - r.top) / r.height * 2 - 1)); }
-    scene.addEventListener('pointerdown', function (e) { at(e.clientX, e.clientY); pkT = 1; tapAt = time; }, { passive: true });
-    scene.addEventListener('pointermove', function (e) { at(e.clientX, e.clientY); if (e.pointerType === 'mouse') pkT = 1; }, { passive: true });
-    var off = function () { pkT = 0; tiltT[0] = tiltT[1] = 0; };
-    scene.addEventListener('pointerup', function (e) { if (e.pointerType !== 'mouse') off(); }, { passive: true });
-    scene.addEventListener('pointerleave', off, { passive: true }); scene.addEventListener('pointercancel', off, { passive: true });
-    if (QC.touch && W.DeviceOrientationEvent && typeof W.DeviceOrientationEvent.requestPermission !== 'function') {
-      W.addEventListener('deviceorientation', function (e) { if (pkT || e.gamma == null) return; tiltT[0] = M.max(-1, M.min(1, e.gamma / 35)); tiltT[1] = M.max(-1, M.min(1, ((e.beta || 45) - 45) / 45)); }, { passive: true });
-    }
-    W.__pxScene = function () { return { gl: !!gl, n: TG.n, quads: NB, asm: asm, alive: alive, h: h, numH: M.round(TG.ay * 2 * S) }; };
   });
 
   /* ================= 2. the tool ================= */

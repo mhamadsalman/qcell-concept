@@ -26,13 +26,13 @@
   function note(i) { var o = M.floor(i / 5); return PENT[((i % 5) + 5) % 5] * M.pow(2, o); }
 
   /* ---- which bus: 'ui' = small touch sounds; everything else 'accent' ---- */
-  var UI = { tap: 1, tick: 1, pop: 1, dial: 1, 'bd-tick': 1, 'px-tick': 1, 'fg-up': 1, 'fg-down': 1, 'fg-step': 1, 'dv-pick': 1, 'tf-flip': 1,
+  var UI = { tap: 1, tick: 1, pop: 1, dial: 1, 'bd-tick': 1, 'px-tick': 1, 'fg-up': 1, 'fg-down': 1, 'fg-step': 1, 'fg-tick': 1, 'dv-pick': 1, 'tf-flip': 1,
              'qp-switch': 1, 'qp-dial': 1, 'st-off': 1, 'hm-off': 1, 'sh-fold': 1, 'sheet-up': 1 };
   var DB = { tap: -4.4, tick: -4.4, pop: -3, dial: -2 };          // taps soft (0.6x = -4.4 dB)
-  var RING = { hello: 2.2, tap: .1, tick: .06, pop: .14, dial: .3, 'bd-tick': .06, 'px-tick': .06, 'fg-up': .12, 'fg-down': .12, 'fg-step': .2,
+  var RING = { hello: 2.2, tap: .1, tick: .06, pop: .14, dial: .3, 'bd-tick': .06, 'px-tick': .06, 'fg-up': .12, 'fg-down': .12, 'fg-step': .2, 'fg-tick': .1,
                'dv-pick': .12, 'tf-flip': .1, 'qp-switch': .08, 'qp-dial': .5, lamps: 1.2, 'fg-rise': 2, 'hero-dive': 1.6, 'hero-bloom': 2.4 };
   var FIRST = { hello: 1, 'hero-dive': 1, 'hero-bloom': 1 };
-  var OWN = { 'bd-tick': 1, 'px-tick': 1, 'fg-up': 1, 'fg-down': 1, 'fg-step': 1, dial: 1, 'qp-dial': 1, lamps: 1 };
+  var OWN = { 'bd-tick': 1, 'px-tick': 1, 'fg-tick': 1, 'fg-up': 1, 'fg-down': 1, 'fg-step': 1, dial: 1, 'qp-dial': 1, lamps: 1 };
 
   /* ---- the pads: clean triangle chords through a soft low-pass, a slow small breath (never a wave) ---- */
   function pad(notes, v, f) { return [{ o: 'triangle', notes: notes, detune: 4, filt: { type: 'lowpass', f: f || 1500, q: 0.5 }, v: v, lfo: [[0.07, v * 0.18]] },
@@ -65,7 +65,7 @@
     },
     scenes: {
       hero:    scn('#top', 'padE', { shimmer: 1 }, [[0.2, 'hello'], [1.8, 'hero-dive'], [4, 'hero-bloom'], [7.5, 'hero-land']]),
-      fiveg:   scn('#fiveg', 'padB', { shimmer: 0.9 }, [[1.2, 'fg-rise'], [4.5, 'fg-up', { n: 1 }], [4.8, 'fg-up', { n: 2 }], [5.1, 'fg-up', { n: 3 }], [6.5, 'fg-land'], [9, 'tap']]),
+      fiveg:   scn('#fiveg', 'padB', { shimmer: 0, lamp: 0 }, [[1.2, 'fg-rise'], [4.5, 'fg-land'], [7, 'fg-tick']]),   // 1209 CALM: no glints, no blink over the dial
       doors:   scn('#doors', 'padA', { shimmer: 0.6 }, [[1.2, 'lamps', { arg: { m: 'doors' } }], [4, 'st-on'], [7, 'tap'], [9, 'st-off']]),
       home:    scn('#home', 'padE', {}, [[1.2, 'lamps', { arg: { m: 'home' } }], [4, 'hm-on'], [6.5, 'hm-off'], [8.5, 'hm-link']]),
       prefix:  scn('#prefix', 'padA', {}, [[1.2, 'lamps', { arg: { m: 'prefix' } }], [3.6, 'px-conf'], [5, 'px-tick'], [5.2, 'px-tick', { rate: 1.12 }], [5.4, 'px-tick', { rate: 1.26 }], [6.2, 'px-chime']]),
@@ -189,10 +189,8 @@
   own('rise', function (k, t) { k.glow(t, [329.63, 493.88], 0.08, 0.9, 0.7, [500, 2600], 2, 1.0); });
   own('drop', function (k, t) { k.glow(t, [659.25, 987.77], 0.07, 0.01, 0.5, [2400, 600], 0.5, 0.45); });
   own('swell', function (k, t) { k.glow(t, [329.63, 415.30, 493.88], 0.07, 1.4, 1.6, [400, 1800], 1, 1.4); k.dots(t + 1.3, [5, 7], 0.1, 0.2, 1.6); });
-  own('fg-rise', function (k, t) {                          // the 5G whoosh-up: a chord glides up an octave, the filter opens, four dots land
-    k.glow(t, [329.63, 493.88, 659.25], 0.075, 0.85, 0.5, [500, 3600], 2, 0.95);
-    k.osc(t + 0.1, 'sine', 987.77, 1975.5, 0.8, 0.6, 0.025, 0.3, 0.3);
-    k.dots(t + 0.95, [10, 11, 12, 15], 0.14, 0.07, 1.1);
+  own('fg-rise', function (k, t) {                          // the 5G arrival (1209 calm): one soft chord gliding up, the filter opening - no dots, no sweep
+    k.glow(t, [329.63, 493.88, 659.25], 0.05, 0.9, 0.6, [500, 2600], 2, 1.0);
   });
   own('hero-dive', function (k, t) { k.glow(t, [329.63, 493.88, 659.25], 0.08, 1.0, 0.8, [450, 2400], 1.5, 1.2); });        // light rising as the camera goes in
   own('hero-bloom', function (k, t) {                       // the light takes the screen: a warm glow + a cluster of dots lighting
@@ -206,7 +204,8 @@
   own('fg-step', function (k, t) { k.lamp(t, 987.77, 0.08, 0.25, 0); });
   own('fg-up', function (k, t, o) { k.lamp(t, note(8 + M.min(6, o.n || 0)), 0.1, 0.12, 0); });
   own('fg-down', function (k, t, o) { k.lamp(t, note(M.max(3, 9 - (o.n || 0))), 0.08, 0.1, 0); });
-  own('fg-land', function (k, t) { k.dots(t, [10, 12], 0.13, 0.09, 1.1); });
+  own('fg-land', function (k, t) { k.lamp(t, 1318.5, 0.075, 0.9, 0); });          // 1209: the dial's ONE gentle settle (was two dots)
+  own('fg-tick', function (k, t) { k.lamp(t, 1108.7, 0.055, 0.1, 0); });          // 1209: the dial's one soft tick on a new value (30-fiveg.js settle(), >= .7 s apart)
   own('bd-tick', function (k, t) { k.lamp(t, 1108.7, 0.1, 0.06, 0); });
   own('bd-fam', function (k, t) { k.dots(t, [6, 9], 0.12, 0.08, 0.5); });
   own('hm-on', function (k, t, o) { var n = M.max(2, M.min(5, o.n || 3)), g = []; for (var i = 0; i < n; i++) g.push(5 + i * 2); k.dots(t, g, 0.12, 0.07, 0.8); });

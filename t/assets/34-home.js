@@ -76,7 +76,7 @@
        click»). The rail is a thin current of tiny glittering points in the signature's grammar (white-hot cores, gold halos, 0.6-1.6 px) flowing
        towards the faster speeds; it burns gold up to the picked speed and pools brightest around it (a few points circle the orb), past it only a
        faint white dust runs on. Each stop is a small lamp, the picked one an orb; a tap leaves a soft ripple, and the first time the rail is seen
-       the next speed pulses once. One 2D canvas, DPR <= 3, paused off-screen (QC.loop), a still frame under reduced motion / #still. */
+       the next speed pulses once. One 2D canvas, DPR <= 2, 30 fps, paused off-screen (QC.loop), a still frame under reduced motion / #still. */
     var rail = (function () {
       var cv = d.createElement('canvas'), g = cv.getContext && cv.getContext('2d'), M = Math, TAU = M.PI * 2, i, Wd = 0, Hd = 0, dpr = 1, xs = [], uSel = 0, xSel = 0, surge = 0, lt = 0;
       if (!g) return { cv: null, size: function () {}, pick: function () {} };
@@ -91,7 +91,7 @@
       function lamp(s, x, y, r, a) { if (a <= .015) return; g.globalAlpha = a > 1 ? 1 : a; g.drawImage(s, x - r, y - r, r * 2, r * 2); }
       function size() {
         var host = cv.parentNode; if (!host) return; Wd = host.offsetWidth; Hd = 34; if (!Wd) return;
-        dpr = M.min(W.devicePixelRatio || 1, 3); cv.width = M.round(Wd * dpr); cv.height = M.round(Hd * dpr);
+        dpr = M.min(W.devicePixelRatio || 1, 2); var bw = M.round(Wd * dpr), bh = M.round(Hd * dpr); if (cv.width !== bw || cv.height !== bh) { cv.width = bw; cv.height = bh; }   // 1209 COOL: DPR <= 2, no realloc when a phone's toolbar slides
         xs = []; var bs = host.querySelectorAll('.hm-tier'); for (var j = 0; j < bs.length; j++) xs.push(bs[j].offsetLeft + bs[j].offsetWidth / 2);
         pick(false); if (calm) draw(performance.now());
       }
@@ -120,7 +120,7 @@
         g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
       }
       W.addEventListener('resize', function () { size(); });
-      if (calm) setTimeout(size, 200); else QC.loop(tiersBox, draw);
+      if (calm) setTimeout(size, 200); else QC.loop(tiersBox, draw, { fps: 30 });
       return { cv: cv, size: size, pick: pick };
     })();
     function ripple(b, cls) { if (!b || QC.reduced) return; var s = d.createElement('span'); s.className = 'hm-rip' + (cls ? ' ' + cls : ''); s.setAttribute('aria-hidden', 'true'); b.appendChild(s); setTimeout(function () { if (s.parentNode) s.parentNode.removeChild(s); }, 1500); }

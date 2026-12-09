@@ -94,7 +94,7 @@
     }
     size();
     if (QC.reduced) { draw(performance.now(), 16); }
-    else QC.loop(cv, draw);
+    else QC.loop(cv, draw, { fps: 30 });                          // 1209 COOL: the idle disc breathes at 30 fps
     var rT = 0; window.addEventListener('resize', function () { clearTimeout(rT); rT = setTimeout(function () { var w = cv.clientWidth; if (w && w !== S) { size(); if (QC.reduced) draw(performance.now(), 16); } }, 150); });
   });
 })();

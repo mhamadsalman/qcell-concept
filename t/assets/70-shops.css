@@ -198,15 +198,20 @@
   box-shadow:inset 0 0 0 1px rgba(255,255,255,.14),inset 0 1px 0 rgba(255,236,205,.45),0 40px 60px -34px rgba(110,40,0,.8);-webkit-tap-highlight-color:transparent}
 .sh-sign-c{display:block;width:100%;aspect-ratio:25/11;height:auto}
 .sh-sign-t{display:grid;grid-template-columns:auto 1fr;align-items:center;column-gap:10px;margin-top:14px;padding-top:14px;background:radial-gradient(circle,rgba(255,255,255,.28) 0 1px,transparent 1.5px) 0 0/9px 3px repeat-x}
-.sh-sign-t i{grid-row:1/3;width:10px;height:10px;border-radius:50%;background:#fff;box-shadow:0 0 0 3px rgba(242,101,41,.35),0 0 12px 3px rgba(250,141,37,.9);animation:shLive 2.4s ease-in-out infinite}
+.sh-sign-t i{position:relative;grid-row:1/3;width:10px;height:10px;border-radius:50%;background:#fff}
+/* 1209 COOL: the pulse cross-fades two painted glows (opacity only), never an animated box-shadow */
+.sh-sign-t i::before,.sh-sign-t i::after{content:"";position:absolute;inset:0;border-radius:50%;pointer-events:none;animation:shLive 2.4s ease-in-out infinite}
+.sh-sign-t i::before{box-shadow:0 0 0 3px rgba(242,101,41,.35),0 0 12px 3px rgba(250,141,37,.9)}
+.sh-sign-t i::after{box-shadow:0 0 0 7px rgba(242,101,41,.06),0 0 16px 4px rgba(250,141,37,.6);opacity:0;animation-name:shLive2}
 .sh-sign-t b{font:700 1.25rem/1.15 var(--f-display);letter-spacing:-.02em}
 .sh-sign-t small{font:500 .92rem/1.3 var(--f-text);color:rgba(255,255,255,.68)}
 .sh-sign:active{transform:scale(.985)}
-@keyframes shLive{50%{box-shadow:0 0 0 7px rgba(242,101,41,0),0 0 16px 4px rgba(250,141,37,.6)}}
+@keyframes shLive{50%{opacity:0}}
+@keyframes shLive2{50%{opacity:1}}
 #shops .sh-door .sh-open{margin:14px 0 0}
 @media (min-width:900px){
   .sh-sign{grid-column:1;grid-row:1;margin:0;padding:40px 44px 30px;border-radius:36px}
   #shops .sh-door .sh-open{grid-column:2;grid-row:1;margin:0 0 0 24px}
 }
-@media (prefers-reduced-motion:reduce){.sh-sign-t i{animation:none}}
+@media (prefers-reduced-motion:reduce){.sh-sign-t i,.sh-sign-t i::before,.sh-sign-t i::after{animation:none}}
 #shops .sh-door .sh-open-k:first-child{margin-top:0;padding-top:2px;background:none}

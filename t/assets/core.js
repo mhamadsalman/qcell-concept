@@ -120,16 +120,23 @@
     return st;
   }
 
-  /* ---- pictures are decoded ahead, at rest, one by one: a picture never decodes inside a scroll frame ---- */
+  /* ---- pictures are decoded ahead, at rest, one by one: a picture never decodes inside a scroll frame. 1209 SLOW NET: only the
+     pictures within ~1.5 screens of the reader are fetched + decoded (on a slow / save-data line ~0.6 screen), never the whole page at load ---- */
   function predecode() {
-    var imgs = Array.prototype.slice.call(d.querySelectorAll('main img, footer img')), i = 0;
+    var imgs = d.querySelectorAll('main img, footer img'), q = [], busy = false, cn = W.navigator.connection || {};
+    var slow = !!cn.saveData || /(^|-)2g|3g/.test(cn.effectiveType || '');
     function next() {
-      if (i >= imgs.length) return;
-      var im = imgs[i++]; im.loading = 'eager';
+      if (!q.length) { busy = false; return; } busy = true;
+      var im = q.shift(); im.loading = 'eager';
       var done = function () { setTimeout(next, 60); };
       if (im.decode) im.decode().then(done, done); else done();
     }
-    setTimeout(next, 900);
+    if (!('IntersectionObserver' in W)) return;
+    var io = new IntersectionObserver(function (es) {
+      for (var i = 0; i < es.length; i++) if (es[i].isIntersecting) { q.push(es[i].target); io.unobserve(es[i].target); }
+      if (!busy && q.length) next();
+    }, { rootMargin: (slow ? '60%' : '150%') + ' 0px' });
+    setTimeout(function () { for (var i = 0; i < imgs.length; i++) io.observe(imgs[i]); }, 900);
   }
   if (d.readyState === 'complete') predecode(); else W.addEventListener('load', predecode);
 
@@ -140,13 +147,35 @@
     var io = new IntersectionObserver(function (es) { for (var i = 0; i < es.length; i++) fn(es[i].isIntersecting, es[i]); }, { rootMargin: margin || '0px', threshold: 0 });
     io.observe(el); return io;
   }
-  function loop(el, fn) {
-    var on = false, vis = !d.hidden, id = 0, lt = 0, dead = false;
-    function f(now) { id = 0; if (!on || !vis || dead) { lt = 0; return; } var dt = lt ? M.min(100, now - lt) : 16.7; lt = now; try { fn(now, dt); } catch (e) { /* */ } id = W.requestAnimationFrame(f); }
-    function go() { if (on && vis && !dead && !id) id = W.requestAnimationFrame(f); }
-    inview(el, function (v) { on = v; go(); }, '120px 0px');
-    d.addEventListener('visibilitychange', function () { vis = !d.hidden; go(); });
-    return { stop: function () { dead = true; } };
+  /* ---- the shared ticker (1209 COOL): every QC.loop rides ONE requestAnimationFrame. A loop runs only while its element is near
+     the screen and the tab is visible; nothing on = no rAF scheduled at all. Every loop is capped at 60 fps (a 120 Hz phone does not
+     double the work); o.fps = 30 for ambient drift (dt-based, so the speed is the same, half the frames). ---- */
+  var lps = [], lid = 0;
+  function ltick(now) {
+    lid = 0; var any = false;
+    for (var i = 0; i < lps.length; i++) {
+      var L = lps[i]; if (!L.on || L.dead) { L.lt = 0; continue; }
+      any = true;
+      if (L.lt && now - L.lt < L.min - 4) continue;
+      var dt = L.lt ? M.min(100, now - L.lt) : 16.7; L.lt = now;
+      try { L.fn(now, dt); } catch (e) { /* */ }
+    }
+    if (any && !d.hidden) lid = W.requestAnimationFrame(ltick);
+  }
+  function lwake() { if (!lid && !d.hidden) lid = W.requestAnimationFrame(ltick); }
+  d.addEventListener('visibilitychange', function () {
+    if (d.hidden) { if (lid) { W.cancelAnimationFrame(lid); lid = 0; } for (var i = 0; i < lps.length; i++) lps[i].lt = 0; }
+    else lwake();
+  });
+  function loop(el, fn, o) {
+    o = o || {};
+    var L = { el: el, fn: fn, on: false, dead: false, lt: 0, min: 1000 / M.min(60, o.fps || 60) };
+    lps.push(L);
+    inview(el, function (v) {
+      if (v && !o.fps && !L.sized) { L.sized = 1; if (el.offsetWidth * el.offsetHeight < 19600) L.min = 1000 / 30; }   // a small lamp (< 140 x 140 px, e.g. the header orb) breathes at 30 fps
+      L.on = v; if (v) lwake(); else L.lt = 0;
+    }, o.margin || '120px 0px');
+    return { stop: function () { L.dead = true; } };
   }
 
   /* ---- reveals: [data-rv] gets .rv-in once it is on screen (base.css holds the motion; data-rv-d="120" = delay ms) ---- */
@@ -286,7 +315,7 @@
     through: function (el, render) { return addScene('through', el, render); },
     play: play, plays: plays,
     frame: function (fn) { subs.push(fn); wake(); },
-    loop: loop, inview: inview, reveal: reveal, count: count,
+    loop: loop, _loops: lps, inview: inview, reveal: reveal, count: count,
     y: function () { return ey; },
     sfx: function (name, o) { try { if (W.QSound && W.QSound.play) W.QSound.play(name, o); } catch (e) { /* */ } },
     clamp: clamp,

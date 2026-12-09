@@ -151,6 +151,23 @@ ul,ol{list-style:none}
 
 /* ---- white-hot orange: every lit surface runs from a near-white core through the brand orange to the deep orange only at its edge ---- */
 .btn-primary{background:var(--lit);box-shadow:var(--lit-glow);color:var(--lit-ink);text-shadow:var(--lit-ts);font-weight:800}
+/* ---- THE LAMP RIM (1209, 88-lit.js): the old white/gold stripe sweep (89-finish ::after, fg-sweep) is retired - «basic, anyone can do this».
+   Nine lamps drift in from both sides of the top band and gather on the rim, a soft bloom rises as they land, then a faint slow breath.
+   transform + opacity only; .lit-off (off screen) pauses it; reduced motion = the rested rim. :not(#_) outranks 89-finish's ::after. ---- */
+.btn-primary:not(#_)::after,.bd-ussd:not(#_)::after{content:none;animation:none}
+:is(.btn-primary,.fg-btn,.bd-ussd){position:relative;overflow:hidden;isolation:isolate}
+:is(.btn-primary,.fg-btn,.bd-ussd)>.lit{position:absolute;inset:0;pointer-events:none;z-index:0;border-radius:inherit}
+.lit-e{position:absolute;left:4%;right:4%;top:-16px;height:34px;background:radial-gradient(50% 50% at 50% 50%,rgba(255,253,244,.85),rgba(255,226,170,.42) 38%,rgba(255,180,80,.12) 60%,rgba(255,170,60,0) 74%);opacity:0;transform:scaleX(.2)}
+.lit-d{position:absolute;left:var(--x);top:2px;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;opacity:0;
+  background:radial-gradient(circle,#fff 0,#fff 13%,rgba(255,246,226,.95) 22%,rgba(255,206,130,.55) 40%,rgba(255,150,40,.18) 62%,rgba(255,130,20,0) 74%)}
+.lit-go .lit-d{animation:lit-in 2.8s cubic-bezier(.2,.75,.25,1) var(--dl) both,lit-br var(--bd) ease-in-out calc(var(--dl) + 2.8s) infinite alternate}
+.lit-go .lit-e{animation:lit-bloom 2.4s cubic-bezier(.22,1,.36,1) 1.5s both,lit-ebr 7s ease-in-out 3.9s infinite alternate}
+.lit-off .lit-d,.lit-off .lit-e{animation-play-state:paused}
+@keyframes lit-in{0%{opacity:0;transform:translate3d(var(--dx),var(--dy),0) scale(calc(var(--s) * .5))}22%{opacity:.85}70%{opacity:1;transform:scale(var(--s))}100%{opacity:var(--ro);transform:scale(var(--s))}}
+@keyframes lit-br{0%{opacity:var(--ro)}100%{opacity:calc(var(--ro) * .45)}}
+@keyframes lit-bloom{0%{opacity:0;transform:scaleX(.2)}40%{opacity:1;transform:scaleX(1)}100%{opacity:.62;transform:scaleX(1)}}
+@keyframes lit-ebr{0%{opacity:.62}100%{opacity:.36}}
+@media (prefers-reduced-motion:reduce){.lit-d,.lit-go .lit-d{animation:none;opacity:var(--ro);transform:scale(var(--s))}.lit-e,.lit-go .lit-e{animation:none;opacity:.55;transform:none}}
 /* ---- the lamp: bullets, eyebrows, live states ---- */
 .dl-dot,.eyebrow::before{background:var(--lamp);box-shadow:var(--lamp-glow)}
 .dl-dot{display:inline-block;width:.5em;height:.5em;border-radius:50%;flex:none}

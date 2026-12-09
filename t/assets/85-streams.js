@@ -120,7 +120,7 @@
     }
     function size() {
       var wc = el.clientWidth, hc = el.clientHeight + bleed; if (!wc || hc <= bleed) return;
-      dpr = Math.min(W.devicePixelRatio || 1, 2); if (wc * hc * dpr * dpr > 2.6e6) dpr = Math.sqrt(2.6e6 / (wc * hc));
+      dpr = Math.min(W.devicePixelRatio || 1, 1.5); if (wc * hc * dpr * dpr > 1.4e6) dpr = Math.sqrt(1.4e6 / (wc * hc));   // 1209 COOL: a full-section ground, DPR <= 1.5 and <= 1.4 M px (the points are soft lamps, no visible loss)
       cw = Math.round(wc * dpr); ch = Math.round(hc * dpr); if (cv.width !== cw || cv.height !== ch) { cv.width = cw; cv.height = ch; } gl.viewport(0, 0, cw, ch);
       if (fl) {
         var cy = typeof fl.y === 'number' ? fl.y : .5;
@@ -142,7 +142,7 @@
     else W.addEventListener('resize', function () { size(); if (calm) frame(performance.now()); });
     if (calm) { frame(performance.now()); return { n: N }; }
     QC.through(el, function (p) { scrT = p; });
-    QC.loop(el, frame);
+    QC.loop(el, frame, { fps: 30 });                                  // 1209 COOL: ambient drift at 30 fps (dt-based, same speed)
     return { n: N, frames: function () { return T; } };
   }
   W.QStreams = { mount: mount };
@@ -150,13 +150,16 @@
   /* THE SIGNATURE, PLACED (1208a): every navy section its own flow, every ground its own motion - no two alike. */
   if (QC) QC.ready(function () {
     var $ = function (s) { return d.querySelector(s); };
+    // 1209 COOL: a section's WebGL context is made only when it comes within a screen, never all six at load
+    var idle = W.requestIdleCallback ? function (f) { W.requestIdleCallback(f, { timeout: 700 }); } : function (f) { setTimeout(f, 60); };
+    var put = function (el, o) { if (!el) return; var io = QC.inview(el, function (v) { if (v && !el.__qs) { if (io) io.disconnect(); idle(function () { mount(el, o); }); } }, '250% 0px'); };   // made in an idle moment ~2 screens ahead: the shader compile never lands inside a swipe
     var qm = $('#qmoney');
-    if (qm) mount(qm, { palette: 'gold', seed: 2, density: .9, flow: { y: $('#qmoney .am-phone') || .4, dir: 1, tilt: .35, amp: .8, speed: .85, bend: .9, ribs: 4, amt: .85 },
+    if (qm) put(qm, { palette: 'gold', seed: 2, density: .9, flow: { y: $('#qmoney .am-phone') || .4, dir: 1, tilt: .35, amp: .8, speed: .85, bend: .9, ribs: 4, amt: .85 },
       ring: { el: $('#qmoney .am-phone'), rx: .74, ry: .84 }, dots: { mode: 'drift', h: 360 }, bleed: 170 });                    // silk arcing over the phone, lamps orbiting it, the ground gliding in
-    mount($('#devices'), { palette: 'gold', seed: 3, flow: { y: .3, dir: -1, tilt: -.8, amp: 1.15, speed: .7, ribs: 4, amt: .8 }, dots: { mode: 'twinkle', h: 220 } });  // runs right-to-left, climbing; a light wave rolls the ground
-    mount($('#firsts'), { palette: 'gold', seed: 4, density: .8, flow: { y: .5, dir: 1, tilt: .1, amp: .6, speed: 1.15, bend: -1.1, ribs: 3, amt: .9 }, dots: { mode: 'rise', h: 240, n: .8 }, dotAmt: 1.4, bleed: 150 });  // a valley of silk; embers rise
-    mount($('#doors'), { palette: 'gold', seed: 7, flow: false, dots: { mode: 'glow', n: .5 }, dotAmt: 1 });                                         // 1208g the doors: a warm field, lamps wandering, amber light passing
-    mount($('#qpower'), { palette: 'gold', seed: 5, flow: false, dots: { mode: 'orbit', h: 360, n: 1.1 }, bleed: 150 });                                          // the ground turns slowly
-    mount($('#tariffs'), { palette: 'blue', seed: 6, flow: false, dots: { mode: 'sway', h: 260 }, dotAmt: .9 });                                       // paper: ink lamps on a side wind
+    put($('#devices'), { palette: 'gold', seed: 3, flow: { y: .3, dir: -1, tilt: -.8, amp: 1.15, speed: .7, ribs: 4, amt: .8 }, dots: { mode: 'twinkle', h: 220 } });  // runs right-to-left, climbing; a light wave rolls the ground
+    put($('#firsts'), { palette: 'gold', seed: 4, density: .8, flow: { y: .5, dir: 1, tilt: .1, amp: .6, speed: 1.15, bend: -1.1, ribs: 3, amt: .9 }, dots: { mode: 'rise', h: 240, n: .8 }, dotAmt: 1.4, bleed: 150 });  // a valley of silk; embers rise
+    put($('#doors'), { palette: 'gold', seed: 7, flow: false, dots: { mode: 'glow', n: .5 }, dotAmt: 1 });                                         // 1208g the doors: a warm field, lamps wandering, amber light passing
+    put($('#qpower'), { palette: 'gold', seed: 5, flow: false, dots: { mode: 'orbit', h: 360, n: 1.1 }, bleed: 150 });                                          // the ground turns slowly
+    put($('#tariffs'), { palette: 'blue', seed: 6, flow: false, dots: { mode: 'sway', h: 260 }, dotAmt: .9 });                                       // paper: ink lamps on a side wind
   });
 })(window);

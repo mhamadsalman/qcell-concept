@@ -1,5 +1,5 @@
-/* 24-prefix.css - THE 83, one compact screen (prefix px-). Since 1207: the numeral is built from the intro's own lit glass beads
-   (24-prefix.js, raw WebGL, the same bead shading as 20-hero.js) standing on a dot-grid floor in perspective with a faint dot wall behind;
+/* 24-prefix.css - THE 83, one compact screen (prefix px-). Since 1209: the numeral is made of lit lamps that stream in and settle
+   (24-prefix.js, one 2D canvas: pre-rendered lamp sprites, a soft orange bloom and a pool of light on a dark ground - no floor grid);
    then the headline in one line, one short line of text, and the "see your new number" tool as a pane of night glass right under it.
    The section ground is the scene's own base colour (#041A2E): the canvas has no edge. */
 .px-sec{background:#041A2E;padding:calc(var(--hdr-h,56px) - 4px) 0 clamp(26px,5vw,64px);overflow:hidden;overflow:clip}

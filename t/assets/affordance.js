@@ -1,6 +1,6 @@
 /* affordance.js - THE SITE TELLS YOU WHAT TO DO (Afford). One shared tool for every site of this business.
    No dependencies, no build step, ES5. Master: Websites\tools\affordance.js - a site's build copies it into its assets
-   and loads it (defer) BEFORE the section scripts. LIBRARY page: affordance-the-site-tells-you-what-to-do. Law 45.
+   and loads it (defer) BEFORE the section scripts. LIBRARY page: affordance-the-site-tells-you-what-to-do. Law 25.
 
    WHY (his words, 2026-12-06, after showing the sites to real people on his iPhone): «People don't know that they need to
    scroll down for the website to continue. A lot of people are old. Even ... a guy who is 21 years old, he didn't know. He

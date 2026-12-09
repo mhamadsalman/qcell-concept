@@ -5,10 +5,11 @@
         mini (bool: the logo itself - front dots only, flat, crisp) · color (css colour, default #FA8D25).
         Returns { destroy() } or null.
    2. The hero (#top), rebuilt in 1206a as a LIT 3D SCENE: raw WebGL, no library. Beads lit by a white-hot core, depth of field,
-      an outer shell, dust in depth, rays, signal rings, grain; one swipe flies the camera through the orb, the core's light takes
-      the screen and the same beads come apart into drifting lamps that fall slowly down the screen (1207: the intro no longer
-      lands on a full-screen 83; it hands over to whatever section follows it - the 83 is its own compact section, 24-prefix). Every bead is one quad in one static buffer;
-      a frame costs the main thread two dozen uniforms and three draw calls. Progress comes from QC.play (P), drawing in QC.loop.
+      an outer shell, dust in depth, rays, signal rings, grain. 1209 ONE PAGE: the hero is the normal top of the page (88svh, the 5G
+      section peeks in under it), no pin, no clock, no auto-scroll. The beads light up and settle in ~1 s on load; then scrollY drives
+      the depth (the camera dollies gently into the beads and the orb lags the page). Every bead is one quad in one static buffer;
+      a frame costs the main thread two dozen uniforms and three draw calls. Its own loop: only on screen and tab visible, 60 fps cap,
+      30 fps when still.
    The copy lives in parts/20-hero.html. */
 (function (W) {
   'use strict';
@@ -281,38 +282,23 @@
     if (!sec || !sec.classList.contains('hero')) return;
     var stage = sec.querySelector('.pin-stage'), safe = sec.querySelector('.pin-safe'), cv = sec.querySelector('.hero-cv');
     var words = sec.querySelector('.hero-words'), g1 = sec.querySelector('.hero-g1'), g2 = sec.querySelector('.hero-g2'), scrim = sec.querySelector('.hero-scrim');
-    var fb = sec.querySelector('.hero-fb'), endL = sec.querySelector('.hero-end');
+    var fb = sec.querySelector('.hero-fb');
     if (!stage || !safe) return;
-    var calm = QC.reduced, P = 0, nz = null, busy = 0, NUDGE = 0.15, EDGE = 84;   // nz = the running nudge · busy: 1 nudge, 2 the site opens itself, 3 settling on the landed frame · EDGE = px of the next section in sight at rest
-
-    /* ---- the DOM side: transform and opacity, written only when they change; states switch at thresholds ---- */
-    var memo = {};
-    function put(key, el, tf, op) {
-      if (!el) return;
-      var v = tf + '|' + op; if (memo[key] === v) return; memo[key] = v;
-      el.style.transform = tf; el.style.opacity = op;
-    }
-    var gone = false, landed = false, moved = false, armDive = true, armBloom = true, armLand = true;
-    function dom(p) {
-      var a = QC.ease.inOut(map(p, 0, 0.2)), b = QC.ease.inOut(map(p, 0, 0.15));
-      put('g1', g1, 'translate3d(0,' + (-84 * a).toFixed(1) + 'px,0)', (1 - map(p, 0.03, 0.17)).toFixed(3));
-      put('g2', g2, 'translate3d(0,' + (-44 * b).toFixed(1) + 'px,0)', (1 - map(p, 0.01, 0.12)).toFixed(3));
-      if (scrim) { var so = (1 - map(p, 0, 0.1)).toFixed(3); if (memo.scrim !== so) { memo.scrim = so; scrim.style.opacity = so; } }
-      var mv = p > 0.004; if (mv && !moved) { moved = true; sec.classList.add('hero-moved'); }      // the scroll cue leaves on the first move, for good
-      var gn = p > 0.2; if (gn !== gone) { gone = gn; sec.classList.toggle('hero-gone', gn); }
-      var ld = p > 0.74; if (ld !== landed) { landed = ld; sec.classList.toggle('hero-landed', ld); }   // the 83's words: CSS brings them in, staggered
-      if (!glOK && endL) { var eo = smooth(map(p, 0.46, 0.76)).toFixed(3); if (memo.end !== eo) { memo.end = eo; endL.style.opacity = eo; } }
-      /* sound: once per pass, re-armed only well behind the moment */
-      if (p > 0.16 && armDive) { armDive = false; if (p < 0.4) QC.sfx('hero-dive'); } else if (p < 0.08) armDive = true;
-      if (p > 0.4 && armBloom) { armBloom = false; if (p < 0.7) QC.sfx('hero-bloom'); } else if (p < 0.3) armBloom = true;
-      if (p > 0.86 && armLand) { armLand = false; if (p < 0.99) QC.sfx('hero-land'); } else if (p < 0.6) armLand = true;
+    /* 1209 ONE PAGE (his words: «I want the intro to be above, and when people scroll down they enter the website, the 5G ... That way it
+       looks like one website»): no pin, no gate, no clock, no auto-scroll. The hero is the top of the page (88svh, 5G peeks under it);
+       the intro plays ~1 s on load, then scrollY drives the depth (the camera dollies gently into the beads). The scroll is never captured. */
+    var calm = QC.reduced, P = 0, sps = 0, secH = 1, CZIN = 1.95;
+    function scY() { return W.pageYOffset || d.documentElement.scrollTop || 0; }
+    var moved = false;
+    function cueSet() {                                          // the dot scroll cue: on once the intro has played, off while the page is scrolled
+      var mv = scY() > 24; if (mv !== moved) { moved = mv; sec.classList.toggle('hero-moved', mv); }
     }
 
     /* ---- the picture: sizes read on resize only ---- */
     var sw = 1, sh = 1, safeH = 1, dpr = 1, cx0 = 0, cy0 = 0, Rpx = 100, wide = false, glOK = false;
     var mq = W.matchMedia ? W.matchMedia('(min-width:700px) and (min-aspect-ratio:1/1)') : null;
     function layout() {
-      sw = stage.clientWidth || 1; sh = stage.clientHeight || 1; safeH = safe.clientHeight || sh;
+      sw = stage.clientWidth || 1; sh = stage.clientHeight || 1; safeH = safe.clientHeight || sh; secH = sec.offsetHeight || sh;
       wide = !!(mq && mq.matches);
       if (wide) { Rpx = M.min(0.38 * safeH, 0.24 * sw); cx0 = sw * 0.735; cy0 = safeH * 0.52; }
       else {                                                     // phone: the orb fills what the words leave; its foot slips behind the title (the scrim)
@@ -407,7 +393,7 @@
     }
 
     /* ---- the motion ---- */
-    var asm = (QC.still || calm) ? 1 : 0, spin = 0.35, yaw = 0, yawT = 0, vel = 0, time = 0, pulseT = -1.2, lastCz = CZ0, streak = 0, shown = false;
+    var asm = (QC.still || calm) ? 1 : 0, spin = 0.35, yaw = 0, yawT = 0, vel = 0, time = 0, pulseT = -1.2, lastCz = CZ0, streak = 0, shown = false, hot = 0;
     var touching = false, lx = 0, lt = 0, mxs = 0, mys = 0, mx = 0, my = 0;
     var ROT = new Float32Array(9), ROTF = new Float32Array(9), ROT2 = new Float32Array(9);
     function rot(out, ya, pi, ro) {                              // Rz(ro) * Rx(pi) * Ry(ya), column-major
@@ -420,24 +406,26 @@
     function frame(now, dt) {
       if (!glOK || sw < 2) return;
       var dts = dt / 1000, p = P;
-      if (W.__heroP != null) { p = +W.__heroP; dom(p); }           // a test hook: hold the scene at any moment
-      else if (nz) p = M.max(p, nudgeVal(now));                    // THE NUDGE: the scene leans into its own fly-through and comes back (the words stay)
+      /* the depth: scroll progress through the hero (0 = top, 1 = its foot at the top of the screen), eased; __heroP holds it for screenshots */
+      var sTo = W.__heroP != null ? clamp(+W.__heroP, 0, 1) : clamp(scY() / secH, 0, 1);
+      if (sTo !== sps) { sps += (sTo - sps) * (1 - M.exp(-dts / 0.16)); if (M.abs(sTo - sps) < 0.0004) sps = sTo; hot = now + 400; }
+      var sd = smooth(sps);
       time += dts;
-      if (asm < 1) asm = M.min(1, asm + dts / 1.7); else pulseT += dts;
+      if (asm < 1) asm = M.min(1, asm + dts / 1.0); else pulseT += dts;   // 1209: the beads light up and settle in ~1 s
       var form = p >= 0.5 ? 1 : 0;
       /* turning: its own slow spin + the finger / the mouse, with inertia; the camera drifts a little on its own */
       if (!calm) spin += dts * 0.13;
       if (!touching) { yawT += vel * dts; vel *= M.exp(-dts / 0.75); }
       yaw += (yawT - yaw) * (1 - M.exp(-dts / 0.14));
       mxs += (mx - mxs) * (1 - M.exp(-dts / 0.35)); mys += (my - mys) * (1 - M.exp(-dts / 0.35));
-      var dive = smooth(map(p, 0.1, 0.44)), free = 1 - smooth(map(p, 0.05, 0.4));
+      var dive = 0.25 * sd, free = 1;                              // scrolling in: the core's light swells a little
       var drx = calm ? 0 : M.sin(time * 0.21) * 0.035 + M.sin(time * 0.13 + 1.2) * 0.02, dry = calm ? 0 : M.sin(time * 0.17 + 0.5) * 0.028;
       var w = cv.width, h = cv.height, as = smooth(asm);
-      var cx = ((form ? sw / 2 : cx0) + (mxs * 18 + drx * 160) * (form ? 0.5 : free)) * dpr, cy = (sh - ((form ? sh * 0.5 : cy0) + (mys * 12 + dry * 160) * (form ? 0.5 : free))) * dpr;
+      var cx = ((form ? sw / 2 : cx0) + (mxs * 18 + drx * 160) * (form ? 0.5 : free)) * dpr, cy = (sh - ((form ? sh * 0.5 : cy0 + sd * sh * 0.16) + (mys * 12 + dry * 160) * (form ? 0.5 : free))) * dpr;   // the orb lags the page a little (depth)
       var cz, foc, asmU, base, focus, coc, pu1 = 9, pu2 = 9;
       if (!form) {
-        rot(ROT, spin + yaw + mxs * 0.7 * free, 0.17 + (mys * 0.42 + M.sin(time * 0.31) * 0.03) * free, -0.07 * free);
-        cz = CZ0 - (CZ0 - 0.25) * M.pow(map(p, 0, 0.47), 1.5);
+        rot(ROT, spin + yaw + mxs * 0.7 + sd * 0.55, 0.17 + mys * 0.42 + M.sin(time * 0.31) * 0.03 - sd * 0.12, -0.07);
+        cz = CZ0 - (CZ0 - CZIN) * sd;                              // the dolly: tied to scrollY, never a jump
         foc = Rpx * M.sqrt(CZ0 * CZ0 - 1) * dpr; asmU = asm; base = BASE; focus = M.max(0.42, cz - 0.92); coc = 0.03;
       } else {                                                   // the end: the same beads drifting, a still camera that sways with the finger
         rot(ROT, mxs * 0.5 + drx * 2.2 + M.sin(yaw) * 0.12, mys * 0.3 + dry * 2, 0);
@@ -449,7 +437,7 @@
       streak += ((form ? 0 : M.min(sv * 0.05, 0.5)) - streak) * (1 - M.exp(-dts / 0.07));
       var Rs = (Rpx * M.sqrt(CZ0 * CZ0 - 1) * dpr) / M.sqrt(M.max(cz * cz - 1, 0.0015)), Gc = (Rpx * M.sqrt(CZ0 * CZ0 - 1) * dpr) * 0.3 / cz;
       /* signal: two pulses cross the beads from the middle to the rim and leave the orb as thin rings; at the end one wave of light crosses the drifting lamps */
-      var T = 3.6, LIFE = 6.2, ra = 9, rb = 9, aa = 0, ab = 0, ringK = (1 - map(p, 0.01, 0.1)) * (calm ? 0 : 1);
+      var T = 3.6, LIFE = 6.2, ra = 9, rb = 9, aa = 0, ab = 0, ringK = (1 - map(sps, 0, 0.35)) * (calm ? 0 : 1);
       if (!form) {
         if (pulseT > 0 && ringK > 0) {
           var t1 = pulseT % (2 * T), t2 = (pulseT + T) % (2 * T);
@@ -508,82 +496,24 @@
     if (W.ResizeObserver) { try { new ResizeObserver(layout).observe(stage); } catch (e) { /* */ } } else W.addEventListener('resize', layout);
     if (d.fonts && d.fonts.ready) d.fonts.ready.then(layout);
 
-    /* NO HALF STATES: one swipe enters the dive and a clock finishes it (QC.play); it never rests half way */
-    QC.play(sec, { enter: 0.05, leave: 0.015, duration: 3000, back: 1000 }, function (p) {
-      P = p; dom(p);
-      if (!glOK && fb) put('fb', fb, 'scale(' + (1 + 7 * M.pow(map(p, 0, 0.56), 1.6)).toFixed(3) + ')', (1 - map(p, 0.5, 0.75)).toFixed(3));
-    });
-    QC.loop(sec, frame);
-
-    /* THE SITE TELLS YOU WHAT TO DO (law 45, tools\affordance.js). His words 2026-12-06: «Even also the QCell intro, people don't know
-       they need to scroll, so the website will open»; 2026-12-07: «it needs to play for like 3 seconds and then enter the website
-       automatically if the user did not scroll». Nobody touches the first screen:
-       ~1.8 s  THE NUDGE (1.1 s): the scene leans into the first part of its fly-through and eases back - the wind-up;
-       ~3 s    THE SITE OPENS ITSELF in two legs: (1) the page glides through the pin (native scroll, the stage is sticky so nothing
-               slides), which plays the intro exactly as a swipe does (QC.play; no sound before a gesture: QC.sfx is silent until the
-               first touch); (2) once the clock has finished the scene (the beads drift as lamps), the page glides on until the next
-               section stands at the top of the screen. Any touch stops either leg where it is, no jump; the clock still finishes the scene.
-       A visitor who swiped by hand and then sits 4.5 s on the end frame is handed to the next section the same way; there Afford.peek
-       nudges the page until he scrolls on by himself. Never under reduced motion, #still, ?afford=0. */
-    var AFD = W.Afford, OPEN_MS = 3000, NUDGE_MS = 1800;
-    function nudgeVal(now) {
-      var v;
-      if (nz.dead) { v = nz.v0 * (1 - M.min(1, (now - nz.td) / 260)); if (v <= 0.0005) { nudgeEnd(); return 0; } return v; }
-      var k = (now - nz.t0) / nz.dur; if (k >= 1) { nudgeEnd(); return 0; }
-      v = NUDGE * M.pow(M.sin(M.PI * k), 2); nz.v = v; return v;
+    /* THE LOOP (1209, the phone ran hot): drawn only while the hero is on screen and the tab is visible, stopped completely otherwise and
+       restarted on return. 60 fps at most (a 120 Hz phone draws every other refresh); 30 fps once the intro has settled and the page is still. */
+    var onScr = true, vis = !d.hidden, rid = 0, rlt = 0;
+    function tick(now) {
+      rid = 0; if (!onScr || !vis || !glOK) { rlt = 0; return; }
+      var gap = rlt ? now - rlt : 1e9, idle = asm >= 1 && now > hot && !touching;
+      if (gap < (idle ? 30 : 12)) { rid = W.requestAnimationFrame(tick); return; }
+      rlt = now; frame(now, gap > 1e8 ? 16.7 : M.min(100, gap));
+      rid = W.requestAnimationFrame(tick);
     }
-    function nudgeEnd() { nz = null; sec.classList.remove('hero-nudge'); if (busy === 1) busy = 0; }
-    if (AFD && !AFD.off && !QC.reduced && !QC.still && !W.__vt) (function () {
-      var next = sec.nextElementSibling, shownNext = false, opened = false, settled = false, lastNudge = -1e9, stopGlide = null, landedAt = 0, hand = 0;
-      function sy() { return W.pageYOffset || d.documentElement.scrollTop || 0; }
-      function topOf(e) { var t = 0; while (e) { t += e.offsetTop; e = e.offsetParent; } return t; }
-      function landY() { return M.max(0, M.round(topOf(next))); }                                  // the site is open: the next section at the top
-      function pinEnd() { return M.max(0, M.round(topOf(sec) + sec.offsetHeight - (W.innerHeight || QC.vh()))); }   // the stage still fills the screen
-      function go(y) { try { W.scrollTo({ top: y, left: 0, behavior: 'instant' }); } catch (x) { W.scrollTo(0, y); } }
-      function glide(to, ms, kind, then) {
-        var from = sy(), t0 = performance.now(), dead = false; busy = kind;
-        stopGlide = function () { dead = true; };
-        W.requestAnimationFrame(function f(now) {
-          if (dead) { busy = 0; stopGlide = null; return; }
-          var k = M.min(1, M.max(0, (now - t0) / ms)), e = (1 - M.cos(M.PI * k)) / 2;
-          AFD.hold(260); go(from + (to - from) * e);
-          if (k < 1) W.requestAnimationFrame(f);
-          else { stopGlide = null; if (then) then(); else { busy = 0; settled = true; landedAt = performance.now(); } }
-        });
-      }
-      function handOver(ms) { hand = 0; glide(landY(), ms, 2); }
-      AFD.onInput(function () {
-        if (stopGlide) { stopGlide(); stopGlide = null; AFD.log.openCancel = (AFD.log.openCancel || 0) + 1; }
-        if (hand) { hand = 0; busy = 0; AFD.log.openCancel = (AFD.log.openCancel || 0) + 1; }
-        if (nz && !nz.dead) { nz.dead = true; nz.v0 = nz.v || 0; nz.td = performance.now(); }
-      });
-      if (!next) return;
-      setInterval(function () {
-        if (P > 0.8 && !shownNext) { shownNext = true; var h1 = next.querySelector('[data-rv]'); if (h1) h1.classList.add('rv-in'); }   // the next headline is lit before it shows
-        var now = performance.now();
-        if (hand) { if (P >= 1 && now - hand >= 0) handOver(1100); else if (P < 1) hand = now + 350; return; }   // leg 2 waits for the clock + a breath
-        if (busy || W.__heroP != null || d.hidden) return;
-        var idle = AFD.sinceInput(), y = sy(), L = landY();
-        if (P === 0 && y <= 2) {
-          settled = false;
-          if (!opened && idle >= OPEN_MS) { opened = true; AFD.log.open = (AFD.log.open || 0) + 1; glide(M.max(0, M.min(pinEnd(), landY() - (W.innerHeight || QC.vh()))), 1500, 2, function () { hand = performance.now() + 350; }); return; }   // 1207b: 5G overlaps the intro's last half screen; leg 1 stops before it shows
-          if (idle >= (opened ? 2500 : NUDGE_MS) && now - lastNudge >= 6000 && glOK && (opened || idle < OPEN_MS - 900)) {
-            lastNudge = now; busy = 1; AFD.log.nudge = (AFD.log.nudge || 0) + 1;
-            nz = { t0: now, v: 0, dead: false, dur: opened ? 1700 : 1100 }; sec.classList.add('hero-nudge');
-          }
-        } else if (P >= 1 && !settled && y > 2 && y <= pinEnd() + 8 && idle >= 4500) {
-          AFD.log.settle = (AFD.log.settle || 0) + 1; handOver(clamp((L - y) * 1.2, 700, 1400));
-        } else if (P >= 1 && !settled && M.abs(y - L) <= 6) { settled = true; landedAt = now; }
-      }, 250);
-      AFD.peek({
-        id: 'qc-landed', after: 2600, repeat: 5200, px: 112,
-        when: function () { return !busy && P >= 1 && settled && M.abs(sy() - landY()) <= 8 && performance.now() - landedAt > 2400; },
-        until: function () { return sy() > landY() + 150; },
-        onPeek: function (ph) { sec.classList.toggle('hero-peek', ph === 'out'); }
-      });
-      W.__heroAfford = function () { return { busy: busy, opened: opened, settled: settled, land: landY(), pinEnd: pinEnd(), hand: !!hand, nudge: nz ? nz.v : 0 }; };
-    })();
-    W.__heroState = function () { return { p: P, gl: glOK, n: TG.n, form: P >= 0.5 ? 1 : 0 }; };
+    function wake() { if (onScr && vis && glOK && !rid) rid = W.requestAnimationFrame(tick); }
+    if ('IntersectionObserver' in W) new IntersectionObserver(function (es) { onScr = es[es.length - 1].isIntersecting; wake(); }, { threshold: 0 }).observe(sec);
+    d.addEventListener('visibilitychange', function () { vis = !d.hidden; wake(); });
+    cv.addEventListener('webglcontextrestored', wake, false);
+    W.addEventListener('scroll', function () { hot = performance.now() + 400; cueSet(); }, { passive: true });
+    wake(); cueSet();
+    setTimeout(function () { sec.classList.add('hero-cue'); }, QC.still ? 0 : 1100);   // the dot cue arrives as the intro settles
+    W.__heroState = function () { return { p: sps, gl: glOK, run: !!rid, idle: performance.now() > hot && asm >= 1, n: TG.n }; };
 
     /* the mouse (laptop), the finger (phone) and, where the phone gives it without asking, its tilt: passive, never preventDefault */
     if (!QC.touch) {

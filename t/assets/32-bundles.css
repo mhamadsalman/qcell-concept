@@ -263,3 +263,15 @@
 #bundles .bd-plate::after{display:block;content:"";position:absolute;inset:auto;left:77.5%;top:77.5%;width:36%;height:15%;margin:-7.5% 0 0 -18%;border:0;box-shadow:none;border-radius:50%;transform:rotate(45deg);
   background:radial-gradient(closest-side,rgba(3,26,44,.55),rgba(3,22,36,.22) 60%,rgba(3,22,36,0))}
 #bundles .bd-halo{opacity:.45}
+
+/* 1209a - the owner: «remove the blue from inside and make it a black background with dots floating inside, little dots like the wheel». The lens is
+   clear; the plate behind the canvas is a deep black disc that feathers out through the ring band into the orange (no edge). The floating dots are
+   drawn by the ring's own WebGL pass (32-bundles.js, THE INSIDE), so they sit in the black, behind the price. */
+#bundles .bd-lens{background:none!important}
+#bundles .bd-plate{filter:blur(6px);
+  background:radial-gradient(closest-side,#010204 0,#010305 38%,rgba(1,4,8,.97) 50%,rgba(2,8,14,.9) 57%,rgba(3,16,28,.8) 64%,rgba(3,20,34,.66) 72%,rgba(3,22,36,.36) 83%,rgba(3,22,36,.12) 93%,rgba(3,22,36,0) 100%)!important}
+#bundles .bd-plate::after{background:radial-gradient(closest-side,rgba(1,8,14,.55),rgba(3,22,36,.22) 60%,rgba(3,22,36,0))}
+/* on black the digits' own text-shadow bloom showed as grey boxes (each digit cell clips its halo for the roll): the digits keep only the crisp 1 px
+   edge, and the bloom is painted once around the whole number, outside the clipping cells */
+#bundles .bd-num .bd-ci{text-shadow:0 0 1px rgba(255,255,255,.7)!important}
+#bundles .bd-price .bd-num{filter:drop-shadow(0 0 .05em rgba(255,255,255,.55)) drop-shadow(0 0 .2em rgba(255,255,255,.26))!important}

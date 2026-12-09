@@ -36,3 +36,8 @@ a.am-code{background:radial-gradient(90% 80% at 50% 0,rgba(250,141,37,.34),rgba(
 @media (min-width:860px){.am-grid{grid-template-columns:1fr 1fr;align-items:center;column-gap:56px}.am-head{grid-column:1/-1}.am-phone{width:280px}}
 @media (prefers-reduced-motion:reduce){.am-phone{animation:none}}
 .is-still .am-phone{animation:none}
+/* 1209 COOL: a phone re-blurs every backdrop-filter each frame the streams move behind it; only the gift pill keeps live glass (1 blur, not 7) */
+.is-touch .am-code,.is-touch .am-acts i{-webkit-backdrop-filter:none;backdrop-filter:none}
+.is-touch .am-code{background:linear-gradient(160deg,rgba(255,255,255,.16),rgba(255,255,255,.04) 55%,rgba(255,255,255,.08)),rgba(3,24,42,.6)}
+.is-touch a.am-code{background:radial-gradient(90% 80% at 50% 0,rgba(250,141,37,.34),rgba(250,141,37,0) 70%),linear-gradient(160deg,rgba(255,255,255,.16),rgba(255,255,255,.04) 55%,rgba(255,255,255,.08)),rgba(3,24,42,.6)}
+.is-touch .am-acts i{background:radial-gradient(70% 70% at 50% 18%,rgba(250,141,37,.22),rgba(250,141,37,0) 70%),linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,.04)),rgba(3,24,42,.66)}

@@ -19,24 +19,17 @@
   var STOPS = [10, 25, 50, 100], PRICES = [2500, 4000, 7000, 12000], MEGABITS = 8000, TAU = Math.PI * 2;
   var calm = QC.reduced || QC.still;
 
-  if (W.QSound && W.QSound.define) {
-    W.QSound.define('fg-step', function (k, t) { k.osc(t, 'sine', 520, 1040, .3, .01, .08, .22); });
-    W.QSound.define('fg-land', function (k, t) { k.bell(t, 1318.5, .14, 1.1, 0); });
-    /* THE PLAN SWITCH (1207c, his «the sound design needs work here»): one short rising tone per step up, pitched by the plan reached (D5 F#5 A5 D6),
-       the 100 step adds a small sparkle tail; a softer falling tick on a step down. All 500 Hz-3.6 kHz (the phone-speaker band), under 350 ms, sines and
-       a triangle only (no partial past ~4 kHz), played once by the card's pick() whichever control moved the plan. */
-    var UPF = [587.3, 740, 880, 1174.7];
-    W.QSound.define('fg-up', function (k, t, o) {
-      var n = Math.max(0, Math.min(3, o.n | 0)), f = UPF[n];
-      k.osc(t, 'triangle', f * .79, f, .085, .006, .12 + .01 * n, .2, 0);
-      k.osc(t + .012, 'sine', f * 1.5, f * 2, .09, .005, .035, .13, 0);
-      if (n === 3) { k.osc(t + .1, 'sine', 1760, 1760, 0, .004, .045, .12, -.25); k.osc(t + .16, 'sine', 2349.3, 2349.3, 0, .004, .035, .11, .25); k.osc(t + .22, 'sine', 3136, 3136, 0, .004, .022, .1, 0); }
-    });
-    W.QSound.define('fg-down', function (k, t, o) {
-      var n = Math.max(0, Math.min(3, o.n | 0)), f = UPF[n] * 1.12;
-      k.osc(t, 'sine', f, f * .74, .075, .004, .08, .09, 0);
-      k.noise(t, .014, 'bandpass', 1900, 1700, 2, .03, .001, 0);
-    });
+  /* THE DIAL IS CALM (1209, his «far too many sound effects ... annoying»): the old dial played a tone on every plan it passed while dragging
+     (fg-up / fg-down from the card's fx), on every tap, plus the landing dots. Now ONE place makes its sound - settle(), when the dial comes to
+     rest: one soft tick (fg-tick) only if it rests on a NEW value and the last tick is >= .7 s old; the first climb ends on one gentle settle
+     (fg-land). Never a sound while dragging, never during the climb. The voices live in sound.js (owned there). */
+  var lastSnd = -1, lastSndT = -9, dragging = false;            // dragging: the finger is on the ring - silent until it lets go
+  function settle(v, first) {
+    if (dragging) return;
+    var t = performance.now() / 1000;
+    if (first) { lastSnd = v; lastSndT = t; QC.sfx('fg-land'); return; }
+    if (v === lastSnd || t - lastSndT < .7) return;
+    lastSnd = v; lastSndT = t; QC.sfx('fg-tick');
   }
 
   function sprite(stops) {
@@ -152,7 +145,7 @@
       function setTime(v) { pill.classList.add('fg-flip'); setTimeout(function () { tm.textContent = mmss(MEGABITS / v); pill.classList.remove('fg-flip'); }, 180); }
       function run(to, dur, first) {
         st.from = st.cur; st.to = to; st.t0 = performance.now(); st.dur = dur; st.first = !!first; st.busy = true; st.intro = false; clearTimeout(holdT); setTime(to);
-        if (calm) { st.cur = to; st.busy = false; paintNum(); draw(performance.now(), 16); }
+        if (calm) { st.cur = to; st.busy = false; paintNum(); draw(performance.now(), 16); settle(to, false); }
       }
       function paintNum() { var n = Math.round(st.cur); if (n !== st.shown) { st.shown = n; nEl.textContent = n; } }
       function labels(k, c, R, rd) {
@@ -172,7 +165,7 @@
         if (st.busy) {
           var u = Math.min(1, (now - st.t0) / st.dur);
           st.cur = st.from + (st.to - st.from) * (st.first ? climb(u) : ease(u));
-          if (u >= 1) { st.cur = st.to; st.busy = false; st.burst = st.first ? 1 : .45; st.flash = now; if (st.first) { QC.sfx('fg-land'); if (capV) capV.textContent = STOPS[plan]; cueT = setTimeout(showCue, 420); } }
+          if (u >= 1) { st.cur = st.to; st.busy = false; st.burst = st.first ? 1 : .45; st.flash = now; settle(st.to, st.first); if (st.first) { if (capV) capV.textContent = STOPS[plan]; cueT = setTimeout(showCue, 420); } }
           paintNum();
         }
         var k = dpr, c = S / 2 * k, R = S * .375 * k, rd = S * .0062 * k, head = pos(st.cur), t = now / 1000, spd = st.cur / 100, sdt = calm ? 0 : Math.min(.05, (dt || 16) / 1000);
@@ -236,12 +229,12 @@
       });
       btn.addEventListener('pointermove', function (e) {
         if (!drag || e.pointerId !== drag.id) return;
-        if (!drag.moved) { if (Math.abs(e.clientX - drag.x0) + Math.abs(e.clientY - drag.y0) < 8) return; drag.moved = true; st.entered = true; st.intro = false; clearTimeout(holdT); try { btn.setPointerCapture(e.pointerId); } catch (x) { /* */ } }
+        if (!drag.moved) { if (Math.abs(e.clientX - drag.x0) + Math.abs(e.clientY - drag.y0) < 8) return; drag.moved = true; dragging = true; st.entered = true; st.intro = false; clearTimeout(holdT); try { btn.setPointerCapture(e.pointerId); } catch (x) { /* */ } }
         var f = fOf(e); st.busy = false; st.cur = 100 * f * f; paintNum();
         var i = nearest(f); if (i !== plan) { choose(i, 'dial'); setTime(STOPS[i]); }
       });
       function release(e) {
-        if (!drag || e.pointerId !== drag.id) return; var m = drag.moved; drag = null;
+        if (!drag || e.pointerId !== drag.id) return; var m = drag.moved; drag = null; dragging = false;
         if (m) { dragged = e.type === 'pointerup'; run(STOPS[plan], 420); }
       }
       btn.addEventListener('pointerup', release); btn.addEventListener('pointercancel', release);
@@ -286,7 +279,7 @@
          the 100 adds a glow wash round the whole card edge. Going DOWN: the same, quieter and reversed - a count down, no burst, a soft settle.
          Under 700 ms, transform/opacity and the canvas the card already draws; reduced motion = the instant change. */
       function fx(i, dir) {
-        QC.sfx(dir > 0 ? 'fg-up' : 'fg-down', { n: i });
+        settle(STOPS[i], false);                                   // 1209: the one rate-limited tick (silent while the ring is dragged; the release ticks)
         if (calm) return;
         var b = btns[i], num = b.querySelector('b'), sw = b.querySelector('.fg-sw'), L = i, now = performance.now();
         S.fl = { t0: now, dir: dir, L: L };
