@@ -99,7 +99,7 @@
       var U = {}; ['uT', 'uAsp', 'uScroll', 'uDpr', 'uFocus', 'uPtr'].forEach(function (n) { U[n] = gl.getUniformLocation(pr, n); });
       gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); gl.disable(gl.DEPTH_TEST); gl.clearColor(0, 0, 0, 0);
       var dpr = 1, w = 0, h = 0;
-      function size() { var b = cv.getBoundingClientRect(); dpr = Math.min(W.devicePixelRatio || 1, 2); w = Math.max(1, Math.round(b.width * dpr)); h = Math.max(1, Math.round(b.height * dpr)); if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; } gl.viewport(0, 0, w, h); }
+      function size() { var b = cv.getBoundingClientRect(); dpr = Math.min(W.devicePixelRatio || 1, (W.QC && W.QC.touch) ? 1.5 : 2); w = Math.max(1, Math.round(b.width * dpr)); h = Math.max(1, Math.round(b.height * dpr)); if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; } gl.viewport(0, 0, w, h); }
       size(); W.addEventListener('resize', function () { size(); if (calm) frame(7000); });
       var ptr = { x: 9, y: 9, s: 0, tx: 9, ty: 9, ts: 0 }, scr = 0, scrT = 0, lastIn = 0;
       function onPtr(e) {
@@ -138,7 +138,7 @@
          own canvas, repainted only when they change. ~200 sprites a frame, DPR <= 2, no layout read per frame, paused off-screen (QC.loop).
          TRUE CIRCLE: the box is width = height in CSS and both canvases are sized from the width alone. */
       for (var i = 0; i < NP; i++) P.push({ f: rnd(i + 3), z: rnd(i + 40), off: (rnd(i + 80) - .5) * .075 * (rnd(i + 81) > .5 ? 1 : .45), c: rnd(i + 120) > .87, k: rnd(i + 160) });
-      function size() { var b = cv.getBoundingClientRect(); if (!b.width) return; dpr = Math.min(W.devicePixelRatio || 1, 2); S = b.width; var px = Math.round(S * dpr); cv.width = cv.height = px; if (lb) lb.width = lb.height = px; lbKey = ''; }
+      function size() { var b = cv.getBoundingClientRect(); if (!b.width) return; dpr = Math.min(W.devicePixelRatio || 1, (W.QC && W.QC.touch) ? 1.5 : 2); S = b.width; var px = Math.round(S * dpr); cv.width = cv.height = px; if (lb) lb.width = lb.height = px; lbKey = ''; }
       size(); W.addEventListener('resize', function () { size(); draw(performance.now(), 16); });
       function ease(u) { return u < .5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2; }
       function climb(u) { return 1 - Math.pow(1 - u, 3.2); }
@@ -256,7 +256,7 @@
       var SP = { 10: .55, 25: .9, 50: 1.4, 100: 2.2 }, S = { i: plan, sp: SP[100], spT: SP[100], ox: 0, oxT: 0, oy: 0, segB: 0, t: 1.3, W: 0, H: 0, w: 0, h: 0, ny: 0, nx: 0, bu: [], fl: null, dt: .016 };
       function fit() {
         var rb = bg.getBoundingClientRect(), ri = inc.getBoundingClientRect(); if (!ri.width) return;
-        DPR = Math.min(W.devicePixelRatio || 1, 2); S.W = rb.width; S.H = rb.height; S.w = ri.width; S.h = ri.height;
+        DPR = Math.min(W.devicePixelRatio || 1, (W.QC && W.QC.touch) ? 1.5 : 2); S.W = rb.width; S.H = rb.height; S.w = ri.width; S.h = ri.height;
         bg.width = Math.round(S.W * DPR); bg.height = Math.round(S.H * DPR); inc.width = Math.round(S.w * DPR); inc.height = Math.round(S.h * DPR);
         gb.setTransform(DPR, 0, 0, DPR, 0, 0); gi.setTransform(DPR, 0, 0, DPR, 0, 0);
         var b = btns[S.i].getBoundingClientRect(), n = nameEl.getBoundingClientRect();

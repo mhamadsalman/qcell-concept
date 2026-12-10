@@ -5,11 +5,11 @@
    The where-block (14 places) follows unchanged. Prefix fg- */
 #fiveg.fg-sec{overflow:hidden;overflow:clip;padding-top:clamp(70px,9vw,120px);
   background:radial-gradient(70% 40% at 108% 36%,rgba(255,138,40,.30),rgba(255,138,40,0) 70%),radial-gradient(80% 44% at -14% 50%,rgba(27,117,187,.62),rgba(27,117,187,0) 70%),
-  radial-gradient(90% 30% at 50% 102%,rgba(11,80,136,.55),rgba(11,80,136,0) 72%),linear-gradient(180deg,rgba(2,19,31,0) 0,rgba(2,19,31,.5) 26vh,#02131F 50vh,#021C30 calc(50vh + 6%),#04294A 34%,#053961 52%,#032844 74%,#02223A 100%)}
+  radial-gradient(90% 30% at 50% 102%,rgba(11,80,136,.55),rgba(11,80,136,0) 72%),linear-gradient(180deg,#021A2D 0,#02131F 50vh,#021C30 calc(50vh + 6%),#04294A 34%,#053961 52%,#032844 74%,#02223A 100%)}
 #fiveg.fg-sec::after{opacity:.55}
 /* NO EMPTY BAND (1207b, his note: the full screen of drifting lamps between the intro and 5G - «cut it»): the 5G section overlaps the intro's
    last half screen with a ground that starts clear, so the 5G headline rises over the intro's end frame (its lamps) and the auto-open lands on it */
-#fiveg.fg-sec{margin-top:0;z-index:1}   /* 1209 one page: the hero is the normal top, no pinned overlap */
+#fiveg.fg-sec{margin-top:0;z-index:1}   /* 1209 one page: the hero is the normal top, no pinned overlap; 1209d: the ground starts solid #021A2D = the hero's foot (20-hero.css .hfl::after) */
 /* the clear ground IS the join here: the two core.js feathers of this seam (the intro's dark foot, 5G's top melt) would paint a dark band over the lamps */
 #top>.dl-melt-b,#fiveg>.dl-melt-t{display:none}
 
@@ -82,6 +82,7 @@
 #fiveg .fg-plan{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;gap:4px;padding:12px 0 11px;border:0;border-radius:18px;background:none;box-shadow:none;color:rgba(255,255,255,.74);font-variant-numeric:tabular-nums;transition:color .35s ease;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 .fg-plan b{font:800 1.45rem/1 var(--f-display);letter-spacing:-.03em}
 .fg-plan i{font:700 .75rem/1 var(--f-text);font-style:normal;opacity:.84}
+.fg-plan b .fg-mb{font:700 .6rem/1 var(--f-text);letter-spacing:0;margin-left:2px;opacity:.78}   /* 1209d: every plan says its unit («10 D2,500 has no unit» - the gate eyes) */
 .fg-plan small{font-size:.8em;margin-right:1px;opacity:.85}
 .fg-plan:focus-visible{outline:2px solid #fff;outline-offset:2px}
 #fiveg .fg-plan[aria-pressed=true]{color:#fff;text-shadow:0 1px 2px rgba(120,30,0,.7)}

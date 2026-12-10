@@ -163,3 +163,12 @@
 #doors .mq{box-shadow:none;background:linear-gradient(180deg,rgba(3,26,44,0) 0%,rgba(3,26,44,.16) 22%,rgba(3,26,44,.34) 50%,rgba(3,26,44,.16) 78%,rgba(3,26,44,0) 100%)}
 /* 1209 COOL: a section more than ~320 px off screen (.offscr, core.js) drops its will-change layers - GPU memory is heat on a phone */
 .offscr *,.offscr *::before,.offscr *::after{will-change:auto!important}
+
+/* ---- 1209d SEAMS: each section's title starts 148 px under its top edge (the feather zone stays clear of type), (the page grows 60 px a section; riding over the previous foot was tried: a hard edge).
+   The doors band lives inside the 5G section now (parts/30-fiveg.html), on the 5G ground: no ground of its own. ---- */
+#fiveg .doors{background:none}
+#home#home,#bundles#bundles,#qmoney#qmoney,#devices#devices,#tariffs#tariffs,#shops#shops,#firsts#firsts{padding-top:120px!important}   /* over 87-tight.css padding-block 60px!important */
+#footer#footer{padding-top:112px}
+#tariffs#tariffs,#firsts#firsts{padding-top:140px!important}   /* a title plate / a glow halo reaches ~15 px above the letters */
+#footer#footer{padding-top:132px}
+#tariffs#tariffs{padding-top:158px!important}   /* its title sits on a night plate that starts ~28 px above the letters */

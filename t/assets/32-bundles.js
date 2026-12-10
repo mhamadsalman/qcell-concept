@@ -497,7 +497,7 @@
     gl.uniform3f(U.uC1, .42, .72, 1); gl.uniform3f(U.uC2, 1, .95, .86); gl.uniform3f(U.uC3, 1, .56, .16);   // the streams' gold palette: pale blue, white-hot cream, warm gold
     gl.uniform1f(U.uR, .725); gl.uniform1f(U.uGR, .064 / 1.2 * 2);
     var dpr = 1, S = 0, lt = 0, T = 0, ph = 0, pAng = null, sv = 0, land = 0, landAt = -99;
-    function size() { var w = cv.offsetWidth; if (!w) return; dpr = M.min(W.devicePixelRatio || 1, 2); S = w; var px = M.round(S * dpr); if (cv.width !== px) { cv.width = cv.height = px; } gl.viewport(0, 0, px, px); gl.uniform1f(U.uDpr, dpr); }   // offsetWidth: the layout size, never the reveal's scale
+    function size() { var w = cv.offsetWidth; if (!w) return; dpr = M.min(W.devicePixelRatio || 1, (W.QC && W.QC.touch) ? 1.5 : 2); S = w; var px = M.round(S * dpr); if (cv.width !== px) { cv.width = cv.height = px; } gl.viewport(0, 0, px, px); gl.uniform1f(U.uDpr, dpr); }   // offsetWidth: the layout size, never the reveal's scale
     size(); W.addEventListener('resize', function () { size(); if (calm) draw(performance.now()); });
     function draw(now) {
       if (!S) { size(); if (!S) return; }

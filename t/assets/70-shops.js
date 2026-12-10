@@ -144,7 +144,7 @@
     var GLOW = sprite([[0, 'rgba(255,235,210,1)'], [1, 'rgba(255,235,210,0)']]);
     function size() {
       var w = c.clientWidth; if (!w || w === cw) return;
-      dpr = Math.min(W.devicePixelRatio || 1, 2);
+      dpr = Math.min(W.devicePixelRatio || 1, (W.QC && W.QC.touch) ? 1.5 : 2);
       cw = w; ch = cw * ROWS / COLS; cell = cw / COLS;
       c.width = Math.round(cw * dpr); c.height = Math.round(ch * dpr);
       g.setTransform(dpr, 0, 0, dpr, 0, 0);

@@ -33,3 +33,7 @@
 /* the night plate: a title on a light ground stands on a piece of night, so the white 7 can read */
 .tg-plate{background:linear-gradient(180deg,#0B2740 0%,#031624 100%);padding:.26em .42em .32em;border-radius:.3em;width:fit-content;max-width:100%;box-sizing:border-box;
   box-shadow:0 .3em .9em -.3em rgba(3,22,36,.45)}
+
+/* 1209d SMALL TYPE STAYS CRISP: the glow lives on display type 22 px and up (site_check SMALLGLOW). core.js marks a lit number or its inner
+   piece under 22 px .tg-crisp (D, GB, Mbps, a 21 px clock, a code); the selected home tier (20 px) is crisp too. */
+.tg-crisp.tg-crisp,.tg-n .tg-crisp.tg-crisp,.hm-tier.hm-sel.hm-sel,.tg-n small,.tg-n i{text-shadow:none!important}

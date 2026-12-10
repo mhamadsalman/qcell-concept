@@ -267,7 +267,8 @@
           var chip = d.createElement('span'); chip.className = 'tg-chip'; x.parentNode.insertBefore(chip, x); chip.appendChild(x);
         }
         out.push([x, 'tg-n']);
-        if (!x.classList.contains('bd-price') && !x.classList.contains('fi-year')) { var kids = x.querySelectorAll('*'); for (q = 0; q < kids.length; q++) out.push([kids[q], 'tg-nc']); }
+        if (parseFloat(xs.fontSize) < 22) out.push([x, 'tg-crisp']);         // 1209d: the glow lives on display type 22 px+; a smaller lit number stays crisp (site_check SMALLGLOW)
+        if (!x.classList.contains('bd-price') && !x.classList.contains('fi-year')) { var kids = x.querySelectorAll('*'); for (q = 0; q < kids.length; q++) { out.push([kids[q], 'tg-nc']); if (parseFloat(W.getComputedStyle(kids[q]).fontSize) < 22) out.push([kids[q], 'tg-crisp']); } }
       }
       return out;
     }

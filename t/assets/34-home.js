@@ -91,7 +91,7 @@
       function lamp(s, x, y, r, a) { if (a <= .015) return; g.globalAlpha = a > 1 ? 1 : a; g.drawImage(s, x - r, y - r, r * 2, r * 2); }
       function size() {
         var host = cv.parentNode; if (!host) return; Wd = host.offsetWidth; Hd = 34; if (!Wd) return;
-        dpr = M.min(W.devicePixelRatio || 1, 2); var bw = M.round(Wd * dpr), bh = M.round(Hd * dpr); if (cv.width !== bw || cv.height !== bh) { cv.width = bw; cv.height = bh; }   // 1209 COOL: DPR <= 2, no realloc when a phone's toolbar slides
+        dpr = M.min(W.devicePixelRatio || 1, (W.QC && W.QC.touch) ? 1.5 : 2); var bw = M.round(Wd * dpr), bh = M.round(Hd * dpr); if (cv.width !== bw || cv.height !== bh) { cv.width = bw; cv.height = bh; }   // 1209 COOL: DPR <= 2, no realloc when a phone's toolbar slides
         xs = []; var bs = host.querySelectorAll('.hm-tier'); for (var j = 0; j < bs.length; j++) xs.push(bs[j].offsetLeft + bs[j].offsetWidth / 2);
         pick(false); if (calm) draw(performance.now());
       }
