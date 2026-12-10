@@ -120,6 +120,7 @@
       }
       W.__fgField = { n: N, frames: function () { return T; } };
       if (calm) { frame(performance.now()); return; }
+      (W.requestIdleCallback || function (f) { return setTimeout(f, 1500); })(function () { frame(performance.now()); }, { timeout: 3000 });   // 1210e: one warm-up draw at idle - the GPU program links before the first swipe, not under it (a 100+ ms task at the hero's foot, phone_jank)
       QC.loop(hero, frame);
     })();
 

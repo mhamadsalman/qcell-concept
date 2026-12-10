@@ -1,19 +1,79 @@
-/* 20-hero.css - 1209d THE HERO: "The Gambia, switched on" (the 3D flight is assets/hero3d.js). One screen, the copy at the foot. */
-.hero.hfl{position:relative;min-height:100vh;min-height:100svh;overflow:hidden;isolation:isolate;padding:0;
-  background:#030c1c url(../img/20-hero/flight-poster.webp) center top/cover no-repeat}
-.hfl .hero-cv{position:absolute;inset:0;width:100%;height:100%;display:block;z-index:0}
-.hfl::before{content:"";position:absolute;left:0;right:0;top:0;height:120px;z-index:1;pointer-events:none;
-  background:linear-gradient(to bottom,rgba(3,12,28,.82),rgba(3,12,28,.42) 55%,rgba(3,12,28,0))}
-.hfl-foot{position:absolute;left:0;right:0;bottom:0;z-index:2;padding:72px 20px calc(26px + env(safe-area-inset-bottom));
-  background:linear-gradient(to top,rgba(3,12,28,.95) 0%,rgba(3,12,28,.72) 46%,rgba(3,12,28,0) 100%)}
-.hfl-title{margin:0 0 8px;font-family:var(--f-display);font-weight:700;font-size:clamp(34px,10.4vw,64px);letter-spacing:-.04em;line-height:.95;text-wrap:balance;color:#fff;
-  text-shadow:0 0 1px rgba(255,255,255,.55),0 0 .09em rgba(255,255,255,.38),0 0 .32em rgba(255,255,255,.16)}
-.hfl-sub{margin:0 0 16px;font:500 15px/1.35 var(--f-text);color:rgba(226,233,244,.8);text-shadow:none}
-.hfl-cta{display:flex;gap:10px}
-.hfl-cta .btn{min-height:48px;padding:0 20px;font-size:15px}
-.hfl-b1{flex:1.35}
-.hfl-b2{flex:1;background:rgba(7,26,51,.42);border-color:rgba(255,255,255,.34)}
-/* the foot of the hero melts into the 5G section's night (no hard cut, law 18) */
-.hfl::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:28px;z-index:1;pointer-events:none;background:linear-gradient(to bottom,rgba(2,26,45,0),#021A2D)}
-@media (min-width:760px){.hfl-foot{max-width:600px;padding-left:48px;padding-bottom:48px}}
-@media (prefers-reduced-motion:reduce){.hfl .hero-cv{display:none}}
+/* 20-hero.css - 1210d THE HERO: a Cycles film scrubbed by scroll (render-to-scroll), opening on the orb's burst.
+   The headline is crisp HTML type (Satoshi, near-white, his clean white halo) in the clear sky above the orb - never on the mast,
+   never on the horizon glare band. The film lights it: 20-hero.js sets --lit (0..1, the orb's flash) and --sw (0..1, a warm sweep
+   of light across the letters) from the frame on screen. One lit pill is the action; its rim catches the orb's light. */
+.hero.hseq{position:relative;height:170vh;height:170svh;padding:0;background:#030c1c}   /* 1210e: under one phone flick (flick_through) */
+.hero.hseq::after{content:"";position:absolute;left:0;right:0;bottom:0;height:150px;z-index:4;pointer-events:none;background:linear-gradient(to bottom,rgba(2,26,45,0),rgba(2,26,45,.75) 60%,#021A2D)}   /* the foot melts into the 5G ground (#021A2D), no seam */
+.hseq-glow [data-t]::before,.hseq-sheen [data-t]::before{content:attr(data-t)}
+.hseq-stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;isolation:isolate;--lit:.6;--sw:0}
+.hseq-poster,.hseq .hero-cv{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 0%;display:block;max-width:none}
+.hseq .hero-cv{z-index:1;opacity:0;transition:opacity .35s cubic-bezier(.16,1,.3,1)}
+.hseq .hero-cv.on{opacity:1}
+.hseq-stage::before{content:"";position:absolute;left:0;right:0;top:0;height:84px;z-index:2;pointer-events:none;
+  background:linear-gradient(to bottom,rgba(3,12,28,.32),rgba(3,12,28,0))}
+.hseq-fade{position:absolute;inset:0;z-index:2;pointer-events:none;background:#021A2D;opacity:0}
+
+/* ---- THE HEADLINE: in the sky between the header and the orb */
+.hseq-copy{position:absolute;left:22px;right:22px;top:calc(env(safe-area-inset-top) + 70px);z-index:3;pointer-events:none;will-change:opacity,transform}
+/* the sky deepens behind the words (a soft navy cloud, no edge, no band) so the shell's bokeh never fights the letters */
+.hseq-copy::before{content:"";position:absolute;left:-60px;right:-40px;top:-60px;bottom:-40px;z-index:-1;pointer-events:none;
+  background:radial-gradient(closest-side at 42% 50%,rgba(3,10,26,.62) 0%,rgba(3,10,26,.4) 50%,rgba(4,12,30,0) 100%)}
+.hseq-h,.hseq-glow,.hseq-sheen{margin:0;font-family:var(--f-display);font-weight:700;color:#FFFDF8;letter-spacing:-.045em;line-height:.98;text-wrap:nowrap}
+.hseq-l1,.hseq-l2,.hseq-l3{display:block}
+.hseq-l1>span,.hseq-l2>span,.hseq-l3>span{display:inline-block}
+.hseq-c{will-change:opacity}
+.hseq-l1{font-size:clamp(24px,7.2vw,30px);font-weight:500;letter-spacing:-.025em;margin-bottom:.02em}
+.hseq-l2,.hseq-l3{font-size:clamp(64px,21.5vw,96px);letter-spacing:-.055em;line-height:.86}
+.hseq-l3{margin-top:-.04em}
+/* his clean white halo (glow-a 1207h): a sharp white core + a soft white bloom */
+.hseq-h{text-shadow:0 0 1px rgba(255,255,255,.85),0 0 .05em rgba(255,255,255,.55),0 0 .2em rgba(255,255,255,.26)}
+/* the orb's flash: the same letters twice more, on top - a white bloom whose opacity follows --lit (compositor only), and a warm sweep of
+   light (--sw) that crosses the words as the burst and the second shell go off */
+.hseq-glow,.hseq-sheen{position:absolute;left:0;top:0;pointer-events:none;color:transparent}
+.hseq-glow{will-change:opacity;opacity:calc(.35 + var(--lit) * .65);text-shadow:0 0 1px rgba(255,255,255,.95),0 0 .08em rgba(255,255,255,.7),0 0 .3em rgba(255,244,230,.34),0 0 .6em rgba(250,141,37,.30)}   /* 1210e r2: the orb's warm light stays on the letters */
+.hseq-sheen{text-shadow:none}
+.hseq-sheen .hseq-l1>span::before,.hseq-sheen .hseq-l2>span::before,.hseq-sheen .hseq-l3>span::before{color:transparent;-webkit-background-clip:text;background-clip:text;background-repeat:no-repeat;background-size:320% 100%;
+  background-image:linear-gradient(100deg,rgba(255,255,255,0) 0%,rgba(255,255,255,0) 36%,rgba(255,226,186,.9) 45%,#fff 50%,rgba(255,200,140,.9) 55%,rgba(255,255,255,0) 64%,rgba(255,255,255,0) 100%);
+  background-position:calc(100% - var(--sw) * 100%) 0}
+.hseq-sheen .hseq-l2>span::before,.hseq-sheen .hseq-l3>span::before{background-position:calc(100% - clamp(0, var(--sw) * 1.12 - .06, 1) * 100%) 0}
+
+/* ---- THE ACTION: one lit pill, its rim catching the orb's light from above; the phone number a quiet line beside it */
+.hseq-act{position:absolute;left:0;right:0;bottom:0;z-index:3;display:flex;align-items:center;gap:20px;
+  padding:0 22px calc(22px + env(safe-area-inset-bottom));will-change:opacity,transform}
+.hseq-pill{position:relative;display:inline-flex;align-items:center;gap:12px;min-height:52px;padding:0 22px 0 24px;border-radius:999px;white-space:nowrap;
+  font:700 17px/1 var(--f-display);letter-spacing:-.01em;color:#fff;border:1px solid transparent;
+  background:linear-gradient(180deg,rgba(14,30,52,.62),rgba(5,14,28,.78)) padding-box,
+    linear-gradient(172deg,#fff 0%,#FFD9A8 18%,rgba(250,141,37,.75) 38%,rgba(255,214,160,.14) 62%,rgba(255,214,160,.08) 100%) border-box;
+  -webkit-backdrop-filter:blur(10px) saturate(1.3);backdrop-filter:blur(10px) saturate(1.3);
+  box-shadow:inset 0 1px 0 rgba(255,246,232,.35),0 -6px 22px -10px rgba(255,190,120,.55),0 10px 30px -12px rgba(0,0,0,.6);
+  transition:transform .35s cubic-bezier(.16,1,.3,1)}   /* 17 px: crisp, no glow (SMALLGLOW) */
+.hseq-pill::before{content:"";position:absolute;inset:-1px;border-radius:inherit;pointer-events:none;will-change:opacity;opacity:calc(.25 + var(--lit) * .75);
+  box-shadow:0 -1px 0 0 rgba(255,255,255,.95),0 -8px 26px -6px rgba(255,200,140,.7),inset 0 10px 18px -12px rgba(255,226,190,.55)}
+.hseq-pill b{display:inline-block;font-weight:700;color:#FFC98A;transition:transform .35s cubic-bezier(.16,1,.3,1)}
+.hseq-pill:hover b,.hseq-pill:active b{transform:translateX(4px)}
+.hseq-pill:active{transform:scale(.97)}
+.hseq-call{display:inline-flex;align-items:center;gap:6px;min-height:48px;white-space:nowrap;font:500 15px/1 var(--f-text);color:rgba(240,236,228,.92)}
+.hseq-call span{font:700 16px/1 var(--f-display);color:#FFF6E8;letter-spacing:.02em}
+
+.hseq-mid{position:absolute;left:22px;right:22px;top:38%;z-index:3;margin:0;opacity:0;pointer-events:none;will-change:opacity;
+  font:700 clamp(28px,8vw,48px)/1.02 var(--f-display);letter-spacing:-.03em;color:#fff;
+  text-shadow:0 0 1px rgba(255,255,255,.55),0 0 .09em rgba(255,255,255,.38),0 0 .32em rgba(255,255,255,.16),0 2px 24px rgba(0,0,0,.55)}
+.hseq-mid b{color:#FFB766;font-weight:800}
+
+@media (min-width:760px){.hero.hseq{height:260vh}
+  .hseq-poster,.hseq .hero-cv{object-position:50% 50%}
+  .hseq-copy{left:max(48px,5.6vw);right:auto;top:clamp(92px,12.5vh,150px);bottom:auto}   /* 1210e: the sky above the country's horizon (v .39) */   /* the sky, above the horizon glare band */
+  .hseq-l1{font-size:clamp(28px,2.6vw,42px)}
+  .hseq-l2,.hseq-l3{font-size:clamp(80px,8.4vw,150px)}
+  .hseq-l3{display:inline-block}
+  .hseq-l2{display:inline-block;margin-right:.2em}
+  .hseq-act{left:max(48px,5.6vw);right:auto;bottom:clamp(40px,9vh,96px);padding:0;gap:26px}
+  .hseq-pill{font-size:19px;min-height:56px}
+  .hseq-mid{left:56px;right:auto;max-width:560px}}
+@media (prefers-reduced-motion:reduce){.hero.hseq{height:100vh;height:100svh}.hseq .hero-cv{display:none}
+  .hseq-l1>span,.hseq-l2>span{animation:none}}
+/* over the film the header carries no pills: bare marks on the sky, the film's own light */
+html body #hdr:not(.hdr-solid) .snd,html body #hdr:not(.hdr-solid) .hdr-menu{background:none;border-color:transparent;-webkit-backdrop-filter:none;backdrop-filter:none}
+html body #hdr:not(.hdr-solid) .hdr-menu-t{font:700 12px/1 var(--f-text);letter-spacing:.2em;text-transform:uppercase;color:#FFF6E8}
+/* 1210e: the film's foot melts over the first 150 px of the 5G ground; its title starts below that melt (SEAM read the title's top edge as a slab) */
+html body #fiveg.fg-sec{padding-top:clamp(150px,13vw,170px)}
