@@ -37,7 +37,7 @@
 .hm-kick{font:600 var(--fs-eyebrow)/1.2 var(--f-text);letter-spacing:.16em;text-transform:uppercase;color:var(--orange)}
 .hm-hero{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;margin-top:8px;min-height:96px}
 #home .hm-big{font-size:clamp(4.6rem,24vw,6.2rem);line-height:.8;letter-spacing:-.05em;color:#fff;white-space:nowrap;
-  background-image:linear-gradient(180deg,#fff 0%,#fff 38%,#BFD6EE 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+  background:linear-gradient(180deg,#fff 0%,#fff 38%,#BFD6EE 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
 .hm-big small{font:600 1.0625rem/1 var(--f-text);letter-spacing:.14em;text-transform:uppercase;margin-left:.5em;-webkit-text-fill-color:rgba(255,255,255,.72)}
 #home .hm-big.hm-word{font-size:clamp(2.5rem,11.5vw,3.4rem);line-height:.95;letter-spacing:-.035em}
 #home .hm-big.hm-range{font-size:clamp(2.9rem,14vw,4rem);line-height:.9}

@@ -1,14 +1,32 @@
-/* 31-doors.css (1210f) - the doors band is gone (the plan cards sit right under the hero now, the menu holds the rest); what stays is THE TICKER:
-   QCell's true current offers as one quiet line of light at the foot of the 5G night - hairlines, lamp bullets, no ground of its own. */
-.mq{position:relative;z-index:1;color:#fff;overflow:hidden;overflow:clip;border:0;background:none;
-  -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 8%,#000 92%,transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 8%,#000 92%,transparent 100%)}
-.mq::before,.mq::after{content:"";position:absolute;left:0;right:0;height:1px;background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,.12) 20%,rgba(255,255,255,.12) 80%,rgba(255,255,255,0))}
-.mq::before{top:0}.mq::after{bottom:0}
-.mq-track{display:flex;width:max-content;animation:mqrun 52s linear infinite;will-change:transform}
-.mq-row{display:flex;flex:none;list-style:none;margin:0;padding:0}
-.mq-row li{display:flex;align-items:baseline;gap:.55em;padding:16px 0;margin-right:34px;white-space:nowrap;font:500 .98rem/1.2 var(--f-text);color:rgba(255,255,255,.7)}
-.mq-row li::before{content:"";align-self:center;width:7px;height:7px;border-radius:50%;margin-right:8px;flex:none;background:var(--nx-lampg,#FA8D25);box-shadow:0 0 8px rgba(250,141,37,.85)}
-.mq-row b{font:700 1rem/1 var(--f-display);letter-spacing:-.01em;color:#FFD9A0}
+/* 31-doors.css (TIGHT 1207) - four lit doors right under 5G, the ticker glued under them in the same band */
+.doors{position:relative;padding:14px 0 0}
+.dr-row{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.dr{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:74px;padding:10px 4px;border-radius:18px;text-align:center;color:#fff;text-decoration:none;
+  background:radial-gradient(90% 70% at 50% 0,rgba(250,141,37,.24),rgba(250,141,37,0) 70%),linear-gradient(180deg,rgba(255,255,255,.12),rgba(255,255,255,.035));
+  border:1px solid rgba(255,255,255,.16);border-top-color:rgba(255,236,205,.55);box-shadow:inset 0 1px 0 rgba(255,243,220,.3),0 18px 30px -20px rgba(0,8,18,.9);transition:transform .2s}
+.dr:active{transform:scale(.96)}
+.dr b{font:660 1.02rem/1 var(--f-display);letter-spacing:-.01em}
+.dr b.num{font-size:1.5rem}
+.dr span{font:500 .72rem/1.15 var(--f-text);color:rgba(255,255,255,.66)}
+.doors .mq{margin-top:12px}
+@media (min-width:860px){.dr-row{max-width:760px;margin-inline:auto;gap:14px}.dr{min-height:86px}}
+/* the ticker (moved from 25-marquee.css): true current offers only */
+.mq{position:relative;z-index:1;color:#fff;overflow:hidden;overflow:clip;border:0;
+  background:linear-gradient(180deg,rgba(3,26,44,0) 0%,rgba(3,26,44,.16) 22%,rgba(3,26,44,.34) 50%,rgba(3,26,44,.16) 78%,rgba(3,26,44,0) 100%);   /* 1208g: no hard band - the ticker's ground melts in and out */
+  -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 7%,#000 93%,transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 7%,#000 93%,transparent 100%)}
+.mq-track{display:flex;width:max-content;animation:mqrun 46s linear infinite;will-change:transform}
+.mq-row{display:flex;flex:none}
+.mq-row li{display:flex;align-items:baseline;gap:.55em;padding:15px 0;margin-right:34px;white-space:nowrap;font:500 1.02rem/1.2 var(--f-text);color:rgba(255,255,255,.8)}
+.mq-row li::before{content:"";align-self:center;width:7px;height:7px;border-radius:50%;background:var(--orange);margin-right:10px;flex:none}
+.mq-row b{font:640 1.08rem/1 var(--f-display);letter-spacing:-.01em;color:var(--orange)}
 @keyframes mqrun{to{transform:translate3d(-50%,0,0)}}
 @media (prefers-reduced-motion:reduce){.mq-track{animation:none}}
-.is-still .mq-track{animation:none}
+/* 1208g COZY: the warm field (85-streams.js mode glow) drifts behind the doors; under it one soft amber glow breathes and wanders, slow and staggered */
+.doors{isolation:isolate}
+.doors>.wrap{position:relative;z-index:1}
+.doors::before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;
+  background:radial-gradient(46% 70% at 22% 62%,rgba(250,141,37,.22),rgba(250,141,37,0) 70%),radial-gradient(40% 64% at 80% 40%,rgba(255,176,90,.16),rgba(255,176,90,0) 70%);
+  animation:dr-breathe 7.5s ease-in-out infinite alternate;will-change:opacity,transform}
+@keyframes dr-breathe{0%{opacity:.25;transform:translate3d(-4%,0,0)}50%{opacity:1}100%{opacity:.45;transform:translate3d(5%,0,0)}}
+@media (prefers-reduced-motion:reduce){.doors::before{animation:none;opacity:.6}}
+.is-still .doors::before{animation:none;opacity:.6}

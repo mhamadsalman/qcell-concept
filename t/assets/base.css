@@ -24,7 +24,7 @@
   --hdr-h:64px; --safe-b:env(safe-area-inset-bottom,0px);
 }
 *,*::before,*::after{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%;text-size-adjust:100%;scroll-behavior:auto;background-image:linear-gradient(var(--night),var(--night))}   /* 1209d: the overscroll colour; an image so no text ground is read here (the body carries its own ground) */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%;scroll-behavior:auto;background:var(--night)}
 body{margin:0;font-family:var(--f-text);font-size:var(--fs-body);line-height:1.55;color:var(--text);background:var(--paper);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;overflow-x:clip}
 img,svg,video,canvas{display:block;max-width:100%}
 img{height:auto}
@@ -143,8 +143,8 @@ ul,ol{list-style:none}
 }
 /* ---- light on the type: orange words are light sources, white words carry a cool bloom. The glyphs stay razor sharp on top. ---- */
 /* white titles: clean white, no halo */
-.t-night .o,.t-ink .o,.t-blue .o,.ftr-slogan span,.hero-title .o{background-image:radial-gradient(ellipse 62% 78% at 50% 46%,#FFF6E6 0%,#FFD08A 36%,#FA8D25 72%,#F26529 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;-webkit-box-decoration-break:clone;box-decoration-break:clone;color:#FA8D25;text-shadow:0 0 1px rgba(255,190,120,.55),0 0 2px rgba(250,141,37,.35)}
-.t-paper .o,.t-white .o{background-image:radial-gradient(ellipse 62% 78% at 50% 46%,#FFC56E 0%,#FA9A32 38%,#FA8D25 66%,#F26529 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;-webkit-box-decoration-break:clone;box-decoration-break:clone;color:#F26529;text-shadow:none}
+.t-night .o,.t-ink .o,.t-blue .o,.ftr-slogan span,.hero-title .o{background:radial-gradient(ellipse 62% 78% at 50% 46%,#FFF6E6 0%,#FFD08A 36%,#FA8D25 72%,#F26529 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;-webkit-box-decoration-break:clone;box-decoration-break:clone;color:#FA8D25;text-shadow:0 0 1px rgba(255,190,120,.55),0 0 2px rgba(250,141,37,.35)}
+.t-paper .o,.t-white .o{background:radial-gradient(ellipse 62% 78% at 50% 46%,#FFC56E 0%,#FA9A32 38%,#FA8D25 66%,#F26529 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;-webkit-box-decoration-break:clone;box-decoration-break:clone;color:#F26529;text-shadow:none}
 .t-orange .o{color:#fff;text-shadow:none}
 /* C = RIM LIGHT on numerals and prices: the letter stays solid and catches light on its top edge (a top-lit fill, set per numeral in 89-finish.css). Never an offset shadow, never a spread. */
 .price,.num{text-shadow:none}

@@ -132,7 +132,7 @@
       bx.fillStyle = g; bx.fillRect(cxp - s * 1.25, fy - .5 * dpr, s * 2.5, dpr);
     }
     function layout() {
-      w = scene.clientWidth || 1; h = scene.clientHeight || 1; dpr = M.min(W.devicePixelRatio || 1, (W.QC && W.QC.touch) ? 1.5 : 2);
+      w = scene.clientWidth || 1; h = scene.clientHeight || 1; dpr = M.min(W.devicePixelRatio || 1, 2);
       W2 = M.round(w * dpr); H2 = M.round(h * dpr);
       if (cv.width !== W2 || cv.height !== H2) { cv.width = W2; cv.height = H2; }
       var numH = M.max(140, M.min(200, h * .66));

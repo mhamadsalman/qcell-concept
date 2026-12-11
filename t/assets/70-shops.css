@@ -134,7 +134,7 @@
 .sh-open{position:relative;margin:-84px 0 0;padding:18px 20px 12px;border-radius:26px;display:grid;gap:0}
 .sh .sh-open.glass{background:linear-gradient(115deg,rgba(255,255,255,0) 36%,rgba(255,255,255,.5) 45%,rgba(255,255,255,.1) 51%,rgba(255,255,255,0) 60%),radial-gradient(circle,rgba(3,22,36,.05) 0 .8px,rgba(3,22,36,0) 1.3px) 0 0/13px 13px,linear-gradient(172deg,rgba(255,255,255,.95),rgba(255,249,240,.9) 52%,rgba(255,252,247,.94))}
 .sh-open-n{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:16px;padding-bottom:12px}
-.sh-open-n b{font-size:clamp(4.6rem,24vw,6.4rem);line-height:.84;letter-spacing:-.05em;background-image:linear-gradient(180deg,#FFB14E 0%,#FA8D25 44%,#F26529 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:#F26529}
+.sh-open-n b{font-size:clamp(4.6rem,24vw,6.4rem);line-height:.84;letter-spacing:-.05em;background:linear-gradient(180deg,#FFB14E 0%,#FA8D25 44%,#F26529 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:#F26529}
 .sh-open-n span{display:grid;gap:4px;font:640 1.3rem/1.08 var(--f-display);letter-spacing:-.025em;color:var(--ink)}
 .sh-open-n small{font:500 .98rem/1.25 var(--f-text);letter-spacing:0;color:var(--text-soft)}
 .sh-open-k{padding-top:14px;font:600 var(--fs-eyebrow)/1.2 var(--f-text);letter-spacing:.2em;text-transform:uppercase;color:var(--orange-deep);background:radial-gradient(circle,rgba(3,22,36,.42) 0 1px,transparent 1.5px) 0 0/9px 3px repeat-x}

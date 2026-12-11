@@ -1,6 +1,12 @@
 /* 32-bundles.css - THE PLAN CARDS (1210f): screen 2, right under the hero. Three cards, each = the GB in big lit type, the days, the price in
    dalasi, a row of ten Dot Light lamps (the GB, lit one by one when the card comes on), and one big tap that opens the dialler.
    One night (25-night.css), solid plates with the coast line on top, no glass, no canvas. Phone first at 375. */
+/* 1211b: the plan cards sit in the 1209c site (no 21-world.css): the few tokens they read, scoped here */
+#bundles{--qw-t1:#FFFDF8;--nx-soft:rgba(238,242,252,.86);--nx-dim:rgba(214,224,246,.66);--nx-gold:#FFD9A0;
+  --nx-plate:linear-gradient(180deg,#0C1E45 0%,#081835 42%,#05132D 100%);
+  --nx-plate-hi:radial-gradient(90% 150px at 50% 0,rgba(250,141,37,.17),rgba(250,141,37,0) 100%),linear-gradient(180deg,#0C1E45 0%,#081835 42%,#05132D 100%);
+  --nx-edge:inset 0 1px 0 rgba(255,236,214,.12),0 30px 50px -32px rgba(0,3,12,.95),0 2px 8px rgba(0,3,12,.22);
+  --nx-lampg:radial-gradient(circle,#FFFFF9 0 17%,#FFF0DF 27%,#FFC27A 44%,#FA8D25 64%,rgba(250,141,37,0) 76%)}
 #bundles{padding-block:76px 64px}
 #bundles .bx-head{margin-bottom:22px}
 #bundles .bx-title{max-width:9.5em}

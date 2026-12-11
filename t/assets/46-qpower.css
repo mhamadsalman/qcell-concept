@@ -102,7 +102,7 @@
 .qp-how{display:grid;gap:26px}
 .qp-panel{position:relative;display:grid;gap:4px;padding:24px 20px 20px;border-radius:28px}
 .qp-num{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:6px 0 12px;-webkit-tap-highlight-color:transparent}
-.qp-num b{font-size:clamp(4rem,21vw,5.8rem);line-height:.92;letter-spacing:-.035em;background-image:linear-gradient(180deg,#FFB14E 0%,#FA8D25 44%,#F26529 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:#F26529;transition:transform .35s var(--e-out);transform-origin:0 60%}
+.qp-num b{font-size:clamp(4rem,21vw,5.8rem);line-height:.92;letter-spacing:-.035em;background:linear-gradient(180deg,#FFB14E 0%,#FA8D25 44%,#F26529 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:#F26529;transition:transform .35s var(--e-out);transform-origin:0 60%}
 .qp-num:active b{transform:scale(.97)}
 .qp-num span{font:600 var(--fs-eyebrow)/1.3 var(--f-text);letter-spacing:.2em;text-transform:uppercase;color:var(--text-soft);text-align:right;max-width:5em}
 .qp-steps li{display:grid;grid-template-columns:46px 1fr;gap:10px;align-items:center;min-height:66px;padding:10px 0;background:radial-gradient(circle,rgba(3,22,36,.42) 0 1px,transparent 1.5px) 0 0/9px 3px repeat-x}
