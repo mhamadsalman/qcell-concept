@@ -1,4 +1,5 @@
-/* 20-hero.js - THE ORB: QCell's logo (a sphere of dots on latitude rings) alive.
+/* 20-hero.js - 1211c: the hero is THE FILM (film() below: the orb on the mast, an H.264 video); everything else here is the fallback.
+   THE ORB: QCell's logo (a sphere of dots on latitude rings) alive.
    1. window.QOrb.mount(el, opts)  a small live orb for the header logo and the footer (Canvas 2D, 30 fps, only while on screen).
         opts: dots (about how many dots are drawn; default 400) · speed (turns; 1 = brisk, .35 = calm) · glow 0..1 (a painted
         core glow behind the dots: no per-frame cost) · rings (bool: signal rings) · interactive (bool: follows the pointer) ·
@@ -277,6 +278,39 @@
     ' gl_FragColor=vec4(col,1.0);',
     '}'].join('\n');
 
+  /* 1211c THE FILM (the orb on the mast): the words land when the film's own clock passes LAND (requestVideoFrameCallback, a timeupdate
+     net), or at 'ended'; autoplay refused (iOS Low Power) = the words land at 2.6 s and the first touch starts the film. The poster under
+     the video is the same frame 0, so the first paint is already the orb ablaze. */
+  function film(sec, v) {
+    var LAND = 4.6, landed = false, started = false, pic = sec.querySelector('.hero-pic');
+    function land() {
+      if (landed) return; landed = true; sec.classList.add('hero-land');
+      setTimeout(function () { sec.classList.add('hero-cue'); }, QC.still ? 0 : 1400);
+    }
+    function chk(t) { if (t >= LAND) land(); }
+    if (QC.still) land();
+    if (v.requestVideoFrameCallback) {
+      var cb = function (now, m) { chk(m.mediaTime); if (!landed) v.requestVideoFrameCallback(cb); };
+      v.requestVideoFrameCallback(cb);
+    }
+    v.addEventListener('timeupdate', function () { chk(v.currentTime); });
+    v.addEventListener('ended', land);
+    v.addEventListener('playing', function () {
+      started = true;
+      if (pic) setTimeout(function () { pic.style.visibility = 'hidden'; }, 400);      // the video paints over it; not composited after
+    });
+    setTimeout(function () { if (!started || v.paused) land(); }, 2600);
+    function kick() { if (v.paused && !v.ended) { var p = v.play(); if (p && p.catch) p.catch(function () { /* */ }); } }
+    sec.addEventListener('touchstart', kick, { passive: true, once: true });
+    kick();
+    var moved = false;
+    W.addEventListener('scroll', function () {
+      var mv = (W.pageYOffset || d.documentElement.scrollTop || 0) > 24;
+      if (mv !== moved) { moved = mv; sec.classList.toggle('hero-moved', mv); }
+    }, { passive: true });
+    W.__heroState = function () { return { film: true, t: v.currentTime, landed: landed, paused: v.paused, w: v.videoWidth }; };
+  }
+
   function hero() {
     var sec = d.getElementById('top');
     if (!sec || !sec.classList.contains('hero')) return;
@@ -284,6 +318,8 @@
     var words = sec.querySelector('.hero-words'), g1 = sec.querySelector('.hero-g1'), g2 = sec.querySelector('.hero-g2'), scrim = sec.querySelector('.hero-scrim');
     var fb = sec.querySelector('.hero-fb');
     if (!stage || !safe) return;
+    var vid = sec.querySelector('.hero-vid');
+    if (vid && sec.classList.contains('hero-film')) { film(sec, vid); return; }   // 1211c: the film is the hero; the WebGL orb is the fallback
     /* 1209 ONE PAGE (his words: «I want the intro to be above, and when people scroll down they enter the website, the 5G ... That way it
        looks like one website»): no pin, no gate, no clock, no auto-scroll. The hero is the top of the page (88svh, 5G peeks under it);
        the intro plays ~1 s on load, then scrollY drives the depth (the camera dollies gently into the beads). The scroll is never captured. */
