@@ -1,277 +1,108 @@
-/* 38-bundles.css - THE Q DIAL (prefix bd-). A frosted glass ring on QCell's orange that the thumb turns.
-   Glass is painted on phones (gradients + inner highlights); a real backdrop blur only where base.css allows it (laptop).
-   Only the ring band takes the touch (touch-action:none); everything else lets the page scroll (pan-y). */
-.bd{overflow:hidden;overflow:clip;touch-action:pan-y;--bd-d:min(354px,calc(100vw - 36px))}
-.bd :focus-visible{outline-color:var(--ink)}
-.bd [data-rv].rv-in{clip-path:none}   /* base.css clips a revealed box; here the glass throws its shadow and glow outside it */
-.bd-sky{position:absolute;inset:0;pointer-events:none;
-  background:
-    radial-gradient(circle at 50% 46%,rgba(255,255,255,0) 0,rgba(255,255,255,0) min(74vw,548px),rgba(255,255,255,.2) min(74vw,548px),rgba(255,255,255,.2) calc(min(74vw,548px) + 1px),rgba(255,255,255,0) calc(min(74vw,548px) + 1.5px)),
-    radial-gradient(min(60vw,450px) min(60vw,450px) at 92% 18%,rgba(255,203,0,.34),rgba(255,203,0,0)),
-    radial-gradient(min(52vw,380px) min(52vw,380px) at 4% 86%,rgba(233,72,15,.5),rgba(233,72,15,0))}
-.bd-wrap{position:relative;display:grid;gap:22px;justify-items:center}
-.bd-copy{width:100%;display:grid;gap:22px;justify-items:start}
-.bd-head{margin-bottom:0}
-.bd-head .lead{color:var(--ink);opacity:.86}
+/* 32-bundles.css - THE PLAN CARDS (1210f): screen 2, right under the hero. Three cards, each = the GB in big lit type, the days, the price in
+   dalasi, a row of ten Dot Light lamps (the GB, lit one by one when the card comes on), and one big tap that opens the dialler.
+   One night (25-night.css), solid plates with the coast line on top, no glass, no canvas. Phone first at 375. */
+#bundles{padding-block:76px 64px}
+#bundles .bx-head{margin-bottom:22px}
+#bundles .bx-title{max-width:9.5em}
+#bundles .bx-lead{font-size:1.04rem;line-height:1.5;color:var(--nx-soft);margin-top:.75rem;max-width:30em}
 
-/* ---- the family switch: a glass track, an ink thumb that slides ---- */
-.bd-tabs{position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%;max-width:430px;padding:5px;border-radius:var(--r-pill);--bd-i:0;justify-self:center}
-.bd-tabs-thumb{position:absolute;left:5px;top:5px;bottom:5px;width:calc((100% - 10px) / 3);border-radius:var(--r-pill);background:linear-gradient(160deg,#0B3552,var(--ink));box-shadow:0 6px 16px rgba(3,22,36,.35),inset 0 1px 0 rgba(255,255,255,.22);transform:translate3d(calc(var(--bd-i) * 100%),0,0);transition:transform .55s var(--e-out)}
-.bd-tab{position:relative;z-index:1;min-height:48px;padding:0 6px;border-radius:var(--r-pill);font:600 1.0625rem/1 var(--f-text);color:var(--ink);transition:color .3s}
-.bd-tab[aria-selected="true"]{color:#fff}
+/* the family row: one line, the lit thumb slides under the picked one */
+.bx-fams{position:relative;display:flex;gap:2px;padding:4px;margin:0 0 16px;border-radius:999px;background:rgba(255,255,255,.05);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08);width:max-content;max-width:100%}
+.bx-fam{position:relative;z-index:1;min-height:44px;padding:0 1.05rem;border-radius:999px;font:600 .97rem/1 var(--f-text);color:rgba(255,255,255,.76);white-space:nowrap;transition:color .3s}
+.bx-fam[aria-selected="true"]{color:#fff;text-shadow:var(--lit-ts)}
+.bx-thumb{position:absolute;z-index:0;top:4px;bottom:4px;left:0;width:0;border-radius:999px;background:var(--lit);box-shadow:var(--lit-glow);transition:transform .5s var(--e-out),width .5s var(--e-out)}
 
-/* ---- the dial ---- */
-.bd-stage{width:100%;display:grid;justify-items:center;gap:16px}
-.bd-dial{position:relative;width:var(--bd-d);height:var(--bd-d);container-type:inline-size;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-.bd-halo{position:absolute;inset:-4.6%;border-radius:50%;pointer-events:none;-webkit-mask-image:radial-gradient(closest-side,#000 74%,transparent 100%);mask-image:radial-gradient(closest-side,#000 74%,transparent 100%);
-  background:
-    radial-gradient(circle at 80% 15%,rgba(255,238,150,.95) 0,rgba(255,203,0,.5) 11%,rgba(255,203,0,0) 27%),
-    radial-gradient(circle at 13% 82%,rgba(226,62,8,.7) 0,rgba(226,62,8,0) 26%),
-    radial-gradient(closest-side,rgba(255,221,110,.72) 0,rgba(255,203,0,.34) 62%,rgba(255,203,0,0) 100%)}
-.bd-halo::after{content:"";position:absolute;left:12%;right:12%;bottom:-3%;height:16%;border-radius:50%;background:radial-gradient(closest-side,rgba(110,34,0,.42),rgba(110,34,0,0))}
-/* the Q's tail: a glossy capsule that leaves the ring at half past four, where the dial ends */
-.bd-tail{position:absolute;left:50%;top:50%;width:7.4%;height:23%;margin-left:-3.7%;border-radius:999px;transform-origin:50% 0;transform:rotate(-45deg) translateY(170%);
-  background:linear-gradient(90deg,#FFD25A 0,#FFB02E 34%,#F26529 100%);border:1px solid rgba(255,255,255,.7);box-shadow:inset 0 2px 2px rgba(255,255,255,.75),inset 0 -3px 5px rgba(140,40,0,.35),0 8px 18px rgba(110,34,0,.35)}
-.bd-plate{position:absolute;inset:0;border-radius:50%;
-  background:
-    radial-gradient(120% 90% at 30% 6%,rgba(255,255,255,.95) 0,rgba(255,255,255,0) 46%),
-    radial-gradient(90% 70% at 76% 100%,rgba(255,214,150,.55) 0,rgba(255,214,150,0) 60%),
-    linear-gradient(155deg,rgba(255,255,255,.8),rgba(255,247,238,.5) 52%,rgba(255,255,255,.66));
-  border:1px solid rgba(255,255,255,.85);
-  box-shadow:inset 0 2px 0 rgba(255,255,255,.95),inset 0 -2px 0 rgba(255,255,255,.4),inset 0 -22px 40px rgba(242,101,41,.16),0 34px 60px -18px rgba(110,34,0,.5),0 10px 24px rgba(110,34,0,.16)}
-.bd-plate::after{content:"";position:absolute;inset:3.2%;border-radius:50%;border:1px solid rgba(255,255,255,.55);box-shadow:inset 0 1px 6px rgba(120,45,0,.1)}
-.bd-svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
-.bd-svg-arc{will-change:transform}
-.bd-track{stroke:rgba(3,22,36,.15);stroke-width:15;stroke-linecap:round}
-.bd-ticks line{stroke:var(--ink);stroke-width:1.6;stroke-linecap:round;opacity:.26;transition:opacity .35s}
-.bd-ticks line.bd-major{stroke-width:2.6;opacity:.5}
-.bd-ticks line.bd-lit{opacity:.95}
-.bd-stops circle{fill:rgba(3,22,36,.3);transition:fill .3s,opacity .3s}
-.bd-stops circle.bd-lit{fill:#fff}
-.bd-arc{stroke-width:15;stroke-linecap:round}
-.bd-arc-glow{stroke-width:30;stroke-linecap:round;opacity:.26}
-.bd-arm{position:absolute;left:50%;top:50%;width:0;height:0;pointer-events:none;will-change:transform}   /* a point at the centre: only the bead has a size */
-.bd-knob{position:absolute;left:-23px;top:-177px;width:46px;height:46px;left:-6.5cqw;top:-50cqw;width:13cqw;height:13cqw;display:block}
-.bd-bead{position:absolute;inset:0;border-radius:50%;
-  background:radial-gradient(circle at 33% 27%,#fff 0,#FFF2C6 14%,#FFC046 38%,#F78A1F 62%,#E9480F 100%);
-  border:1px solid rgba(255,255,255,.75);
-  box-shadow:0 8px 16px rgba(110,34,0,.5),0 2px 4px rgba(110,34,0,.35),inset 0 -5px 9px rgba(150,40,0,.4),inset 0 3px 4px rgba(255,255,255,.9)}
-.bd-bead::after{content:"";position:absolute;left:18%;top:11%;width:44%;height:30%;border-radius:50%;background:linear-gradient(180deg,rgba(255,255,255,.95),rgba(255,255,255,0));transform:rotate(-24deg)}
-/* the only part that takes the touch: the ring (the lens above it covers the centre) */
-.bd-band{position:absolute;inset:-8px;border-radius:50%;touch-action:pan-y;cursor:grab;-webkit-tap-highlight-color:transparent}
-/* the bead is the handle: it sits above the ring and takes the whole touch, in every direction */
-.bd-arm{z-index:4}
-.bd-knob{pointer-events:auto;touch-action:none;cursor:grab;-webkit-tap-highlight-color:transparent}
-.bd-knob::before{content:"";position:absolute;inset:-14px;border-radius:50%}
-.bd-band:focus-visible{border-radius:50%;outline-offset:2px}
-.bd-grab .bd-band{cursor:grabbing}
-.bd-lens{position:absolute;inset:13.4%;border-radius:50%;touch-action:pan-y;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.1cqw;text-align:center;color:var(--ink);
-  background:
-    radial-gradient(110% 80% at 32% 4%,#fff 0,rgba(255,255,255,0) 52%),
-    linear-gradient(160deg,rgba(255,255,255,.93),rgba(255,246,234,.8) 60%,rgba(255,236,214,.86));
-  border:1px solid rgba(255,255,255,.95);
-  box-shadow:inset 0 2px 0 #fff,inset 0 -18px 34px rgba(250,141,37,.2),0 12px 26px rgba(110,34,0,.26),0 2px 5px rgba(110,34,0,.16)}
-.bd-kicker{font:600 12px/1.2 var(--f-text);font-size:3.4cqw;letter-spacing:.12em;text-transform:uppercase;opacity:.72;white-space:nowrap}
-.bd-price{font-size:66px;font-size:18.8cqw;color:var(--ink);white-space:nowrap;display:flex;align-items:flex-start;justify-content:center}
-.bd-price small{font-size:.4em;margin:.2em .1em 0 0;vertical-align:0;opacity:.78}
-.bd-num{display:inline-flex}
-.bd-c{display:inline-grid;overflow:hidden;height:1.02em;line-height:1.02;padding:0 .01em}
-.bd-ci{grid-area:1/1;display:block;will-change:transform}
-.bd-gets{font:650 18px/1.2 var(--f-text);font-size:5.1cqw;letter-spacing:-.01em;white-space:nowrap}
-.bd-valid{font:600 17px/1.2 var(--f-text);font-size:4.8cqw;opacity:.8;white-space:nowrap}
-.bd-roll{display:inline-grid;justify-items:center;overflow:hidden;padding:.08em .1em;margin:-.08em -.1em}
-.bd-ri{grid-area:1/1;display:block;will-change:transform,opacity}
-.bd-ussd{margin-top:1.6cqw;min-height:44px;padding:.45em 1.05em .45em .85em;box-shadow:0 8px 18px rgba(3,22,36,.3),inset 0 1px 0 rgba(255,255,255,.2);transition:transform .3s var(--e-out)}
-.bd-ussd:active{transform:scale(.96)}
-.bd-ussd svg{flex:none}
+/* the cards */
+.bx-cards{display:grid;gap:12px;list-style:none;margin:0;padding:0}
+.bx-card{position:relative;padding:18px 18px 16px;border-radius:24px;background:var(--nx-plate);box-shadow:var(--nx-edge);overflow:hidden;
+  transition:opacity .45s var(--e-out),transform .55s var(--e-out)}
+.bx-card::before{content:"";position:absolute;left:22px;right:22px;top:0;height:1px;background:linear-gradient(90deg,rgba(250,141,37,0),rgba(250,141,37,.7) 25%,rgba(255,228,190,.9) 50%,rgba(250,141,37,.7) 75%,rgba(250,141,37,0));opacity:.55}
+.bx-card::after{content:"";position:absolute;right:-60px;top:-80px;width:220px;height:200px;pointer-events:none;border-radius:50%;
+  background:radial-gradient(closest-side,rgba(250,141,37,.2),rgba(250,141,37,0));opacity:calc(var(--n,1) / 10)}
+.bx-card.bx-hi{background:var(--nx-plate-hi)}
+.bx-card.bx-hi::before{opacity:1}
+.bx-top{display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
+.bx-big{margin:0;font:700 3.35rem/.86 var(--f-display);letter-spacing:-.045em;color:#fff;white-space:nowrap}
+.bx-big b{font-weight:700}
+.bx-big small{font-size:1.2rem;font-weight:650;letter-spacing:-.01em;margin-left:.22em;color:rgba(255,255,255,.86)}
+.bx-big.bx-word{font-size:2.35rem;line-height:.95}
+.bx-price{margin:0 0 2px;font:700 2.2rem/.9 var(--f-display);letter-spacing:-.035em;color:#fff;white-space:nowrap}
+.bx-price small{font-size:.62em;font-weight:650;margin-right:.06em;vertical-align:.32em;color:rgba(255,255,255,.88)}
+.bx-meta{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;margin:12px 0 12px;font-size:.97rem;color:var(--nx-soft)}
+.bx-meta b{font-weight:650;color:var(--nx-gold)}
+.bx-meta span{position:relative;padding-left:14px}
+.bx-meta span::before{content:"";position:absolute;left:0;top:50%;width:4px;height:4px;margin-top:-2px;border-radius:50%;background:rgba(255,255,255,.4)}
 
-/* ---- under the dial ---- */
-.bd-ctrl{width:100%;max-width:var(--bd-d);display:grid;grid-template-columns:56px minmax(0,1fr) 56px;gap:10px;align-items:center}
-.bd-step{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;color:var(--ink);box-shadow:inset 0 1px 0 rgba(255,255,255,.95),0 10px 22px rgba(110,34,0,.26);transition:transform .3s var(--e-out),opacity .3s}
-.bd-step:active{transform:scale(.92)}
-.bd-step[disabled]{opacity:.38;cursor:default}
-.bd-how{text-align:center;font:600 1.0625rem/1.3 var(--f-text);color:var(--ink)}
-.bd-how span{display:block;font-weight:500;opacity:.82}
-.bd-note{max-width:34em;text-align:center;font:500 1.0625rem/1.45 var(--f-text);color:var(--ink);opacity:.86;min-height:4.35em}
+/* THE LAMP GAUGE: ten lamps, the GB lit - they switch on one by one when the card comes on (opacity + scale only) */
+.bx-gauge{display:flex;gap:7px;margin:0 0 14px;height:12px;align-items:center}
+.bx-gauge i{position:relative;width:9px;height:9px;border-radius:50%;flex:none;background:rgba(255,255,255,.1);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
+.bx-gauge i::after{content:"";position:absolute;inset:-4px;border-radius:50%;background:var(--nx-lampg);box-shadow:0 0 10px rgba(250,141,37,.7);opacity:0;transform:scale(.4);
+  transition:opacity .35s var(--e-out),transform .45s var(--e-out);transition-delay:calc(var(--i,0) * 70ms + 120ms)}
+.bx-card.bx-on .bx-gauge i.on::after{opacity:1;transform:scale(1)}
+.bx-gauge.bx-all i::after{animation:bx-breath 3.6s ease-in-out infinite;animation-delay:calc(var(--i,0) * 140ms)}
+@keyframes bx-breath{50%{transform:scale(.82)}}
 
-/* ---- also on QCell + the whole list ---- */
-.bd-more{width:100%;display:grid;gap:16px;justify-items:center;margin-top:6px}
-.bd-also{width:100%;display:grid;gap:12px}
-.bd-also-c{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 14px;align-items:center;padding:16px 16px 16px 18px;border-radius:var(--r-m);color:var(--ink);box-shadow:inset 0 1px 0 rgba(255,255,255,.95),0 16px 36px rgba(110,34,0,.2)}
-.bd-also-k{grid-column:1/-1;font:600 12.5px/1.2 var(--f-text);letter-spacing:.12em;text-transform:uppercase;opacity:.7}
-.bd-also-n{font:640 1.35rem/1.1 var(--f-display);letter-spacing:-.02em}
-.bd-also-l{grid-column:1;font:500 1.0625rem/1.35 var(--f-text)}
-.bd-also-l b{font-weight:640}
-.bd-also-d{grid-column:2;grid-row:2/4;display:grid;justify-items:center;gap:4px}
-.bd-then{font:600 .9rem/1.2 var(--f-text);opacity:.8;white-space:nowrap}
-.bd-all-btn svg{transition:transform .4s var(--e-out)}
-.bd-all-btn[aria-expanded="true"] svg{transform:rotate(180deg)}
-.bd-all{width:100%;display:grid;gap:14px;align-items:start}
-.bd-all[hidden]{display:none}
-.bd-fam{padding:18px 14px 16px;display:grid;gap:12px;animation:bd-in .7s var(--e-out) both}
-.bd-fam:nth-child(2){animation-delay:.05s}.bd-fam:nth-child(3){animation-delay:.1s}.bd-fam:nth-child(4){animation-delay:.15s}.bd-fam:nth-child(5){animation-delay:.2s}
-@keyframes bd-in{from{opacity:0;transform:translate3d(0,18px,0)}to{opacity:1;transform:none}}
-.bd-fam-h{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;align-items:center}
-.bd-fam-h h3{font:640 1.35rem/1.1 var(--f-display);letter-spacing:-.02em;color:#0A1F33}
-.bd-fam-k{grid-column:1;font:500 1rem/1.3 var(--f-text);color:#44566A}
-.bd-fam-d{grid-column:2;grid-row:1/3;display:grid;justify-items:center;gap:4px;color:#0A1F33}
-.bd-tb{width:100%;border-collapse:collapse;font:600 1.0625rem/1.2 var(--f-text);font-variant-numeric:tabular-nums;color:#0A1F33}
-.bd-tb th{font:600 11.5px/1.2 var(--f-text);letter-spacing:.08em;text-transform:uppercase;color:#44566A;text-align:left;padding:0 4px 8px 0}
-.bd-tb td{padding:10px 5px 10px 0;border-top:1px solid rgba(3,22,36,.1);white-space:nowrap;letter-spacing:-.012em}
-.bd-tb-3 td:nth-child(2){white-space:normal}
-.bd-tb td:first-child{font:640 1.0625rem/1.2 var(--f-display);color:var(--orange-deep)}
-.bd-tb th:last-child,.bd-tb td:last-child{text-align:right;padding-right:0}
-.bd-grid2{display:grid;grid-template-columns:1fr 1fr;column-gap:22px;font:600 1.0625rem/1.2 var(--f-text);font-variant-numeric:tabular-nums;color:#0A1F33}
-.bd-grid2 li{display:flex;justify-content:space-between;gap:8px;padding:10px 0;border-top:1px solid rgba(3,22,36,.1)}
-.bd-grid2 li b{font:640 1.0625rem/1.2 var(--f-display);color:var(--orange-deep)}
-.bd-fam-f{font:500 .95rem/1.4 var(--f-text);color:#44566A}
+/* the dial tap: one line, 54 px, the whole card's width */
+.bx-dial{display:flex;align-items:center;justify-content:center;gap:10px;min-height:54px;padding:0 18px;border-radius:999px;font:700 1.08rem/1 var(--f-text);color:#FFE6C6;
+  background:linear-gradient(180deg,rgba(250,141,37,.14),rgba(250,141,37,.05));box-shadow:inset 0 0 0 1px rgba(250,141,37,.62),inset 0 1px 0 rgba(255,220,170,.25),0 10px 26px -16px rgba(250,141,37,.6);
+  transition:transform .18s var(--e-out)}
+.bx-dial svg{width:19px;height:19px;flex:none}
+.bx-dial b{font-weight:800;letter-spacing:.01em}
+.bx-dial small{font-size:.8rem;font-weight:600;color:rgba(255,230,198,.72);white-space:nowrap}
+.bx-card.bx-hi .bx-dial{background:var(--lit);box-shadow:var(--lit-glow);color:#fff;text-shadow:var(--lit-ts)}
+.bx-card.bx-hi .bx-dial small{color:rgba(255,255,255,.86)}
+.bx-dial:active{transform:scale(.97)}
 
-@media (min-width:600px){
-  .bd{--bd-d:min(440px,calc(100vw - 80px))}
-  .bd-also{grid-template-columns:1fr 1fr}
-  .bd-all{grid-template-columns:1fr 1fr}
-  .bd-ussd{min-height:52px;font-size:1.2rem}
+/* the switch: the old three leave, the new three come in, their lamps relight */
+.bx-cards.bx-swap .bx-card{opacity:0;transform:translate3d(0,14px,0)}
+
+.bx-note{margin:12px 2px 0;font-size:.88rem;line-height:1.45;color:var(--nx-dim)}
+
+/* under the cards: Call 111, the *303# line, the whole list */
+.bx-foot{display:grid;gap:14px;margin-top:22px}
+.bx-call{display:flex;align-items:center;justify-content:center;gap:10px;min-height:54px;border-radius:999px;font:800 1.06rem/1 var(--f-text);color:#fff;
+  background:rgba(255,255,255,.06);box-shadow:inset 0 0 0 1px rgba(255,255,255,.16),inset 0 1px 0 rgba(255,255,255,.12)}
+.bx-call svg{width:19px;height:19px;color:#FFC27A}
+.bx-call small{font-size:.82rem;font-weight:500;color:var(--nx-dim)}
+.bx-call:active{transform:scale(.97)}
+.bx-sunu{font-size:.95rem;line-height:1.5;color:var(--nx-soft);text-align:center}
+.bx-sunu a{color:#FFD9A0;font-weight:700;text-decoration:underline;text-decoration-color:rgba(255,217,160,.45);text-underline-offset:.22em;padding:10px 0}
+#bundles .bx-all{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:54px;padding:0 20px;border-radius:18px;font:600 1rem/1 var(--f-text);color:#fff;
+  background:rgba(255,255,255,.04);box-shadow:inset 0 0 0 1px rgba(255,255,255,.09)}
+#bundles .bx-all i{width:9px;height:9px;border-right:2px solid #FFC27A;border-bottom:2px solid #FFC27A;transform:rotate(-45deg)}
+
+/* the whole list, in the sheet */
+.bx-sheet .bx-fam-b{padding:16px 0 18px;border-top:1px solid rgba(255,255,255,.1)}
+.bx-sheet .bx-fam-b:first-child{border-top:0;padding-top:4px}
+.bx-sheet h4{font:700 1.15rem/1.2 var(--f-display);letter-spacing:-.02em;color:#fff;margin:0}
+.bx-sheet .bx-fk{font-size:.88rem;color:var(--nx-dim);margin:3px 0 10px}
+.bx-sheet .bx-code{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:999px;font:700 .98rem/1 var(--f-text);color:#FFE6C6;
+  box-shadow:inset 0 0 0 1px rgba(250,141,37,.6);background:rgba(250,141,37,.08);margin-bottom:10px}
+.bx-sheet .bx-code small{font-weight:500;color:rgba(255,230,198,.75)}
+.bx-sheet table{width:100%;border-collapse:collapse;font-size:.93rem}
+.bx-sheet th{font:600 .7rem/1.2 var(--f-text);letter-spacing:.1em;text-transform:uppercase;color:var(--nx-dim);text-align:left;padding:6px 6px 6px 0}
+.bx-sheet td{padding:9px 6px 9px 0;border-top:1px solid rgba(255,255,255,.07);color:rgba(255,255,255,.86)}
+.bx-sheet td:first-child{font-weight:700;color:#fff}
+.bx-sheet .bx-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 18px;list-style:none;margin:0;padding:0}
+.bx-sheet .bx-grid li{display:flex;justify-content:space-between;padding:8px 0;border-top:1px solid rgba(255,255,255,.07);font-size:.93rem;color:rgba(255,255,255,.8)}
+.bx-sheet .bx-grid b{color:#fff}
+.bx-sheet .bx-ff{font-size:.84rem;color:var(--nx-dim);margin-top:8px}
+
+@media (min-width:860px){
+  #bundles{padding-block:120px 100px}
+  #bundles .bx-head{display:flex;align-items:flex-end;justify-content:space-between;gap:40px;margin-bottom:28px}
+  #bundles .bx-title{font-size:clamp(3.2rem,5.6vw,4.8rem)}
+  .bx-cards{grid-template-columns:repeat(3,1fr);gap:18px}
+  .bx-card{padding:26px 24px 22px}
+  .bx-big{font-size:4.4rem}
+  .bx-foot{grid-template-columns:auto 1fr auto;align-items:center;gap:24px}
+  .bx-call{padding:0 28px}
+  .bx-sunu{text-align:left}
+  #bundles .bx-all{width:auto;gap:24px}
 }
-@media (min-width:1000px){
-  .bd{--bd-d:min(560px,42vw,calc(100vh - 230px))}
-  .bd-wrap{grid-template-columns:minmax(0,1fr) auto;column-gap:clamp(40px,6vw,96px);row-gap:44px;align-items:center}
-  .bd-copy{gap:34px}
-  .bd-tabs{justify-self:start;max-width:470px}
-  .bd-tab{min-height:54px;font-size:1.1rem}
-  .bd-more{grid-column:1/-1;gap:22px}
-  .bd-all{grid-template-columns:repeat(3,minmax(0,1fr))}
-  .bd-fam{padding:22px 22px 20px}
-  .bd-step{width:64px;height:64px}
-  .bd-ctrl{grid-template-columns:64px minmax(0,1fr) 64px}
-  .bd-how{font-size:1.15rem}
-  .bd-note{min-height:2.9em;font-size:1.1rem}
-  .bd-halo{inset:-16%}
-  .bd-ussd{min-height:58px;font-size:1.4rem;padding:.45em 1.2em .45em 1em}
-  .bd-ussd svg{width:22px;height:22px}
-  .is-mouse .bd-step:not([disabled]):hover{transform:translateY(-2px)}
-  .is-mouse .bd-tab:hover{color:var(--ink)}
-  .is-mouse .bd-tab[aria-selected="true"]:hover{color:#fff}
-}
-@media (hover:hover) and (min-width:960px){
-  /* a laptop can afford the real thing: the plate blurs the warm light behind it */
-  .bd-plate{background:
-    radial-gradient(120% 90% at 30% 6%,rgba(255,255,255,.9) 0,rgba(255,255,255,0) 46%),
-    linear-gradient(155deg,rgba(255,255,255,.58),rgba(255,247,238,.26) 52%,rgba(255,255,255,.44))}
-}
-@media (prefers-reduced-motion:reduce){.bd-fam{animation:none}}
-/* 1206c - his picked type glow (sample 2 "THE 7", judged on full orange) needs orange behind the headline: the cream light over the section's head is turned down, the orange itself is untouched */
-.bd.t-orange{background-image:var(--grain),radial-gradient(760px 600px at 78% 60px,rgba(255,243,220,.06),rgba(255,217,160,.03) 38%,rgba(255,203,0,0) 70%),radial-gradient(860px 720px at -140px 52%,rgba(242,101,41,.34),rgba(242,101,41,0) 68%),radial-gradient(900px 760px at 108% 100%,rgba(242,101,41,.4),rgba(242,101,41,0) 66%),linear-gradient(168deg,#FA9230 0%,#FA8D25 46%,#F26F22 100%)}
-.bd .bd-sky{background:
-    radial-gradient(circle at 50% 46%,rgba(255,255,255,0) 0,rgba(255,255,255,0) min(74vw,548px),rgba(255,255,255,.2) min(74vw,548px),rgba(255,255,255,.2) calc(min(74vw,548px) + 1px),rgba(255,255,255,0) calc(min(74vw,548px) + 1.5px)),
-    radial-gradient(min(60vw,450px) min(60vw,450px) at 92% 18%,rgba(255,203,0,.1),rgba(255,203,0,0)),
-    radial-gradient(min(52vw,380px) min(52vw,380px) at 4% 86%,rgba(233,72,15,.5),rgba(233,72,15,0))}
-.bd .bd-sky::before{opacity:.25}
-
-/* 1207b - his note on 1207a: «this doesn't look premium still - make edges blurry smooth - change the dots (look basic now). Make the white font glow like
-   the title of bundle.» No hard rims anywhere: the plate is a soft annulus of light that feathers into the orange, the lens melts into it, the bead chain
-   and the dotted track are replaced by the particle canvas (.bd-pcv, 32-bundles.js), the price and the allowance line wear THE 7. */
-#bundles .bd-svg{display:none}
-#bundles .bd-pcv{position:absolute;left:-10%;top:-10%;width:120%;height:120%;max-width:none;aspect-ratio:1;pointer-events:none}
-#bundles .bd-plate{border:0!important;box-shadow:none!important;
-  background:radial-gradient(closest-side,rgba(255,250,240,0) 62%,rgba(255,248,236,.5) 73%,rgba(255,244,228,.34) 84%,rgba(255,236,214,.12) 93%,rgba(255,236,214,0) 100%),
-    radial-gradient(120% 90% at 30% 6%,rgba(255,255,255,.4),rgba(255,255,255,0) 52%)!important;
-  -webkit-mask-image:radial-gradient(closest-side,#000 82%,transparent 100%);mask-image:radial-gradient(closest-side,#000 82%,transparent 100%)}
-#bundles .bd-plate::after{display:none}
-#bundles .bd-lens{border:0!important;box-shadow:none!important;
-  background:radial-gradient(110% 80% at 30% 0,rgba(90,160,230,.42),rgba(90,160,230,0) 56%),radial-gradient(90% 60% at 60% 110%,rgba(250,141,37,.4),rgba(250,141,37,0) 70%),linear-gradient(165deg,#0A3C62,#031624 72%)!important;
-  -webkit-mask-image:radial-gradient(closest-side,#000 88%,rgba(0,0,0,.6) 95%,transparent 100%);mask-image:radial-gradient(closest-side,#000 88%,rgba(0,0,0,.6) 95%,transparent 100%)}
-#bundles .bd-gets{font-size:5.4cqw;filter:drop-shadow(0 0 max(.0215em,1px) rgba(255,236,214,.8)) drop-shadow(0 0 max(.054em,3px) rgba(255,206,160,.64))}
-#bundles .bd-gets .bd-ri{background-image:linear-gradient(180deg,#fff 0%,#fff 38%,#FFE3BC 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:#fff}
-
-/* 1207c - THE Q IS ALL FLYING PARTS (the owner: «mimic [the 5G circle] down on the other bubble, with the orange background colours ... the circle on it
-   is the logo, but it's basic - remove the edges ... the buttons right and left ... maybe remove the circle from them»). The cream band and the glossy
-   tail capsule are gone: the ring, the tail and the handle (the logo's dot-globe as lamps) are drawn by the particle canvas (32-bundles.js). Under the
-   ring only a soft navy shadow, no edge. The < > are bare glowing chevrons with a trail of three dots, a 44 px hit area, no circle. */
-#bundles .bd-tail{display:none}
-#bundles .bd-plate{transform:translate3d(0,3.2%,0);-webkit-mask-image:none;mask-image:none;
-  background:radial-gradient(closest-side,rgba(3,22,36,0) 70%,rgba(40,18,8,.13) 80%,rgba(3,22,36,.16) 87%,rgba(3,22,36,.07) 94%,rgba(3,22,36,0) 100%)!important;
-  filter:blur(5px)}
-#bundles .bd-halo{opacity:.82}
-#bundles .bd-bead{background:none;border:0;box-shadow:none}
-#bundles .bd-bead::after{display:none}
-#bundles .bd-pcv{left:-10%;top:-10%;width:120%;height:120%;max-width:none;max-height:none;aspect-ratio:1}
-
-#bundles .bd-ctrl{grid-template-columns:48px minmax(0,1fr) 48px;gap:8px}
-#bundles .bd-step{position:relative;width:48px;height:48px;min-width:44px;min-height:44px;border-radius:0;background:none;border:0;box-shadow:none;color:#fff;-webkit-tap-highlight-color:transparent;transition:opacity .3s}
-#bundles .bd-step:active{transform:none}
-#bundles .bd-step svg{width:40px;height:24px;overflow:visible;filter:drop-shadow(0 0 1.5px rgba(255,250,236,.95)) drop-shadow(0 0 5px rgba(255,236,200,.7)) drop-shadow(0 2px 4px rgba(3,22,36,.28))}
-#bundles .bd-prev svg{transform:scaleX(-1)}
-#bundles .bd-chev{stroke:#fff}
-#bundles .bd-step circle{fill:#fff}
-#bundles .bd-t1{opacity:.28}#bundles .bd-t2{opacity:.5}#bundles .bd-t3{opacity:.78}
-#bundles .bd-step:not([disabled]) .bd-t1{animation:bd-trail 2.6s ease-in-out infinite}
-#bundles .bd-step:not([disabled]) .bd-t2{animation:bd-trail 2.6s ease-in-out .18s infinite}
-#bundles .bd-step:not([disabled]) .bd-t3{animation:bd-trail 2.6s ease-in-out .36s infinite}
-@keyframes bd-trail{0%,60%,100%{fill:#fff}30%{fill:#FFF3D6;opacity:1}}
-#bundles .bd-next.bd-nudge svg{animation:bd-nudge-n .34s cubic-bezier(.3,0,.2,1)}
-#bundles .bd-prev.bd-nudge svg{animation:bd-nudge-p .34s cubic-bezier(.3,0,.2,1)}
-@keyframes bd-nudge-n{0%{transform:none}40%{transform:translateX(5px)}100%{transform:none}}
-@keyframes bd-nudge-p{0%{transform:scaleX(-1)}40%{transform:scaleX(-1) translateX(5px)}100%{transform:scaleX(-1)}}
-#bundles .bd-step[disabled]{opacity:.32}
-#bundles .bd-step[disabled] svg{filter:drop-shadow(0 1px 3px rgba(3,22,36,.2))}
-@media (min-width:1000px){
-  #bundles .bd-ctrl{grid-template-columns:56px minmax(0,1fr) 56px}
-  #bundles .bd-step{width:56px;height:56px}
-  .is-mouse #bundles .bd-step:not([disabled]):hover{transform:translateX(0)}
-  .is-mouse #bundles .bd-next:not([disabled]):hover svg{transform:translateX(3px)}
-  .is-mouse #bundles .bd-prev:not([disabled]):hover svg{transform:scaleX(-1) translateX(3px)}
-  #bundles .bd-step svg{transition:transform .3s var(--e-out)}
-}
-@media (prefers-reduced-motion:reduce){#bundles .bd-step circle,#bundles .bd-step svg{animation:none!important}}
-
-/* 1208a - THE SEGMENTED CONTROL, iOS grade (his note: «basic and low quality at the edges»). A frosted dark-navy glass track with a 0.5 px white
-   hairline and a soft inner shadow; the selected thumb is the 5G orange chip (ONE ORANGE) lifted off the orange ground by a navy-tinted shadow and a
-   navy hairline; labels navy, the selected one white; the thumb slides on a soft spring. */
-#bundles .bd-tabs.glass{padding:4px;border:0;border-radius:999px;   /* 1208g (his note: «white glassier background not dark»): WHITE frosted glass */
-  background:radial-gradient(120% 140% at 50% -30%,rgba(255,255,255,.34),rgba(255,255,255,0) 62%),linear-gradient(180deg,rgba(255,255,255,.4),rgba(255,255,255,.26) 55%,rgba(255,250,242,.32));
-  -webkit-backdrop-filter:blur(20px) saturate(1.6) brightness(1.06);backdrop-filter:blur(20px) saturate(1.6) brightness(1.06);
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.95),inset 0 0 0 .5px rgba(255,255,255,.7),inset 0 -1px 0 rgba(255,255,255,.28),inset 0 6px 14px -6px rgba(255,255,255,.5),inset 0 -8px 14px -10px rgba(170,70,0,.18),
-    0 1px 2px rgba(3,22,36,.1),0 10px 24px -10px rgba(3,22,36,.38),0 3px 8px -3px rgba(120,40,0,.18)}
-#bundles .bd-tabs-thumb{left:4px;top:4px;bottom:4px;border-radius:999px;overflow:hidden;background:var(--lit);
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.9),inset 0 10px 14px -8px rgba(255,236,190,.75),inset 0 -12px 16px -8px rgba(255,214,90,.7),inset 0 0 0 1px rgba(255,214,160,.55),
-    0 0 0 .5px rgba(150,50,0,.45),0 2px 5px rgba(120,40,0,.32),0 8px 18px -6px rgba(3,22,36,.42);
-  transition:transform .55s cubic-bezier(.34,1.32,.52,1)}
-#bundles .bd-tabs-thumb::before{content:"";position:absolute;left:12%;right:12%;top:0;height:1px;background:linear-gradient(90deg,transparent,#fff 30%,#fff 70%,transparent);opacity:.95}
-#bundles .bd-tabs-thumb::after{content:"";position:absolute;left:20%;right:20%;bottom:-8px;height:16px;border-radius:50%;background:radial-gradient(closest-side,rgba(255,250,220,.85),rgba(255,224,130,.5) 45%,transparent);filter:blur(3px)}
-#bundles .bd-tab{min-height:46px;color:#031624;font-weight:650;letter-spacing:-.01em;transition:color .3s,text-shadow .3s;-webkit-tap-highlight-color:transparent}
-#bundles .bd-tab[aria-selected="true"],.is-mouse #bundles .bd-tab[aria-selected="true"]:hover{color:#fff;font-weight:750;text-shadow:0 1px 2px rgba(120,30,0,.7)}
-@media (prefers-reduced-motion:reduce){#bundles .bd-tabs-thumb{transition-duration:.01s}}
-
-/* 1208a - "the ring is pages": the dots under it say which pack of how many; the chevrons are navy and plainly visible on the orange */
-#bundles .bd-dots{display:flex;justify-content:center;align-items:center;gap:7px;min-height:14px;margin:-2px 0 -6px;pointer-events:none}
-#bundles .bd-dots i{display:block;width:7px;height:7px;border-radius:999px;background:rgba(3,22,36,.3);transition:width .45s cubic-bezier(.34,1.32,.52,1),background-color .3s}
-#bundles .bd-dots i.on{width:22px;background:#031624;box-shadow:0 1px 0 rgba(255,255,255,.3)}
-#bundles .bd-dots b{margin-left:6px;font:700 .8125rem/1 var(--f-text);letter-spacing:.02em;color:#031624;opacity:.72;font-variant-numeric:tabular-nums}
-#bundles .bd-chev{stroke:#031624;stroke-width:3.6}
-#bundles .bd-step svg{width:46px;height:28px}
-#bundles .bd-step circle{fill:#031624}
-#bundles .bd-step svg{filter:drop-shadow(0 1px 0 rgba(255,255,255,.45)) drop-shadow(0 4px 8px rgba(3,22,36,.22))}
-#bundles .bd-step:not([disabled]) .bd-t1,#bundles .bd-step:not([disabled]) .bd-t2,#bundles .bd-step:not([disabled]) .bd-t3{animation-name:bd-trail-b}
-@keyframes bd-trail-b{0%,60%,100%{fill:#031624}30%{fill:#1B75BB;opacity:1}}
-#bundles .bd-step[disabled]{opacity:.28}
-
-/* 1208i - THE RING IS THE SIGNATURE STREAM (32-bundles.js): the old blue/gold glitter is gone; the white-gold streams need the navy they were made on,
-   so a soft deep-navy glow sits behind the ring band (no hard disc: it feathers into the orange on both sides), a softer arm of it under the Q's tail.
-   The warm halo outside is turned down so the band reads as night light, not on orange. */
-#bundles .bd-plate{inset:-17%;transform:none;filter:blur(7px);
-  background:radial-gradient(closest-side,rgba(3,22,36,.5) 0,rgba(3,22,36,.62) 50%,rgba(3,26,44,.8) 59%,rgba(3,26,44,.82) 68%,rgba(3,22,36,.6) 77%,rgba(3,22,36,.26) 88%,rgba(3,22,36,.08) 95%,rgba(3,22,36,0) 100%)!important}
-#bundles .bd-plate::after{display:block;content:"";position:absolute;inset:auto;left:77.5%;top:77.5%;width:36%;height:15%;margin:-7.5% 0 0 -18%;border:0;box-shadow:none;border-radius:50%;transform:rotate(45deg);
-  background:radial-gradient(closest-side,rgba(3,26,44,.55),rgba(3,22,36,.22) 60%,rgba(3,22,36,0))}
-#bundles .bd-halo{opacity:.45}
-
-/* 1209a - the owner: «remove the blue from inside and make it a black background with dots floating inside, little dots like the wheel». The lens is
-   clear; the plate behind the canvas is a deep black disc that feathers out through the ring band into the orange (no edge). The floating dots are
-   drawn by the ring's own WebGL pass (32-bundles.js, THE INSIDE), so they sit in the black, behind the price. */
-#bundles .bd-lens{background:none!important}
-#bundles .bd-plate{filter:blur(6px);
-  background:radial-gradient(closest-side,#010204 0,#010305 38%,rgba(1,4,8,.97) 50%,rgba(2,8,14,.9) 57%,rgba(3,16,28,.8) 64%,rgba(3,20,34,.66) 72%,rgba(3,22,36,.36) 83%,rgba(3,22,36,.12) 93%,rgba(3,22,36,0) 100%)!important}
-#bundles .bd-plate::after{background:radial-gradient(closest-side,rgba(1,8,14,.55),rgba(3,22,36,.22) 60%,rgba(3,22,36,0))}
-/* on black the digits' own text-shadow bloom showed as grey boxes (each digit cell clips its halo for the roll): the digits keep only the crisp 1 px
-   edge, and the bloom is painted once around the whole number, outside the clipping cells */
-#bundles .bd-num .bd-ci{text-shadow:0 0 1px rgba(255,255,255,.7)!important}
-#bundles .bd-price .bd-num{filter:drop-shadow(0 0 .05em rgba(255,255,255,.55)) drop-shadow(0 0 .2em rgba(255,255,255,.26))!important}
+@media (prefers-reduced-motion:reduce){.bx-gauge i::after{transition:none}.bx-gauge.bx-all i::after{animation:none}}
+/* 1210f gate: SEAM - the plan cards melt into the 5G ground (a band of the shared night straddles the edge) */
+html body #fiveg.fg-sec{position:relative}
+html body #fiveg.fg-sec::before{content:"";position:absolute;left:0;right:0;top:-90px;height:180px;z-index:0;pointer-events:none;
+  background:linear-gradient(to bottom,rgba(3,21,46,0),#03152e 50%,rgba(3,21,46,0))}
+@media (min-width:860px){.bx-dial{flex-wrap:wrap;gap:2px 10px;padding:10px 16px}.bx-dial span{white-space:nowrap}.bx-dial small{flex-basis:100%;text-align:center}}

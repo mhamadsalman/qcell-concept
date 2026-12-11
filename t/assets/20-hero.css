@@ -77,3 +77,11 @@ html body #hdr:not(.hdr-solid) .snd,html body #hdr:not(.hdr-solid) .hdr-menu{bac
 html body #hdr:not(.hdr-solid) .hdr-menu-t{font:700 12px/1 var(--f-text);letter-spacing:.2em;text-transform:uppercase;color:#FFF6E8}
 /* 1210e: the film's foot melts over the first 150 px of the 5G ground; its title starts below that melt (SEAM read the title's top edge as a slab) */
 html body #fiveg.fg-sec{padding-top:clamp(150px,13vw,170px)}
+
+/* 1210f: the struck places' names - crisp HTML type riding each strike (20-hero.js placeNames), a hairline down to the hit */
+.hseq-names{position:absolute;inset:0;z-index:3;pointer-events:none}
+.hseq-nm{position:absolute;left:0;top:0;opacity:0;will-change:transform,opacity;white-space:nowrap;
+  font:700 13px/1 var(--f-display);letter-spacing:.22em;text-transform:uppercase;color:#FFF6E8;
+  translate:20px -50%;text-shadow:0 1px 2px rgba(0,0,0,.85)}
+.hseq-nm i{position:absolute;left:-15px;top:50%;width:11px;height:1px;background:linear-gradient(to left,rgba(255,246,232,.9),rgba(255,246,232,0))}
+@media (min-width:760px){.hseq-nm{font-size:15px;translate:26px -50%}.hseq-nm i{left:-19px;width:14px}}

@@ -141,17 +141,21 @@
     var nc = W.navigator && W.navigator.connection;
     if (reduce || (nc && (nc.saveData || /(^|-)2g$/.test(nc.effectiveType || '')))) return;      // the poster stays
     var ctx = cv.getContext('2d', { alpha: false }); if (!ctx) return;
+    if (copy) copy.style.opacity = '0';           // 1210f: the strikes open the film; the headline lands with the broadcast (FB)
     var desk = W.matchMedia('(min-width:760px) and (min-aspect-ratio:4/5)').matches;
-    var N = 182, INTRO = 86, FPS = 20;            // 1210c: frame 0 = the burst at full bright (render frame 10)
     var me = d.querySelector('script[src*="20-hero.js"]');
+    var N = 216, INTRO = 120, FPS = 24, FB = 97;  // 1210f: STRIKE-FIRST (_look/roads/a-strike/_src/scene.py) - frame 0 = a white-hot beam on Banjul; FB = the orb's broadcast, the headline lands
+    var film = null;                              // the film's own data (scene.py --export): the orb's light per frame + the struck names' screen tracks
+    fetch(new URL('../img/20-hero/film-' + (desk ? 'd' : 'p') + '.json', me ? me.src : d.baseURI + 'assets/').href).then(function (r) { return r.json(); }).then(function (j) { film = j; FB = j.fb || FB; mkNames(); }).catch(function () {});
     var base = new URL('../img/20-hero/seq/' + (desk ? 'd' : 'p') + '/', me ? me.src : d.baseURI + 'assets/').href;
-    var CAP = desk ? 20 : 12, AHEAD = desk ? 6 : 3, DPR = M.min(W.devicePixelRatio || 1, 1.5);
+    var CAP = desk ? 20 : 12, AHEAD = desk ? 6 : 3, DPR = M.min(W.devicePixelRatio || 1, QC.touch ? 1.15 : 1.5);   // 1210f: the phone film is 600 px wide - a 1.15x canvas keeps it native and halves the fill (phone_jank)
     var imgs = new Array(N), ok = new Uint8Array(N), cache = new Map(), pend = 0, shown = -1;
     var order = [], seen = {};
     function add(i) { if (!seen[i]) { seen[i] = 1; order.push(i); } }
+    for (var i0 = 0; i0 < FPS; i0++) add(i0);      // 1210f: the first second whole, first (the strikes start at once)
     [8, 4, 2, 1].forEach(function (st) { for (var i = 0; i < INTRO; i += st) add(i); });
     [16, 8, 4, 2, 1].forEach(function (st) { for (var i = INTRO; i < N; i += st) add(i); add(N - 1); });
-    var q = 0, live = 0, LIVE = QC.touch ? 3 : 6, near = true, wantClimb = false;   // 1210e: the climb's frames wait for the intro (or the scroll), nothing loads far off screen (phone_jank)
+    var q = 0, live = 0, LIVE = QC.touch ? 2 : 6, near = true, wantClimb = false;   // 1210e: the climb's frames wait for the intro (or the scroll), nothing loads far off screen (phone_jank)
     function pump() {
       while (live < LIVE && q < order.length && near && (order[q] < INTRO || wantClimb)) {
         (function (i) {
@@ -185,7 +189,32 @@
       cache.delete(i); cache.set(i, b); shown = i;
     }
     function band(p, a, b, c, e) { return p < a || p > e ? 0 : p < b ? (p - a) / (b - a) : p > c ? (e - p) / (e - c) : 1; }
-    var BEAT2 = 62, lastLit = -1, lastSw = -1;
+    var lastLit = -1, lastSw = -1, names = [], nbox = null, lastOc = -1;
+    W.addEventListener('resize', function () { nbox = null; }, { passive: true });
+    /* 1210f: the struck places' names - crisp HTML type pinned to each strike on the film (scene.py --export tracks: x/y = the place on
+       the render frame, per frame from f0), in on the hit, out ~1.4 s later */
+    function mkNames() {
+      if (!film || !film.names) return;
+      var box = d.createElement('div'); box.className = 'hseq-names'; box.setAttribute('aria-hidden', 'true');
+      film.names.forEach(function (t) {
+        var el = d.createElement('span'); el.className = 'hseq-nm'; el.innerHTML = '<i></i>' + t.t.charAt(0) + t.t.slice(1).toLowerCase();
+        box.appendChild(el); names.push({ el: el, t: t, o: -1 });
+      });
+      stage.insertBefore(box, copy);
+    }
+    function placeNames(f) {
+      if (!names.length) return;
+      if (!nbox) nbox = [stage.clientWidth, stage.clientHeight];   // measured once per resize (no layout read per frame: phone_jank)
+      var W_ = nbox[0], H_ = nbox[1], bw = film.w, bh = film.h, s = M.max(W_ / bw, H_ / bh);
+      var ox = (W_ - bw * s) / 2, oy = (H_ - bh * s) * (desk ? 0.5 : 0);
+      for (var k = 0; k < names.length; k++) {
+        var n = names[k], t = n.t, i = M.round(f) - t.f0, x = t.x[i], y = t.y[i];
+        var a = (i >= 0 && i < t.x.length && x > 0.06 && x < 0.9 && y > 0.3 && y < 0.9) ? clamp((f - t.s + 2) / 3, 0, 1) * clamp((M.max(0, t.s) + 24 - f) / 5, 0, 1) : 0;
+        a = +a.toFixed(2);
+        if (a !== n.o) { n.el.style.opacity = a; n.o = a; }
+        if (a > 0) n.el.style.transform = 'translate3d(' + (ox + x * bw * s).toFixed(1) + 'px,' + (oy + y * bh * s).toFixed(1) + 'px,0)';
+      }
+    }
     /* r2: «switched on.» SWITCHES ON letter by letter with the burst, left to right with the sweep (the h1 and its glow copy; the
        sheen copy stays whole so its light runs through the words as one). Off = .78 (1210e r2), on = full white. */
     var chars = [], cv_ = [];
@@ -203,7 +232,11 @@
         if (v !== cv_[k]) { cv_[k] = v; for (var q = 0; q < chars[k].length; q++) chars[k][q].style.opacity = v; }
       }
     }
-    function lightAt(f) {            // the orb's flash on the letters: the burst at 0, the second shell at BEAT2, a calm 0.3 between
+    function lightAt(f) {            // 1210f: the film's own orb light; the sweep crosses the words as the broadcast lands
+      if (film && film.lit) { var fi = M.max(0, M.min(film.lit.length - 1, M.round(f))); return [M.round(M.max(0.3, film.lit[fi]) * 8) / 8, smooth(clamp((f - FB) / 18, 0, 1))]; }   // eighths: --lit restyles the stage, so it changes in steps, not every frame (phone_jank)
+      return [0.3, smooth(clamp((f - FB) / 18, 0, 1))];
+    }
+    function lightAtOld(f) {            // the orb's flash on the letters: the burst at 0, the second shell at BEAT2, a calm 0.3 between
       var l = 0.3 + 0.7 * M.exp(-f / 12) + (f >= BEAT2 - 1 ? 0.75 * M.exp(-M.max(0, f - BEAT2) / 10) : 0);
       var w = f < 22 ? smooth(clamp((f - 1) / 17, 0, 1)) : f >= BEAT2 - 1 && f < BEAT2 + 22 ? smooth(clamp((f - BEAT2 + 1) / 18, 0, 1)) : 1;
       return [M.min(1, l), w];
@@ -231,15 +264,16 @@
       want(f - dir);
       var n = nearest(f); if (n >= 0 && n !== shown && (!QC.touch || p < 0.002 || now - lastDraw > 58)) { draw(n); lastDraw = now; }   // 1210e: under the finger a phone redraws the film at most ~17 fps (the film is 20 fps; phone_jank)
       if (n >= 0 && !cv.classList.contains('on')) cv.classList.add('on');
-      if (chars.length && fcur < INTRO + 2) switchOn(fcur);
-      var lw_ = p < 0.15 ? lightAt(fcur) : [lastLit, lastSw], L = +(+lw_[0]).toFixed(3), S = +(+lw_[1]).toFixed(3);   // 1210e: frozen once the words have faded (phone_jank)
+      if (chars.length && fcur < INTRO + 2) switchOn(fcur - FB + 4);
+      if (fcur < INTRO + 2) placeNames(fcur); else if (names.length && names[0].o !== 0) placeNames(-99);
+      var lw_ = p < 0.15 ? lightAt(fcur) : [lastLit, lastSw], L = +(+lw_[0]).toFixed(3), S = +(+lw_[1]).toFixed(2);   // 1210e: frozen once the words have faded (phone_jank)
       if (M.abs(L - lastLit) > 0.004) { stage.style.setProperty('--lit', L); lastLit = L; }
       if (S !== lastSw) { stage.style.setProperty('--sw', S); lastSw = S; }
       var o1 = 1 - clamp((p - 0.04) / 0.1, 0, 1);
       if (o1 === lastO1 && o1 <= 0) { /* the words and the action are gone: nothing to write */ } else {
-      if (copy) { var oc = 1 - clamp((p - 0.02) / 0.12, 0, 1); copy.style.opacity = oc.toFixed(3); copy.style.transform = 'translate3d(0,' + ((1 - oc) * -40).toFixed(1) + 'px,0)'; }
-      foot.style.opacity = o1.toFixed(3); foot.style.transform = 'translate3d(0,' + ((1 - o1) * -24).toFixed(1) + 'px,0)';
-      foot.style.visibility = o1 < 0.01 ? 'hidden' : '';
+      if (copy) { var oc = +((1 - clamp((p - 0.02) / 0.12, 0, 1)) * (p > 0.002 ? 1 : smooth(clamp((fcur - 30) / 10, 0, 1)))).toFixed(3); if (oc !== lastOc) { lastOc = oc; copy.style.opacity = oc; copy.style.transform = 'translate3d(0,' + ((1 - oc) * -40).toFixed(1) + 'px,0)'; } }
+      if (o1 !== lastO1) { foot.style.opacity = o1.toFixed(3); foot.style.transform = 'translate3d(0,' + ((1 - o1) * -24).toFixed(1) + 'px,0)';
+      foot.style.visibility = o1 < 0.01 ? 'hidden' : ''; }
       lastO1 = o1; }
       var mo = band(p, 0.36, 0.46, 0.66, 0.76).toFixed(2), fo = (clamp((p - 0.9) / 0.1, 0, 1) * 0.85).toFixed(2);   // 1210e: write only on change
       if (mid && mo !== lastMo) { mid.style.opacity = mo; lastMo = mo; }
