@@ -1,7 +1,7 @@
 /* 20-hero.js - two jobs since 1209d:
    1. window.QOrb.mount(el, opts)  the small live orb of the header logo and the footer (Canvas 2D, 30 fps, only while on screen) +
       the hero's sound moments (QSound.define) - unchanged from 1206a.
-   2. THE HERO (#top), 1210e: the film is _look/r5/scene5.py - the burst, the signal diving to The Gambia, the places switching on in
+   2. THE HERO (#top), 1211a: the strike-first film as an H.264 video (see boot below). History - 1210e: the film is _look/r5/scene5.py - the burst, the signal diving to The Gambia, the places switching on in
       Dot Light, the fly-over to the whole country (was 1210d: frames open on the burst; the headline is crisp HTML type in the sky above the orb, LIT BY the film:
       --lit = the orb's flash, --sw = a warm sweep across the letters, both read off the frame on screen, so they land on the burst
       at frame 0 and on the second shell at frame 62 whatever the network does): a real Cycles film of QCell's 5G mast over the Kombo at dusk (render-to-scroll; _look/r2s/scene.py):
@@ -130,70 +130,25 @@
     });
   }
 
-  /* ================= the hero (1210b): the Cycles film, played 5 s by itself, then scrubbed by the scroll =================
-     Frames are single WebP files (img/20-hero/seq/p = phone 600x1300, /d = desktop 1600x900), loaded intro-first, coarse to fine.
-     0..95 = the intro (the orbit round the QCell orb, the light leaving for the 14 places) at 20 fps on load;
-     96..191 = the climb over the Kombo, driven by one smoothed scroll value. LRU of decoded bitmaps; DPR <= 1.5; no work off screen. */
+  /* ================= the hero (1211a): the Cycles film AS VIDEO =================
+     1210f drew 600 px WebP frames on a canvas, scrubbed by scroll: SD on a 3x phone and a decode per frame (the stutter). Now the film is one
+     H.264 MP4 rendered at the phone's real pixels (img/20-hero/v1211a/hero-p.mp4 1080x2340, hero-d.mp4 1920x1080), autoplayed muted
+     inline from second 0; it plays once and holds the last frame (the whole country lit). The scroll just moves on.
+     The only per-frame work: the struck names' positions + the headline's light, read off the video's own frame (requestVideoFrameCallback),
+     and only until the headline has landed (frame ~122) - after that the main thread does nothing for the hero. */
   function boot() {
-    var sec = d.getElementById('top'), cv = sec && sec.querySelector('.hero-cv'); if (!cv) return;
-    var stage = sec.querySelector('.hseq-stage'), foot = sec.querySelector('.hseq-act'), copy = sec.querySelector('.hseq-copy'), mid = sec.querySelector('.hseq-mid'), fade = sec.querySelector('.hseq-fade');
-    var reduce = W.matchMedia && W.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    var nc = W.navigator && W.navigator.connection;
-    if (reduce || (nc && (nc.saveData || /(^|-)2g$/.test(nc.effectiveType || '')))) return;      // the poster stays
-    var ctx = cv.getContext('2d', { alpha: false }); if (!ctx) return;
-    if (copy) copy.style.opacity = '0';           // 1210f: the strikes open the film; the headline lands with the broadcast (FB)
+    var sec = d.getElementById('top'), vid = sec && sec.querySelector('.hseq-vid');
+    var stage = sec && sec.querySelector('.hseq-stage'), copy = sec && sec.querySelector('.hseq-copy');
+    if (!vid || !stage) return;                       // reduced motion / save-data: the inline script removed the video, the poster stays
     var desk = W.matchMedia('(min-width:760px) and (min-aspect-ratio:4/5)').matches;
     var me = d.querySelector('script[src*="20-hero.js"]');
-    var N = 216, INTRO = 120, FPS = 24, FB = 97;  // 1210f: STRIKE-FIRST (_look/roads/a-strike/_src/scene.py) - frame 0 = a white-hot beam on Banjul; FB = the orb's broadcast, the headline lands
-    var film = null;                              // the film's own data (scene.py --export): the orb's light per frame + the struck names' screen tracks
+    var INTRO = 120, FPS = 24, FB = 97, END = INTRO + 2;   // FB = the orb's broadcast: the headline switches on
+    var film = null;
     fetch(new URL('../img/20-hero/film-' + (desk ? 'd' : 'p') + '.json', me ? me.src : d.baseURI + 'assets/').href).then(function (r) { return r.json(); }).then(function (j) { film = j; FB = j.fb || FB; mkNames(); }).catch(function () {});
-    var base = new URL('../img/20-hero/seq/' + (desk ? 'd' : 'p') + '/', me ? me.src : d.baseURI + 'assets/').href;
-    var CAP = desk ? 20 : 12, AHEAD = desk ? 6 : 3, DPR = M.min(W.devicePixelRatio || 1, QC.touch ? 1.15 : 1.5);   // 1210f: the phone film is 600 px wide - a 1.15x canvas keeps it native and halves the fill (phone_jank)
-    var imgs = new Array(N), ok = new Uint8Array(N), cache = new Map(), pend = 0, shown = -1;
-    var order = [], seen = {};
-    function add(i) { if (!seen[i]) { seen[i] = 1; order.push(i); } }
-    for (var i0 = 0; i0 < FPS; i0++) add(i0);      // 1210f: the first second whole, first (the strikes start at once)
-    [8, 4, 2, 1].forEach(function (st) { for (var i = 0; i < INTRO; i += st) add(i); });
-    [16, 8, 4, 2, 1].forEach(function (st) { for (var i = INTRO; i < N; i += st) add(i); add(N - 1); });
-    var q = 0, live = 0, LIVE = QC.touch ? 2 : 6, near = true, wantClimb = false;   // 1210e: the climb's frames wait for the intro (or the scroll), nothing loads far off screen (phone_jank)
-    function pump() {
-      while (live < LIVE && q < order.length && near && (order[q] < INTRO || wantClimb)) {
-        (function (i) {
-          var im = new Image(); im.decoding = 'async'; live++;
-          im.onload = function () { ok[i] = 1; live--; pump(); };
-          im.onerror = function () { live--; pump(); };
-          im.src = base + 'f' + ('00' + i).slice(-3) + '.webp'; imgs[i] = im;
-        })(order[q++]);
-      }
-    }
-    pump();
-    function want(i) {
-      if (i < 0 || i >= N || cache.has(i) || !ok[i] || pend >= 2) return;
-      pend++;
-      var im = imgs[i], p = (im.decode ? im.decode() : Promise.resolve()).then(function () { return im; });   // 1210e: decode off the main thread, draw the decoded <img> itself - createImageBitmap cost ~9 ms of main thread per frame on a 4x-slow phone (phone_jank)
-      p.then(function (b) {
-        cache.set(i, b);
-        cache.forEach(function (v, j) { if (cache.size > CAP && j !== shown) { if (v.close) v.close(); cache.delete(j); } });
-      }).catch(function () {}).then(function () { pend--; });
-    }
-    function nearest(f) { for (var k = 0; k < N; k++) { if (cache.has(f - k)) return f - k; if (cache.has(f + k)) return f + k; } return -1; }
-    var lw = 0, lh = 0;
-    function fit() {
-      var w = cv.clientWidth, h = cv.clientHeight; if (!w) return;
-      if (w === lw && M.abs(h - lh) < lh * 0.15) return;
-      lw = w; lh = h; cv.width = M.round(w * DPR); cv.height = M.round(h * DPR); ctx.imageSmoothingQuality = 'high'; shown = -1;
-    }
-    function draw(i) {
-      var b = cache.get(i), bw = b.width, bh = b.height, cw = cv.width, ch = cv.height, s = M.max(cw / bw, ch / bh);
-      ctx.drawImage(b, (cw - bw * s) / 2, (ch - bh * s) * (desk ? 0.5 : 0), bw * s, bh * s);   // = object-position 50% 0%: a short phone loses ground, never the sky the words sit in
-      cache.delete(i); cache.set(i, b); shown = i;
-    }
-    function band(p, a, b, c, e) { return p < a || p > e ? 0 : p < b ? (p - a) / (b - a) : p > c ? (e - p) / (e - c) : 1; }
-    var lastLit = -1, lastSw = -1, names = [], nbox = null, lastOc = -1;
+    if (copy) copy.style.opacity = '0';               // the strikes open the film; the headline lands with it
+    var names = [], nbox = null;
     W.addEventListener('resize', function () { nbox = null; }, { passive: true });
-    /* 1210f: the struck places' names - crisp HTML type pinned to each strike on the film (scene.py --export tracks: x/y = the place on
-       the render frame, per frame from f0), in on the hit, out ~1.4 s later */
-    function mkNames() {
+    function mkNames() {                              // the struck places' names: crisp HTML type pinned to each strike (scene.py --export tracks)
       if (!film || !film.names) return;
       var box = d.createElement('div'); box.className = 'hseq-names'; box.setAttribute('aria-hidden', 'true');
       film.names.forEach(function (t) {
@@ -204,7 +159,7 @@
     }
     function placeNames(f) {
       if (!names.length) return;
-      if (!nbox) nbox = [stage.clientWidth, stage.clientHeight];   // measured once per resize (no layout read per frame: phone_jank)
+      if (!nbox) nbox = [stage.clientWidth, stage.clientHeight];
       var W_ = nbox[0], H_ = nbox[1], bw = film.w, bh = film.h, s = M.max(W_ / bw, H_ / bh);
       var ox = (W_ - bw * s) / 2, oy = (H_ - bh * s) * (desk ? 0.5 : 0);
       for (var k = 0; k < names.length; k++) {
@@ -215,9 +170,7 @@
         if (a > 0) n.el.style.transform = 'translate3d(' + (ox + x * bw * s).toFixed(1) + 'px,' + (oy + y * bh * s).toFixed(1) + 'px,0)';
       }
     }
-    /* r2: «switched on.» SWITCHES ON letter by letter with the burst, left to right with the sweep (the h1 and its glow copy; the
-       sheen copy stays whole so its light runs through the words as one). Off = .78 (1210e r2), on = full white. */
-    var chars = [], cv_ = [];
+    var chars = [], cv_ = [];                         // «switched on.» switches on letter by letter at the broadcast
     if (copy) ['.hseq-h', '.hseq-glow'].forEach(function (sel) {
       var el = copy.querySelector(sel), k = 0; if (!el) return;
       if (sel === '.hseq-h') el.setAttribute('aria-label', el.textContent.replace(/\s+/g, ' ').replace(/,(\S)/, ', $1').trim());
@@ -228,62 +181,55 @@
     });
     function switchOn(f) {
       for (var k = 0; k < chars.length; k++) {
-        var v = +(0.78 + 0.22 * smooth(clamp((f - k * 0.9) / 2, 0, 1))).toFixed(2);   // 1210e r2: crisp from frame one (judge r1: grey at 0.2 s), the switch-on is a brightening, never a haze
+        var v = +(0.78 + 0.22 * smooth(clamp((f - k * 0.9) / 2, 0, 1))).toFixed(2);
         if (v !== cv_[k]) { cv_[k] = v; for (var q = 0; q < chars[k].length; q++) chars[k][q].style.opacity = v; }
       }
     }
-    function lightAt(f) {            // 1210f: the film's own orb light; the sweep crosses the words as the broadcast lands
-      if (film && film.lit) { var fi = M.max(0, M.min(film.lit.length - 1, M.round(f))); return [M.round(M.max(0.3, film.lit[fi]) * 8) / 8, smooth(clamp((f - FB) / 18, 0, 1))]; }   // eighths: --lit restyles the stage, so it changes in steps, not every frame (phone_jank)
-      return [0.3, smooth(clamp((f - FB) / 18, 0, 1))];
+    var lastLit = -1, lastSw = -1, lastOc = -1, done = false;
+    function apply(f) {                               // f = the film frame on screen
+      if (chars.length) switchOn(f - FB + 4);
+      placeNames(f < END ? f : -99);
+      var L = 0.3, S = smooth(clamp((f - FB) / 18, 0, 1));
+      if (film && film.lit) { var fi = M.max(0, M.min(film.lit.length - 1, M.round(f))); L = M.round(M.max(0.3, film.lit[fi]) * 8) / 8; }   // eighths: --lit restyles the stage only in steps
+      if (f >= END) L = 0.6;
+      if (L !== lastLit) { stage.style.setProperty('--lit', L); lastLit = L; }
+      S = +S.toFixed(2); if (S !== lastSw) { stage.style.setProperty('--sw', S); lastSw = S; }
+      if (copy) { var oc = +smooth(clamp((f - 30) / 10, 0, 1)).toFixed(2); if (oc !== lastOc) { lastOc = oc; copy.style.opacity = oc; } }
     }
-    function lightAtOld(f) {            // the orb's flash on the letters: the burst at 0, the second shell at BEAT2, a calm 0.3 between
-      var l = 0.3 + 0.7 * M.exp(-f / 12) + (f >= BEAT2 - 1 ? 0.75 * M.exp(-M.max(0, f - BEAT2) / 10) : 0);
-      var w = f < 22 ? smooth(clamp((f - 1) / 17, 0, 1)) : f >= BEAT2 - 1 && f < BEAT2 + 22 ? smooth(clamp((f - BEAT2 + 1) / 18, 0, 1)) : 1;
-      return [M.min(1, l), w];
+    function finish() { if (done) return; done = true; apply(INTRO + 40); }   // the headline whole, the names gone: nothing more to do
+    var hasRVFC = 'requestVideoFrameCallback' in vid, raf = 0, chain = false;
+    function onFrame(now, meta) {
+      chain = false; lastCb = performance.now();
+      var f = (meta && meta.mediaTime != null ? meta.mediaTime : vid.currentTime) * FPS;
+      apply(f);
+      if (f >= END) { finish(); return; }
+      chain = true; vid.requestVideoFrameCallback(onFrame);
     }
-    var t0 = 0, fcur = 0, p = 0, last = 0, raf = 0, started = false, lastMo = '', lastFo = '', lastO1 = -1, lastDraw = 0;
-    var geo = null;                                        // 1210e: the section's top and stretch, measured on resize only (no layout read under the finger)
-    function measure() { var r = sec.getBoundingClientRect(); geo = { top: r.top + (W.pageYOffset || 0), L: r.height - stage.clientHeight }; lw = 0; }
-    W.addEventListener('resize', function () { geo = null; }, { passive: true });
-    var sy = W.pageYOffset || 0;
-    W.addEventListener('scroll', function () { sy = W.pageYOffset; }, { passive: true });
-    function target() { if (!geo) measure(); return geo.L > 0 ? clamp((sy - geo.top) / geo.L, 0, 1) : 0; }
-    function tick(now) {
-      raf = W.requestAnimationFrame(tick);
-      var dt = last ? M.min(0.05, (now - last) / 1000) : 0.016; last = now;
-      if (!started) { if (ok[0]) { started = true; t0 = now; } else return; }
-      if (!wantClimb && (now - t0 > INTRO / FPS * 1000 + 300 || p > 0.002 || target() > 0.002)) { wantClimb = true; pump(); }
-      if (!lw || !geo) fit();
-      var tp = target(); p += (tp - p) * (1 - M.exp(-dt * 9));
-      var intro = M.min(INTRO - 1, (now - t0) / 1000 * FPS);
-      var goal = p > 0.002 ? M.max(INTRO - 1 + p * (N - INTRO), M.min(intro, INTRO - 1)) : intro;
-      if (p > 0.002 && intro < INTRO - 1) goal = INTRO - 1 + p * (N - INTRO);
-      fcur += (goal - fcur) * (1 - M.exp(-dt * (p > 0.002 ? 10 : 30)));
-      var f = M.round(clamp(fcur, 0, N - 1)), dir = goal >= fcur ? 1 : -1;
-      for (var k = 0; k <= AHEAD; k++) want(f + dir * k);
-      want(f - dir);
-      var n = nearest(f); if (n >= 0 && n !== shown && (!QC.touch || p < 0.002 || now - lastDraw > 58)) { draw(n); lastDraw = now; }   // 1210e: under the finger a phone redraws the film at most ~17 fps (the film is 20 fps; phone_jank)
-      if (n >= 0 && !cv.classList.contains('on')) cv.classList.add('on');
-      if (chars.length && fcur < INTRO + 2) switchOn(fcur - FB + 4);
-      if (fcur < INTRO + 2) placeNames(fcur); else if (names.length && names[0].o !== 0) placeNames(-99);
-      var lw_ = p < 0.15 ? lightAt(fcur) : [lastLit, lastSw], L = +(+lw_[0]).toFixed(3), S = +(+lw_[1]).toFixed(2);   // 1210e: frozen once the words have faded (phone_jank)
-      if (M.abs(L - lastLit) > 0.004) { stage.style.setProperty('--lit', L); lastLit = L; }
-      if (S !== lastSw) { stage.style.setProperty('--sw', S); lastSw = S; }
-      var o1 = 1 - clamp((p - 0.04) / 0.1, 0, 1);
-      if (o1 === lastO1 && o1 <= 0) { /* the words and the action are gone: nothing to write */ } else {
-      if (copy) { var oc = +((1 - clamp((p - 0.02) / 0.12, 0, 1)) * (p > 0.002 ? 1 : smooth(clamp((fcur - 30) / 10, 0, 1)))).toFixed(3); if (oc !== lastOc) { lastOc = oc; copy.style.opacity = oc; copy.style.transform = 'translate3d(0,' + ((1 - oc) * -40).toFixed(1) + 'px,0)'; } }
-      if (o1 !== lastO1) { foot.style.opacity = o1.toFixed(3); foot.style.transform = 'translate3d(0,' + ((1 - o1) * -24).toFixed(1) + 'px,0)';
-      foot.style.visibility = o1 < 0.01 ? 'hidden' : ''; }
-      lastO1 = o1; }
-      var mo = band(p, 0.36, 0.46, 0.66, 0.76).toFixed(2), fo = (clamp((p - 0.9) / 0.1, 0, 1) * 0.85).toFixed(2);   // 1210e: write only on change
-      if (mid && mo !== lastMo) { mid.style.opacity = mo; lastMo = mo; }
-      if (fade && fo !== lastFo) { fade.style.opacity = fo; lastFo = fo; }
+    function follow() { if (done) return; if (hasRVFC) { if (!chain) { chain = true; vid.requestVideoFrameCallback(onFrame); } } else if (!raf) raf = W.requestAnimationFrame(onRaf); }
+    function onRaf() {
+      raf = 0; var f = vid.currentTime * FPS; apply(f);
+      if (f >= END || vid.ended) { finish(); return; }
+      if (!vid.paused) raf = W.requestAnimationFrame(onRaf);
     }
-    new IntersectionObserver(function (es) { near = es[0].isIntersecting; if (near) pump(); }, { rootMargin: '100% 0px' }).observe(sec);
-    new IntersectionObserver(function (es) {
-      var e = es[0];
-      if (e.isIntersecting && !raf) { last = 0; raf = W.requestAnimationFrame(tick); }
-      if (!e.isIntersecting && raf) { W.cancelAnimationFrame(raf); raf = 0; }
+    function shown() { vid.classList.add('on'); }
+    vid.addEventListener('playing', function () {
+      shown(); follow();
+    });
+    vid.addEventListener('ended', finish);
+    var lastCb = 0;                                    // a safety net: if frame callbacks stall (a hidden tab), timeupdate (~4 Hz) keeps the words in step
+    vid.addEventListener('timeupdate', function () { if (!done && performance.now() - lastCb > 400) { var f = vid.currentTime * FPS; apply(f); if (f >= END) finish(); } });
+    function kick() {                                 // autoplay refused (iOS Low Power Mode): the headline shows at once, a touch starts the film
+      var pr = vid.play && vid.play(); if (pr && pr.catch) pr.catch(function () { if (!done && vid.paused && vid.currentTime === 0) finish(); });
+    }
+    if (vid.readyState >= 2 && !vid.paused) { shown(); follow(); }
+    else kick();
+    W.setTimeout(function () { if (!done && vid.paused && vid.currentTime === 0) finish(); }, 2500);
+    var once = function () { d.removeEventListener('pointerdown', once, true); if (vid.paused && !vid.ended && vid.currentTime === 0) kick(); };
+    d.addEventListener('pointerdown', once, true);
+    new IntersectionObserver(function (es) {          // off screen the film pauses (no decode cost under the rest of the page)
+      if (vid.ended) return;
+      if (!es[0].isIntersecting && !vid.paused) vid.pause();
+      else if (es[0].isIntersecting && vid.paused && vid.currentTime > 0) kick();
     }).observe(sec);
   }
   if (QC.ready) QC.ready(boot); else boot();

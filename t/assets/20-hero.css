@@ -1,14 +1,16 @@
-/* 20-hero.css - 1210d THE HERO: a Cycles film scrubbed by scroll (render-to-scroll), opening on the orb's burst.
+/* 20-hero.css - 1211a THE HERO: the strike-first Cycles film as an H.264 video (1080x2340 phone, 1920x1080 desk), autoplayed once.
+   (1210d-f: the film was a scroll-scrubbed WebP canvas - SD and stutter on a phone; retired.)
    The headline is crisp HTML type (Satoshi, near-white, his clean white halo) in the clear sky above the orb - never on the mast,
    never on the horizon glare band. The film lights it: 20-hero.js sets --lit (0..1, the orb's flash) and --sw (0..1, a warm sweep
    of light across the letters) from the frame on screen. One lit pill is the action; its rim catches the orb's light. */
-.hero.hseq{position:relative;height:170vh;height:170svh;padding:0;background:#030c1c}   /* 1210e: under one phone flick (flick_through) */
-.hero.hseq::after{content:"";position:absolute;left:0;right:0;bottom:0;height:150px;z-index:4;pointer-events:none;background:linear-gradient(to bottom,rgba(2,26,45,0),rgba(2,26,45,.75) 60%,#021A2D)}   /* the foot melts into the 5G ground (#021A2D), no seam */
+.hero.hseq{position:relative;height:100vh;height:100svh;padding:0;background:#030c1c}   /* 1211a: the film is a video that plays by itself; the scroll just moves on */
+.hseq-stage::after{content:"";position:absolute;left:0;right:0;bottom:0;height:150px;z-index:2;pointer-events:none;background:linear-gradient(to bottom,rgba(2,26,45,0),rgba(2,26,45,.75) 60%,#021A2D)}   /* the foot melts into the 5G ground (#021A2D), no seam */
 .hseq-glow [data-t]::before,.hseq-sheen [data-t]::before{content:attr(data-t)}
-.hseq-stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;isolation:isolate;--lit:.6;--sw:0}
-.hseq-poster,.hseq .hero-cv{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 0%;display:block;max-width:none}
-.hseq .hero-cv{z-index:1;opacity:0;transition:opacity .35s cubic-bezier(.16,1,.3,1)}
-.hseq .hero-cv.on{opacity:1}
+.hseq-stage{position:relative;height:100vh;height:100svh;overflow:hidden;isolation:isolate;--lit:.6;--sw:0}
+.hseq-poster,.hseq-vid{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 0%;display:block;max-width:none;background:transparent}
+.hseq-vid{z-index:1;opacity:0;transition:opacity .2s linear;pointer-events:none}   /* 1211a: shown on its first played frame (= the poster, the strike) */
+.hseq-vid.on{opacity:1}
+.hseq-vid::-webkit-media-controls,.hseq-vid::-webkit-media-controls-start-playback-button{display:none!important;-webkit-appearance:none}
 .hseq-stage::before{content:"";position:absolute;left:0;right:0;top:0;height:84px;z-index:2;pointer-events:none;
   background:linear-gradient(to bottom,rgba(3,12,28,.32),rgba(3,12,28,0))}
 .hseq-fade{position:absolute;inset:0;z-index:2;pointer-events:none;background:#021A2D;opacity:0}
@@ -60,8 +62,8 @@
   text-shadow:0 0 1px rgba(255,255,255,.55),0 0 .09em rgba(255,255,255,.38),0 0 .32em rgba(255,255,255,.16),0 2px 24px rgba(0,0,0,.55)}
 .hseq-mid b{color:#FFB766;font-weight:800}
 
-@media (min-width:760px){.hero.hseq{height:260vh}
-  .hseq-poster,.hseq .hero-cv{object-position:50% 50%}
+@media (min-width:760px){
+  .hseq-poster,.hseq-vid{object-position:50% 50%}
   .hseq-copy{left:max(48px,5.6vw);right:auto;top:clamp(92px,12.5vh,150px);bottom:auto}   /* 1210e: the sky above the country's horizon (v .39) */   /* the sky, above the horizon glare band */
   .hseq-l1{font-size:clamp(28px,2.6vw,42px)}
   .hseq-l2,.hseq-l3{font-size:clamp(80px,8.4vw,150px)}
@@ -70,7 +72,7 @@
   .hseq-act{left:max(48px,5.6vw);right:auto;bottom:clamp(40px,9vh,96px);padding:0;gap:26px}
   .hseq-pill{font-size:19px;min-height:56px}
   .hseq-mid{left:56px;right:auto;max-width:560px}}
-@media (prefers-reduced-motion:reduce){.hero.hseq{height:100vh;height:100svh}.hseq .hero-cv{display:none}
+@media (prefers-reduced-motion:reduce){.hseq-vid{display:none}
   .hseq-l1>span,.hseq-l2>span{animation:none}}
 /* over the film the header carries no pills: bare marks on the sky, the film's own light */
 html body #hdr:not(.hdr-solid) .snd,html body #hdr:not(.hdr-solid) .hdr-menu{background:none;border-color:transparent;-webkit-backdrop-filter:none;backdrop-filter:none}
