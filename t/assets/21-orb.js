@@ -350,7 +350,7 @@
     if (W.ResizeObserver) { try { ro = new ResizeObserver(function () { resize(false); }); ro.observe(cv); } catch (e) { ro = null; } }
 
     /* ---- the motion: 1211b's numbers ---- */
-    var T0 = 120, TIN = 1600;                                    // THE IGNITION: the core first, the beads from depth lock at T0+TIN ms after the page starts
+    var T0 = o.t0 != null ? +o.t0 : 120, TIN = 1600;   // 1212f: o.t0 = the ignition starts when the hero asks (over the film's orb), not at page start                                    // THE IGNITION: the core first, the beads from depth lock at T0+TIN ms after the page starts
     var asm = (QC.still || calm) ? 1 : 0, spin = 0.35, yaw = 0, yawT = 0, vel = 0, time = 0, pulseT = -99, shown = false, last = 0;
     var born = performance.now();                                // the orb's clock starts when it is made (1211b: the hero's loop start at QC.ready), not at its first drawn frame
     var touching = false, lx = 0, lt = 0, mxs = 0, mys = 0, mx = 0, my = 0, ringK = 1;
