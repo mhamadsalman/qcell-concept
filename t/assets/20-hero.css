@@ -144,3 +144,28 @@
 
 /* 1212g the seam: the plan cards' top starts as the hero's own night (the warm corner light of .t-night read as a brown band under the film) */
 #top.hdf+#bundles::before{content:"";position:absolute;left:0;right:0;top:0;height:220px;background:linear-gradient(180deg,#021A2D 0,#021A2D 60px,rgba(2,26,45,0) 100%);pointer-events:none;z-index:0}
+/* ===== 1212h THE MADE FILM (20-hero.js filmBoot): one film on one clock - the Cycles opening on the logo orb, the loved 1212f strike, the
+   rendered rest loop under it (.hseq-loop, the same fit) - the live orb and the Dot Light lamps over it. The film never melts away: the
+   land stays alive under the words. The words read by a halo in the film's own night, never a bar. ===== */
+.hfr .hseq-loop{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 0%;display:block;max-width:none;background:transparent;pointer-events:none}
+.hfr .hseq-loop::-webkit-media-controls,.hfr .hseq-loop::-webkit-media-controls-start-playback-button{display:none!important;-webkit-appearance:none}
+@media not ((min-width:760px) and (min-aspect-ratio:4/5)){.hfr .hseq-loop{bottom:auto;height:auto;min-height:100%;aspect-ratio:1080/2340}}
+@media (min-width:760px) and (min-aspect-ratio:4/5){.hfr .hseq-loop{object-position:50% 50%;bottom:auto;height:100vh;height:100svh}}
+.hfm.hfr-on .hseq-vid.on,.hfm.hfr-on .hfr-pic{opacity:1}
+.hfm.hdf:not(.hfr-on):not(.hfr-rest) .hero-w5{animation:hero-in .8s cubic-bezier(.16,1,.3,1) .9s both;opacity:1}   /* what to tap: from 0.9 s */
+.hfm .hero-title{text-shadow:0 0 .32em rgba(2,22,40,.78),0 0 .9em rgba(2,22,40,.5)}
+.hfm .hero-lead,.hfm .hero-w1{text-shadow:0 0 10px rgba(2,22,40,.95),0 0 26px rgba(2,22,40,.72)}
+.hfm .hero-scrim{background:linear-gradient(180deg,rgba(2,26,45,0) 0,rgba(2,26,45,.26) 34%,rgba(2,26,45,.6) 74%,#021A2D 100%)}
+.hfm .hseq-nm{text-shadow:0 0 8px rgba(2,22,40,.9),0 1px 2px rgba(0,0,0,.85)}
+/* 1212h r2 (the sealed eye: «nothing tells a stranger this is the Gambia's first 5G» / «Pick a bundle. cut off at the bottom edge»):
+   the first second says what this is in one crisp white-halo display line; it leaves as Banjul is struck (.hero-struck). The phone hero is the
+   whole screen (nothing of the next section is cut at its foot) and the film is clipped at the hero's own foot, melting into the plan night. */
+.hero-tag{position:absolute;z-index:1;left:var(--pad);right:var(--pad);top:57%;margin:0;pointer-events:none;color:#fff;
+  font:700 clamp(2.05rem,10vw,3.6rem)/1.02 var(--f-display);letter-spacing:-.04em;text-shadow:0 0 .28em rgba(2,22,40,.92),0 0 .8em rgba(2,22,40,.62);
+  animation:hero-in .7s cubic-bezier(.16,1,.3,1) .2s both}
+.hfm.hero-struck .hero-tag{animation:hero-tagout .5s ease both}
+@keyframes hero-tagout{from{opacity:1}to{opacity:0;transform:translate3d(0,-10px,0)}}
+.hfr-rest .hero-tag,.hfr-still .hero-tag,#top:not(.hfm) .hero-tag{display:none}
+#top.hfm .hero-stage{overflow:hidden}
+@media not ((min-width:700px) and (min-aspect-ratio:1/1)){#top.hero.hfm{height:100vh;height:100svh}}
+@media (min-width:700px) and (min-aspect-ratio:1/1){.hero-tag{top:auto;bottom:16%;left:clamp(40px,6.6vw,112px);right:auto;font-size:clamp(2.6rem,4.6vw,4.6rem)}}

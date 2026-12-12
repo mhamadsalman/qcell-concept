@@ -76,3 +76,8 @@ html{scroll-padding-top:var(--hdr-h)}
 .hdr-flood .hdr:not(.hdr-solid) .hdr-orb.orb-live .orb-svg{opacity:1}
 .hdr-orb canvas{transition:opacity .4s}
 .hdr-flood .hdr:not(.hdr-solid) .snd,.hdr-flood .hdr:not(.hdr-solid) .hdr-menu{background:rgba(3,22,36,.16);border-color:rgba(3,22,36,.18)}
+/* 1212h r2 THE HEADER BACKING (the eye: «content slides under a see-through header ... collide with the logo and the Menu button»): once the hero
+   has gone the header sits on a feathered backing in the page's own night - solid under the logo and the Menu, melting out 26 px below them;
+   no hard bar, no hairline (law 18) */
+html .hdr::before{bottom:-26px;background:linear-gradient(180deg,rgba(2,26,45,.97) 0,rgba(2,26,45,.95) calc(100% - 34px),rgba(2,26,45,.62) calc(100% - 16px),rgba(2,26,45,0) 100%);box-shadow:none;border-bottom:0}
+html .hdr-solid::after{opacity:0}

@@ -59,9 +59,16 @@
       var gl = null; try { gl = cv.getContext('webgl', { alpha: true, premultipliedAlpha: true, antialias: false, powerPreference: 'high-performance' }); } catch (e) { /* */ }
       if (!gl) return;                                             // the painted ground stays: night-to-ocean blue with warm light
       var VS = [
-        'attribute vec4 aP;uniform float uT,uAsp,uScroll,uDpr,uFocus;uniform vec3 uPtr;varying vec3 vC;varying float vA,vSharp;',
+        'attribute vec4 aP;uniform float uT,uAsp,uScroll,uDpr,uFocus,uArr,uL,uLB;uniform vec3 uPtr;uniform vec4 uK;varying vec3 vC;varying float vA,vSharp,vD;',
         'float h(float n){return fract(sin(n)*43758.5453);}',
-        'void main(){float u=aP.x,v=aP.y,rib=aP.z,s=aP.w;vec3 p;float pu=0.;',
+        // 1212h THE JOIN: chapter 1's lamp ground carried over the seam (the same 1-2 px cores, orange halos, gliding down), band = canvas top .. above the words
+        'vec3 lamp(float li,float t){float ls=li*1.618+3.7;float f=fract(h(ls+1.)+t*.011);return vec3((h(ls)*2.-1.)*1.04+sin(t*.13+ls)*.012,mix(1.,uLB,f),f);}',
+        'void main(){float u=aP.x,v=aP.y,rib=aP.z,s=aP.w;vec3 p;float pu=0.;vD=0.;',
+        ' if(rib<-1.5){vec3 L=lamp(s,uT);float ls=s*1.618+3.7;float lit=step(.93,h(ls+2.));',
+        '  gl_Position=vec4(L.xy,0.,1.);gl_PointSize=(4.4+1.8*h(ls+5.)+lit*1.6)*uDpr;vSharp=1.;vD=1.;',
+        '  vC=mix(vec3(1.,.58,.18),vec3(1.,.97,.9),lit*.85+.15*h(ls+8.));',
+        '  vA=(.62+.38*sin(uT*(.7+h(ls+5.)*1.6)+ls*6.))*smoothstep(0.,.08,L.z)*smoothstep(1.,.7,L.z)*(1.+lit*.6)*(1.-smoothstep(.04,.86,uArr));',
+        ' }else{',
         ' vec3 cool=vec3(.42,.72,1.),hot=vec3(1.,.95,.86),warm=vec3(1.,.56,.16);',
         ' if(rib<0.){p=vec3((h(s)*2.-1.)*1.7,mod(h(s+1.)*2.8+uT*.012*(.4+h(s+3.)),2.8)-1.4,.7-h(s+2.)*2.8);p.x+=sin(uT*.06+s)*.06;vC=mix(cool,warm,step(.55,h(s+9.)));}',
         ' else{float ph=rib*1.83;float x=mix(-1.65,1.65,u);float w=.085+.05*h(rib+.5);',
@@ -77,29 +84,49 @@
         ' float bl=abs(p.z-uFocus);float big=step(.94,h(s+6.));',
         ' gl_PointSize=(1.3+1.9*h(s+5.)+big*2.6)*ps*uDpr*(1.+bl*6.5)*(rib<0.?1.3:1.);',
         ' vA=(.7+.55*h(s+7.))/(1.+bl*bl*26.)*(1.+pu*1.6+big*.8)*(rib<0.?.42:1.);vA*=1.+f*1.5;',
-        ' vSharp=1./(1.+bl*9.);}'
+        ' vSharp=1./(1.+bl*9.);',
+        // THE PARTICLE BRAIN steal: each silk thread leaves a lamp of the ground (a white-hot spark), scatters, then organises into its ribbon.
+        // uArr = how far the 5G opening has come up the screen (scroll-driven, eased in the clock); the right end of the silk forms first (the snake's side).
+        ' if(rib>-.5&&uArr<.999){float st=(1.-u)*.5+h(s+12.)*.35;float e=smoothstep(st,st+.3,uArr*1.15);float fl=sin(3.1416*e);',
+        '  vec3 L=lamp(floor(h(s+13.)*uL),0.);vec2 q=mix(L.xy,gl_Position.xy,e*e*(3.-2.*e))+(vec2(h(s+14.),h(s+15.))-.5)*.34*fl;',
+        '  float k=step(uK.x,q.x)*step(q.x,uK.z)*step(uK.w,q.y)*step(q.y,uK.y);',
+        '  gl_Position.xy=q;gl_PointSize=mix(gl_PointSize,2.2*uDpr,fl*.7);',
+        '  vA=vA*smoothstep(.4,1.,e)+fl*.3*(1.-.72*k);vC=mix(vC,vec3(1.,.9,.74),fl*.55);vSharp=mix(vSharp,1.,fl);vD=(1.-e)*.6;}',
+        ' }}'
       ].join('\n');
       var FS = [
-        'precision mediump float;varying vec3 vC;varying float vA,vSharp;',
+        'precision mediump float;varying vec3 vC;varying float vA,vSharp,vD;',
         'void main(){vec2 q=gl_PointCoord*2.-1.;float r2=dot(q,q);if(r2>1.)discard;',
         ' float halo=mix(smoothstep(1.,.45,r2)*.5,exp(-r2*4.2),vSharp);float core=exp(-r2*30.)*vSharp;',
-        ' vec3 c=(vC*halo*.6+vec3(1.,.98,.94)*core)*vA;gl_FragColor=vec4(c,clamp(max(c.r,max(c.g,c.b))*.85,0.,1.));}'
+        ' vec3 c=(vC*halo*(.6+.55*vD)+mix(vec3(1.,.98,.94),vec3(1.,.78,.46),vD)*core)*vA;gl_FragColor=vec4(c,clamp(max(c.r,max(c.g,c.b))*.85,0.,1.));}'
       ].join('\n');
       function sh(type, src) { var s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; }
       var pr = gl.createProgram();
       try { gl.attachShader(pr, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(pr); } catch (e) { if (W.console) console.warn('fiveg field', e); return; }
       gl.useProgram(pr);
-      var phone = QC.touch || W.innerWidth < 700, RIBS = 5, PER = phone ? 1700 : 3400, DUST = phone ? 1100 : 2400, N = RIBS * PER + DUST, data = new Float32Array(N * 4), o = 0, i, r;
+      var phone = QC.touch || W.innerWidth < 700, RIBS = 5, PER = phone ? 1700 : 3400, DUST = phone ? 1100 : 2400;
+      var LMP = Math.max(60, Math.round(150 * (hero.clientWidth || W.innerWidth) / 375));   // 1212h the join's lamps: about the density of the plan cards' lamp ground at its foot
+      var N = RIBS * PER + DUST + LMP, data = new Float32Array(N * 4), o = 0, i, r;
       for (r = 0; r < RIBS; r++) for (i = 0; i < PER; i++) {         // threads across each ribbon: silk, not a noise cloud
         var sd = r * 9973 + i * 1.7; data[o++] = rnd(sd); data[o++] = (Math.floor(rnd(sd + 1) * 9) / 4 - 1) + (rnd(sd + 2) - .5) * .06; data[o++] = r; data[o++] = rnd(sd + 3) * 100;
       }
       for (i = 0; i < DUST; i++) { data[o++] = 0; data[o++] = 0; data[o++] = -1; data[o++] = rnd(77 + i) * 100; }
+      for (i = 0; i < LMP; i++) { data[o++] = i / LMP; data[o++] = 0; data[o++] = -2; data[o++] = i; }
       var buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW);
       var aP = gl.getAttribLocation(pr, 'aP'); gl.enableVertexAttribArray(aP); gl.vertexAttribPointer(aP, 4, gl.FLOAT, false, 0, 0);
-      var U = {}; ['uT', 'uAsp', 'uScroll', 'uDpr', 'uFocus', 'uPtr'].forEach(function (n) { U[n] = gl.getUniformLocation(pr, n); });
+      var U = {}; ['uT', 'uAsp', 'uScroll', 'uDpr', 'uFocus', 'uPtr', 'uArr', 'uL', 'uLB', 'uK'].forEach(function (n) { U[n] = gl.getUniformLocation(pr, n); });
       gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); gl.disable(gl.DEPTH_TEST); gl.clearColor(0, 0, 0, 0);
-      var dpr = 1, w = 0, h = 0;
-      function size() { var b = cv.getBoundingClientRect(); dpr = Math.min(W.devicePixelRatio || 1, 2); w = Math.max(1, Math.round(b.width * dpr)); h = Math.max(1, Math.round(b.height * dpr)); if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; } gl.viewport(0, 0, w, h); }
+      gl.uniform1f(U.uL, LMP);
+      var dpr = 1, w = 0, h = 0, vh = 812, hh = 600, head = $('.fg-head');
+      function size() {
+        var b = cv.getBoundingClientRect(); dpr = Math.min(W.devicePixelRatio || 1, 2); w = Math.max(1, Math.round(b.width * dpr)); h = Math.max(1, Math.round(b.height * dpr)); if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; } gl.viewport(0, 0, w, h);
+        vh = W.innerHeight || 812; hh = hero.offsetHeight || 600;
+        var r0 = head && head.getBoundingClientRect();                // the lamp band ends just above the 5G words; the sparks dim while they cross the words (uK)
+        if (r0 && b.height) {
+          var X = function (x) { return (x - b.left) / b.width * 2 - 1; }, Y = function (y) { return 1 - (y - b.top) / b.height * 2; };
+          gl.uniform1f(U.uLB, Y(Math.max(b.top + 40, r0.top - 8))); gl.uniform4f(U.uK, X(r0.left - 6), Y(r0.top - 4), X(r0.right + 6), Y(r0.bottom + 4));
+        }
+      }
       size(); W.addEventListener('resize', function () { size(); if (calm) frame(7000); });
       var ptr = { x: 9, y: 9, s: 0, tx: 9, ty: 9, ts: 0 }, scr = 0, scrT = 0, lastIn = 0;
       function onPtr(e) {
@@ -107,20 +134,22 @@
         ptr.tx = ((t.clientX - b.left) / b.width * 2 - 1) / (ps * (asp < 1 ? 1 : .8)); ptr.ty = (1 - (t.clientY - b.top) / b.height * 2) / (ps * ys); ptr.ts = 1; lastIn = performance.now();
       }
       hero.addEventListener('pointermove', onPtr, { passive: true }); hero.addEventListener('touchmove', onPtr, { passive: true }); hero.addEventListener('pointerdown', onPtr, { passive: true });
-      if (!calm) QC.through(hero, function (p) { scrT = p; });
+      var arr = calm ? 1 : 0, arrT = arr;                          // 1212h THE JOIN: 0 = the 5G opening's top at the screen's foot, 1 = its top 38% up the screen (a normal swipe, no pin)
+      if (!calm) QC.through(hero, function (p) { scrT = p; arrT = Math.min(1, Math.max(0, p * (vh + hh) / (.62 * vh))); });
       var T = 0, lt = 0;
       function frame(now) {
         var dt = lt ? Math.min(.05, (now - lt) / 1000) : .016; lt = now; T += dt;
         if (now - lastIn > 900) ptr.ts = 0;
         ptr.x += (ptr.tx - ptr.x) * Math.min(1, dt * 6); ptr.y += (ptr.ty - ptr.y) * Math.min(1, dt * 6); ptr.s += (ptr.ts - ptr.s) * Math.min(1, dt * 2.5);
         scr += (scrT - scr) * Math.min(1, dt * 3);                 // the scroll is eased inside the clock (the flick law): never placed from the raw number
+        arr += (arrT - arr) * Math.min(1, dt * 5);
         gl.clear(gl.COLOR_BUFFER_BIT);
         gl.uniform1f(U.uT, calm ? 40 : T + 40); gl.uniform1f(U.uAsp, w / h); gl.uniform1f(U.uScroll, scr); gl.uniform1f(U.uDpr, dpr); gl.uniform1f(U.uFocus, .05);
-        gl.uniform3f(U.uPtr, ptr.x, ptr.y, ptr.s); gl.drawArrays(gl.POINTS, 0, N);
+        gl.uniform1f(U.uArr, arr); gl.uniform3f(U.uPtr, ptr.x, ptr.y, ptr.s); gl.drawArrays(gl.POINTS, 0, N);
       }
-      W.__fgField = { n: N, frames: function () { return T; } };
+      W.__fgField = { n: N, frames: function () { return T; }, arr: function () { return arr; } };
       if (calm) { frame(performance.now()); return; }
-      QC.loop(hero, frame);
+      QC.loop(hero, frame, { margin: '220px 0px' });               // the canvas reaches 110 px over the plan cards' foot: awake before the 5G opening itself is on screen
     })();
 
     /* =================== THE DIAL =================== */

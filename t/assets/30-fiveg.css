@@ -199,3 +199,15 @@
 @keyframes fg-cue-ring{0%{opacity:.9;box-shadow:0 0 0 0 rgba(255,214,150,.55)}70%,100%{opacity:0;box-shadow:0 0 0 9px rgba(255,214,150,0)}}
 @keyframes fg-cue-go{0%,100%{transform:translateX(-1px)}50%{transform:translateX(2.5px)}}
 @media (prefers-reduced-motion:reduce){#fiveg .fg-cue.on,#fiveg .fg-cue.on::after,#fiveg .fg-cue.on .fg-cue-arr g{animation:none}}
+/* 1212h THE JOIN (his note on 1212g: «transition here should be better» - the plan cards cut into a grey band). The 5G opening is born out of
+   chapter 1: one night across the seam (its ground starts in the plan cards' own foot colour, #053961, and deepens to the 5G night under her),
+   no band, no melt strip, no added height. The silk field's canvas reaches 110 px up over the cards' foot and fades in there while the cards'
+   lamp ground fades out (85-streams.js fade), so the same lamps glide on over the seam; as the opening comes up the screen the lamps shed
+   sparks that scatter and organise into the silk (30-fiveg.js THE FIELD, uArr). x stays clipped (her image is 118vw), y opens for the canvas. */
+#fiveg.fg-sec{overflow:hidden;overflow:clip;overflow-y:visible;background-repeat:repeat,no-repeat;
+  background-image:var(--grain),radial-gradient(70% 40% at 108% 36%,rgba(255,138,40,.30),rgba(255,138,40,0) 70%),radial-gradient(80% 44% at -14% 50%,rgba(27,117,187,.62),rgba(27,117,187,0) 70%),
+  radial-gradient(90% 30% at 50% 102%,rgba(11,80,136,.55),rgba(11,80,136,0) 72%),
+  linear-gradient(180deg,#053961 0,#043154 130px,#02213A 330px,#02131F 520px,#021C30 620px,#04294A max(34%,700px),#053961 max(52%,900px),#032844 max(74%,1100px),#02223A 100%)}
+#bundles>.dl-melt-b{display:none}
+.fg-field{top:calc(-110px - clamp(70px,9vw,120px));height:calc(100% + 190px + clamp(70px,9vw,120px));
+  -webkit-mask-image:linear-gradient(180deg,transparent 0,#000 110px,#000 84%,transparent 100%);mask-image:linear-gradient(180deg,transparent 0,#000 110px,#000 84%,transparent 100%)}

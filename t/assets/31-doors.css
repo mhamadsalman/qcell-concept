@@ -30,3 +30,7 @@
 @keyframes dr-breathe{0%{opacity:.25;transform:translate3d(-4%,0,0)}50%{opacity:1}100%{opacity:.45;transform:translate3d(5%,0,0)}}
 @media (prefers-reduced-motion:reduce){.doors::before{animation:none;opacity:.6}}
 .is-still .doors::before{animation:none;opacity:.6}
+/* 1212h r2 SEAM (5G into the doors, site_check: the tile row drew a line 14 px under the 5G foot): the doors are lit from the floor - their glass
+   fades in from a clear top (no lit rim on top), so the row melts in under the 5G ground instead of ruling a line across the page */
+.dr{border:0;background:radial-gradient(90% 80% at 50% 100%,rgba(250,141,37,.26),rgba(250,141,37,0) 70%),linear-gradient(180deg,rgba(255,255,255,0) 0,rgba(255,255,255,.05) 20px,rgba(255,255,255,.11) 100%);
+  box-shadow:inset 0 -1px 0 rgba(255,236,205,.45),0 18px 30px -20px rgba(0,8,18,.9)}

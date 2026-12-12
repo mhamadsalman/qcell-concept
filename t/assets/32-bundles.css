@@ -107,8 +107,52 @@
   #bundles .bx-all{width:auto;gap:24px}
 }
 @media (prefers-reduced-motion:reduce){.bx-gauge i::after{transition:none}.bx-gauge.bx-all i::after{animation:none}}
-/* 1210f gate: SEAM - the plan cards melt into the 5G ground (a band of the shared night straddles the edge) */
-html body #fiveg.fg-sec{position:relative}
-html body #fiveg.fg-sec::before{content:"";position:absolute;left:0;right:0;top:-90px;height:180px;z-index:0;pointer-events:none;
-  background:linear-gradient(to bottom,rgba(3,21,46,0),#03152e 50%,rgba(3,21,46,0))}
+/* 1210f gate: SEAM band (a dark strip straddling the edge) retired 1212h: the 5G ground now starts in this section's own foot colour and the lamps carry over (30-fiveg.css THE JOIN) */
 @media (min-width:860px){.bx-dial{flex-wrap:wrap;gap:2px 10px;padding:10px 16px}.bx-dial span{white-space:nowrap}.bx-dial small{flex-basis:100%;text-align:center}}
+/* 1212h THE JOIN: the cards' foot settles to one even colour (#053961, where the 5G ground starts) over its last 170 px, so the left blue glow
+   (base.css t-night) never meets the 5G ground as a step on a wide screen (desktop: 20 summed RGB at the left edge). Paint only, no height. */
+#bundles.t-night{background-image:var(--grain),url(dl-night.webp),linear-gradient(180deg,rgba(5,57,97,0) 0,rgba(5,57,97,0) calc(100% - 170px),#053961 100%),
+  radial-gradient(760px 560px at 96% -40px,rgba(250,141,37,.2),rgba(250,141,37,0) 64%),radial-gradient(820px 760px at -160px 420px,rgba(27,117,187,.36),rgba(27,117,187,0) 66%),
+  linear-gradient(180deg,#021A2D 0%,#032A47 48%,#053961 100%);background-repeat:repeat,no-repeat,no-repeat,no-repeat,no-repeat,no-repeat}
+#bundles.t-night.qs-ground{background-size:auto,0 0,auto,auto,auto,auto}
+/* 1212h r2 THE BUNDLE CHOICE IN THE ORB NIGHT (the eye's lowest line, THE MENU 3/10: «a plain list with buttons ... the orb-and-tower world of
+   screen 1 is gone»). The stacked glass cards go: the country at night in live lamps (.bx-night, 32-bundles.js), the orb breathing top right;
+   the three bundles stand under it as big type (GB, price, days), one tap fires the orb's beam onto Banjul and the light runs up the river,
+   farther per size; one lit Dial button carries the picked bundle. .bx-card + .bx-gauge stay: the snake's hook (20-hero.js) */
+#bundles .bx-head{margin-bottom:14px}
+#bundles .bx-fams{margin-bottom:0}
+.bx-night{position:relative;height:clamp(250px,70vw,440px);margin-top:-4px;pointer-events:none;
+  -webkit-mask-image:linear-gradient(180deg,transparent 0,#000 14%,#000 84%,transparent 100%);mask-image:linear-gradient(180deg,transparent 0,#000 14%,#000 84%,transparent 100%)}
+.bx-map{position:absolute;inset:0;width:100%;height:100%;display:block;max-width:none}
+.bx-low{position:relative;z-index:1}
+#bundles .bx-cards{grid-template-columns:repeat(3,1fr);gap:4px;margin-top:-30px}
+#bundles .bx-card{padding:0;border-radius:0;background:none;box-shadow:none;overflow:visible}
+#bundles .bx-card::before,#bundles .bx-card::after{content:none}
+.bx-pick{position:relative;width:100%;min-height:124px;display:grid;justify-items:center;align-content:start;gap:7px;padding:10px 2px 16px;border:0;border-radius:22px;background:none;color:#fff;font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation;transition:transform .2s var(--e-out)}
+.bx-pick:active{transform:scale(.96)}
+.bx-pick:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.bx-pick .bx-big{font:700 3.1rem/.84 var(--f-display);letter-spacing:-.055em;color:rgba(255,255,255,.5);transition:color .3s,text-shadow .3s}
+.bx-pick .bx-big small{font-size:.9rem;margin-left:.12em;color:inherit}
+.bx-pick .bx-big.bx-word{font-size:1.7rem;line-height:1}
+.bx-pick .bx-price{margin:0;font:700 1.3rem/1 var(--f-display);letter-spacing:-.02em;color:rgba(255,255,255,.62);transition:color .3s}
+.bx-pick .bx-price small{font-size:.64em;vertical-align:.3em;margin-right:.04em;color:inherit}
+.bx-days{font:600 .8rem/1 var(--f-text);color:var(--nx-dim);white-space:nowrap}
+.bx-pick .bx-gauge{gap:3px;margin:2px 0 0;height:7px}
+.bx-pick .bx-gauge i{width:5px;height:5px}
+.bx-pick .bx-gauge i::after{inset:-2px}
+.bx-pick[aria-pressed="true"] .bx-big{color:#fff;text-shadow:0 0 18px rgba(250,141,37,.55),0 0 2px rgba(255,220,170,.7)}
+.bx-pick[aria-pressed="true"] .bx-price{color:#FFD9A0}
+.bx-pick[aria-pressed="true"]::after{content:"";position:absolute;left:28%;right:28%;bottom:4px;height:3px;border-radius:3px;background:var(--lit);box-shadow:0 0 12px rgba(250,141,37,.8)}
+.bx-now{margin:10px 0 12px;text-align:center;font:500 .98rem/1.4 var(--f-text);color:var(--nx-soft)}
+.bx-now b{color:#fff;font-weight:700}
+#bx-dial.bx-dial{min-height:56px;background:var(--lit);box-shadow:var(--lit-glow);color:#fff;text-shadow:var(--lit-ts)}
+#bx-dial.bx-dial small{color:rgba(255,255,255,.9)}
+@media (min-width:860px){
+  .bx-night{height:440px}
+  #bundles .bx-cards{max-width:720px;margin-inline:auto;gap:16px}
+  #bundles .bx-card{padding:0}
+  .bx-pick .bx-big{font-size:4.6rem}
+  .bx-now,#bx-dial.bx-dial{max-width:440px;margin-inline:auto}
+  #bx-dial.bx-dial{flex-wrap:nowrap;padding:0 22px}
+  #bx-dial.bx-dial small{flex-basis:auto}
+}

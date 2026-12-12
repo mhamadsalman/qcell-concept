@@ -1,4 +1,7 @@
-/* 22-dotfilm.js - 1212g THE DOT FILM: QCell's own short film, made of the site's signature (Dot Light lamps: a white-hot core, an
+/* 22-dotfilm.js - 1212h: + FILM MODE (o.film): over the rendered Cycles film the dotted map is gone; the lamps are lights IN the film -
+   the white-hot bead that falls from the orb, sparks and a ground ring on every strike, the lit land rising into the orb, the rings, the tail,
+   the snake - all on the film's clock (f.draw(now, filmSeconds); f.film({ b: 4 bursts [x,y,age,k], bd: [x,y,a,size], g: [t0,dur] })).
+   1212g THE DOT FILM: QCell's own short film, made of the site's signature (Dot Light lamps: a white-hot core, an
    orange halo; the 5G silk's cool blue for the river). His words 12-12: «It's not a full story, a full film for this company ... use our
    signature ... the particles ... they need to come down as like a snake ... Pick a bundle, dial it. They should be all over also that.»
    ONE WebGL canvas from the top of the hero down to the third plan card (it scrolls with the page natively: nothing is placed from the
@@ -33,7 +36,7 @@
     'precision highp float;',
     'attribute vec4 aA;attribute vec4 aB;',
     'uniform mat4 uVP;uniform float uT,uDpr,uMask,uFoc,uRing,uSeam;uniform vec2 uCv,uStar;uniform vec4 uFr,uOrb,uSn;',
-    'uniform vec3 uTw[7];uniform float uTs[7];uniform vec2 uPts[64];',
+    'uniform vec3 uTw[7];uniform float uTs[7];uniform vec2 uPts[64];uniform float uFilm;uniform vec4 uB[4];uniform vec4 uBd;uniform vec2 uG;',
     'varying vec3 vC;varying float vA,vSh;',
     'float h(float n){return fract(sin(n)*43758.5453);}',
     'vec2 px(vec4 c){vec2 n=c.xy/c.w;return vec2(uFr.x+(n.x*.5+.5)*uFr.z,uFr.y+(.5-n.y*.5)*uFr.w);}',
@@ -41,6 +44,7 @@
     'vec3 WARM(float r){return mix(vec3(1.,.56,.16),vec3(1.,.8,.5),r);}',
     'void main(){',
     ' float kind=aA.w,s=aB.w,gw=0.;vec2 P=vec2(-999.);float a=0.,sz=2.,w=3.2;vec3 col=WARM(h(s+2.));',
+    ' if(uFilm>.5&&(kind<2.5||(kind>3.5&&kind<5.5)||(kind>6.5&&kind<7.5))){gl_Position=vec4(2.,2.,2.,1.);gl_PointSize=0.;vA=0.;vC=col;vSh=1.;return;}',  // 1212h film mode: the rendered film is the land; no dotted map
     ' if(kind<2.5){',                                                       // THE LAND: 0 field, 1 river, 2 town
     '  vec4 cp=uVP*vec4(aA.x,0.,aA.y,1.);P=px(cp);w=cp.w;',
     '  float tOn=aA.z,lit=smoothstep(tOn,tOn+.22,uT),fl=step(tOn,uT)*exp(-max(uT-tOn,0.)*4.2);',
@@ -64,9 +68,9 @@
     '   w=mix(w,uFoc,g);col=mix(col,vec3(1.,.9,.72),g*.4);}',
     ' }else if(kind<3.5){',                                                 // DUST in depth (bokeh near the lens)
     '  if(aB.x>.5){P=vec2(fract(aA.x+sin(uT*.07+s)*.03)*uCv.x,mod(aA.y*uFr.w*1.2-uT*(8.+10.*h(s+3.)),uFr.w*1.2)-uFr.w*.1);w=uFoc;gw=2.;',
-    '   a=(.035+.04*h(s+1.))*smoothstep(0.,.4,uT)*(1.-.65*smoothstep(2.95,4.,uT));sz=14.+18.*h(s+2.);col=h(s+4.)<.3?vec3(.55,.75,1.):vec3(1.,.66,.36);}else{',
+    '   a=(.035+.04*h(s+1.))*smoothstep(0.,.4,uT)*(1.-.65*smoothstep(2.95,4.,uT))*(1.-uFilm);sz=14.+18.*h(s+2.);col=h(s+4.)<.3?vec3(.55,.75,1.):vec3(1.,.66,.36);}else{',
     '  vec3 p=aA.xyz+vec3(sin(uT*.05+s*9.)*.08,mod(aB.y*1.4+uT*.018,1.4)-.2,cos(uT*.04+s*7.)*.08);',
-    '  vec4 cp=uVP*vec4(p,1.);P=px(cp);w=cp.w;a=(.12+.16*h(s+1.))*smoothstep(0.,.6,uT);sz=1.1+1.1*h(s+2.);',
+    '  vec4 cp=uVP*vec4(p,1.);P=px(cp);w=cp.w;a=(.12+.16*h(s+1.))*smoothstep(0.,.6,uT)*(1.-.55*uFilm);sz=1.1+1.1*h(s+2.);',
     '  col=h(s+3.)<.35?vec3(.5,.75,1.):WARM(h(s+4.));}',
     ' }else if(kind<4.5){',                                                 // THE STRIKES: the sky lamp falls on Banjul, then arcs town to town
     '  int i=int(aA.x);vec3 A=uTw[0],B=uTw[1];float tE=uTs[1];',
@@ -91,10 +95,30 @@
     '  P=p+nm*(cos(ph)*(pr>.5?7.+7.*hb:3.2)+aA.z*(pr>.5?4.5:1.6))*rm;',
     '  a=step(sp,hd)*smoothstep(0.,.012,sp)*uSn.z*(pr>.5?(.72+.3*fr)*(1.+2.6*hb)*(bk?.22:1.):(.42+.2*fr)*smoothstep(0.,.06,hd-sp)*(bk?0.:1.));',
     '  sz=(pr>.5?2.1+1.6*h(s+2.):1.6+1.1*h(s+2.))*(1.+.35*fr)*(1.+.9*hb)*(bk?3.4:1.);w=uFoc-fr*.3;col=mix(WARM(h(s+3.)),vec3(1.,.96,.88),pr>.5?.18+.5*hb:.1);',
-    ' }else{',                                                              // THE FIRST LIGHT: one lamp in the sky
+    ' }else if(kind<7.5){',                                                 // THE FIRST LIGHT: one lamp in the sky
     '  float t=uT-.2,hd=clamp((uT-(uTs[1]-.55))/.55,0.,1.);vec4 cB=uVP*vec4(uTw[1],1.);vec2 Bs=px(cB),dv=Bs-uStar;w=uFoc;',
     '  if(aA.x<.5){P=uStar;a=(1.-smoothstep(uTs[1]-.6,uTs[1]-.5,uT))*(1.3+.25*sin(uT*9.));sz=6.5+1.5*sin(uT*5.);col=vec3(1.,.95,.86);}',
     '  else{P=mix(uStar,Bs,hd*hd)+vec2(-dv.y,dv.x)*.16*sin(hd*3.14159);a=(.5+.1*sin(uT*7.))*(1.-smoothstep(uTs[1],uTs[1]+.5,uT));sz=13.+7.*hd;col=vec3(1.,.8,.55);gw=1.;}',
+    ' }else{w=uFoc;float sub=aA.z;',                                       // 1212h FILM LAMPS: lights IN the rendered land, on the film's clock
+    '  if(sub<.5){vec2 P0=vec2(aA.x*uFr.z,uFr.w*(.5+.47*aA.y));float t0=uG.x+aB.x*.45,g=clamp((uT-t0)/uG.y,0.,1.);g=g*g*g*(g*(g*6.-15.)+10.);',
+    '   a=smoothstep(uG.x-.45,uG.x+.15,uT)*(.55+.45*sin(uT*3.+s*17.));sz=1.5+1.5*h(s+1.);P=P0;',   // the lit land glints, then every lamp rises into the orb
+    '   if(g>0.){bool rib=aB.z<0.;vec2 Q;float R=uOrb.z;',
+    '    if(rib){float j=-aB.z-1.,rx=j<.5?1.34:(j<1.5?1.52:1.2),ry=j<.5?.3:(j<1.5?.44:.19),tl=j<.5?-.42:(j<1.5?.55:.06),sp=j<.5?.16:(j<1.5?-.12:.21);',
+    '     float ph=aB.y+uT*sp;vec2 l=vec2(rx*cos(ph),ry*sin(ph))*R+(vec2(h(s+11.),h(s+12.))-.5)*R*.06;',
+    '     Q=uOrb.xy+vec2(cos(tl)*l.x-sin(tl)*l.y,sin(tl)*l.x+cos(tl)*l.y);float fr=sin(ph);',
+    '     float m=smoothstep(R*1.06,R*1.16,length(Q-uOrb.xy));m=mix(1.,m,uMask*smoothstep(.85,1.,g));',
+    '     a=mix(a,(.5+.4*fr)*(.7+.3*sin(uT*1.7+s*19.))*m,g);sz=mix(sz,(1.8+1.2*h(s+5.))*(1.+.3*fr),g);}',
+    '    else{Q=uOrb.xy+R*.9*sqrt(aB.z)*vec2(cos(aB.y),sin(aB.y));a*=1.-smoothstep(.62,1.,g);sz=mix(sz,1.4,g);}',
+    '    vec2 Mc=P0+vec2((h(s+3.)-.5)*110.,-(90.+150.*h(s+4.)));vec2 B=mix(mix(P0,Mc,g),mix(Mc,Q,g),g);',
+    '    float sw=sin(g*3.14159)*(.6+.7*h(s+5.))*(h(s+6.)<.5?-1.:1.);vec2 rl=B-uOrb.xy;float cs=cos(sw),sn=sin(sw);',
+    '    P=uOrb.xy+vec2(cs*rl.x-sn*rl.y,sn*rl.x+cs*rl.y);col=mix(col,vec3(1.,.9,.72),g*.4);}',
+    '  }else if(sub<1.5){int i=int(aB.x);vec4 Bq=uB[0];for(int k=1;k<4;k++){if(k==i)Bq=uB[k];}float age=Bq.z;',   // THE STRIKE: white-hot sparks + a ground ring
+    '   if(age>=0.&&age<2.2){if(aB.z>=0.){vec2 dv=vec2(cos(aB.y),sin(aB.y)*.5-.42);float v=(70.+170.*aB.z)*Bq.w;',
+    '    P=Bq.xy+dv*v*(1.-exp(-age*3.4))/3.4+vec2(0.,70.*Bq.w*age*age);a=exp(-age*2.4)*(1.1+.6*h(s+2.));',
+    '    sz=(1.5+1.5*h(s+3.))*(1.+1.2*exp(-age*7.))*(.6+.4*Bq.w);col=mix(vec3(1.,.97,.9),WARM(h(s+4.)),smoothstep(0.,.45,age));}',
+    '   else{float r=age*170.*Bq.w;P=Bq.xy+vec2(cos(aB.y),sin(aB.y)*.32)*r;a=pow(max(1.-age/1.05,0.),2.)*.85;sz=1.7;col=vec3(1.,.88,.66);}}',
+    '  }else if(sub<2.5){P=uBd.xy;a=uBd.z*(1.2+.25*sin(uT*9.));sz=uBd.w*(1.+.12*sin(uT*5.));col=vec3(1.,.96,.88);}',   // THE BEAD: white-hot on the orb, then it falls
+    '  else{P=uBd.xy;a=uBd.z*.5;sz=uBd.w*2.8;col=vec3(1.,.78,.5);gw=1.;}',
     ' }',
     ' float coc=abs(1./w-1./uFoc)*uFoc*2.2;vSh=1./(1.+coc*5.);',
     ' gl_PointSize=sz*uDpr*(uFoc/w)*(1.+coc*2.6)*2.6;',
@@ -192,6 +216,12 @@
     var NSN = touch ? 1700 : 2000;
     for (i = 0; i < NSN; i++) { A.push(i / NSN, i % 2, (h1(i + 3000) - 0.5) * 2 * (h1(i + 3100) < 0.25 ? 2.2 : 0.6), 6); B.push(0, 0, 0, i + 4000); }
     A.push(0, 0, 0, 7); B.push(0, 0, 0, 1); A.push(1, 0, 0, 7); B.push(0, 0, 0, 2);                             // the first light + its glow
+    if (o.film) {                                                                 // 1212h: the film lamps (the gather, four strikes, the bead)
+      for (i = 0; i < (touch ? 900 : 1300); i++) { var rb2 = h1(i + 7000) < 0.27; A.push(h1(i + 7100), M.pow(h1(i + 7200), 0.8), 0, 8); B.push(h1(i + 7300), h1(i + 7400) * 6.2832, rb2 ? -(M.floor(h1(i + 7500) * 3) + 1) : h1(i + 7600), i + 7700); }
+      for (i = 0; i < 4; i++) { for (q = 0; q < 64; q++) { A.push(0, 0, 1, 8); B.push(i, h1(i * 97 + q + 8000) * 6.2832, h1(i * 89 + q + 8100), i * 131 + q + 8200); }
+        for (q = 0; q < 48; q++) { A.push(0, 0, 1, 8); B.push(i, q / 48 * 6.2832, -1, i * 71 + q + 8600); } }
+      A.push(0, 0, 3, 8); B.push(0, 0, 0, 9001); A.push(0, 0, 2, 8); B.push(0, 0, 0, 9002);
+    }
     var COUNT = A.length / 4;
 
     function sh(t, s) { var x = gl.createShader(t); gl.shaderSource(x, s); gl.compileShader(x); if (!gl.getShaderParameter(x, gl.COMPILE_STATUS)) { console.warn('dotfilm', gl.getShaderInfoLog(x)); return null; } return x; }
@@ -208,7 +238,7 @@
       if (!gl.getProgramParameter(p, gl.LINK_STATUS)) return; lp = p; lq = buf([0, 0, 1, 0, 0, 1, 0, 1, 1, 0, 1, 1]); lQ = gl.getAttribLocation(p, 'aQ');
       ['uCv', 'uFH', 'uL', 'uLC'].forEach(function (k) { LU[k] = gl.getUniformLocation(p, k); }); })();
     gl.useProgram(pr);
-    var U = {}; ['uVP', 'uT', 'uDpr', 'uMask', 'uFoc', 'uRing', 'uSeam', 'uCv', 'uStar', 'uFr', 'uOrb', 'uSn', 'uTw', 'uTs', 'uPts'].forEach(function (k) { U[k] = gl.getUniformLocation(pr, k); });
+    var U = {}; ['uVP', 'uT', 'uDpr', 'uMask', 'uFoc', 'uRing', 'uSeam', 'uCv', 'uStar', 'uFr', 'uOrb', 'uSn', 'uTw', 'uTs', 'uPts', 'uFilm', 'uB', 'uBd', 'uG'].forEach(function (k) { U[k] = gl.getUniformLocation(pr, k); });
     gl.uniform3fv(U.uTw, new Float32Array([].concat.apply([], tw3)));
     gl.uniform1fv(U.uTs, new Float32Array(TS));
     gl.disable(gl.DEPTH_TEST); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); gl.clearColor(0, 0, 0, 0);
@@ -216,7 +246,8 @@
     /* ---- the clock, the camera, the path ---- */
     var t0 = o.t0 || performance.now(), off = o.rest ? 9 : 0, geo = null, orb = [0, 0, 100], dpr = 1, cw = 1, ch = 1;
     var idleLen = 0.14, snT = -1, pathLen = 1, gauges = [], gs = [], fed = 0, mask = o.rest ? 1 : 0;
-    function T(now) { return (((now || performance.now()) - t0) / 1000) + off; }
+    var FILM = !!o.film, TAIL = o.tail || 4.6, stNow = null, FB_ = new Float32Array([0, 0, -1, 1, 0, 0, -1, 1, 0, 0, -1, 1, 0, 0, -1, 1]), FBD = [0, 0, 0, 7], FG = [99, 1.15];
+    function T(now) { if (FILM && stNow != null) return stNow; return (((now || performance.now()) - t0) / 1000) + off; }
     var FOC = 5;
     function cam(t) {                                                       // the country seen from high in the west: the coast low left, Basse high right;
       var k = clamp(t / 3.4, 0, 1), e = k * k * (3 - 2 * k), wide = isWide();  // THE ESTABLISHING SHOT: from high above, the country level,
@@ -252,7 +283,7 @@
     }
     function head(t) {                                                       // the visible length of the snake (0..1 of the path)
       var idle = idleLen + 0.012 * M.sin(t * 1.3);                             // before the swipe: a short tail from the orb toward SCROLL
-      if (snT < 0) return t > 4.6 ? idle * clamp((t - 4.6) / 0.8, 0, 1) : 0;
+      if (snT < 0) return t > TAIL ? idle * clamp((t - TAIL) / 0.8, 0, 1) : 0;
       var k = clamp((t - snT) / 2.3, 0, 1); k = 1 - M.pow(1 - k, 2.2);
       return idle + (1 - idle) * k;
     }
@@ -275,20 +306,22 @@
       gl.uniform2f(LU.uCv, cw, ch); gl.uniform1f(LU.uFH, geo.frameH); gl.uniform4fv(LU.uL, LL); gl.uniform3fv(LU.uLC, LC);
       gl.drawArrays(gl.TRIANGLES, 0, 6); gl.disableVertexAttribArray(lQ);
     }
-    function draw(now) {
+    function draw(now, st) {
       if (!geo) return;
+      if (st != null) stNow = st;
       var t = T(now), hd = head(t), pour = snT < 0 ? 0 : clamp(1 - (t - snT - 2.3) / 1.2, 0, 1);
-      if (!o.rest && t > GATHER + GDUR + 0.9) mask = 1;
+      if (!o.rest && t > (FILM ? FG[0] : GATHER) + GDUR + 0.9) mask = 1;
       gl.clear(gl.COLOR_BUFFER_BIT);
       var VP = cam(t);
-      if (lp && t < GATHER + 1.1) lights(t, VP);
+      if (lp && !FILM && t < GATHER + 1.1) lights(t, VP);
       points();
       gl.uniformMatrix4fv(U.uVP, false, VP);
       gl.uniform1f(U.uT, t); gl.uniform1f(U.uDpr, dpr); gl.uniform1f(U.uMask, mask); gl.uniform1f(U.uFoc, FOC); gl.uniform1f(U.uSeam, geo.heroH); gl.uniform1f(U.uRing, isWide() ? 1 : 0);
       gl.uniform2f(U.uStar, geo.heroW * (isWide() ? 0.5 : 0.7), geo.frameH * 0.1);
       gl.uniform2f(U.uCv, cw, ch); gl.uniform4f(U.uFr, 0, 0, geo.heroW, geo.frameH);
       gl.uniform4f(U.uOrb, orb[0], orb[1], orb[2], 0);
-      gl.uniform4f(U.uSn, hd, M.max(0, t - 4.6), clamp((t - 4.5) / 0.6, 0, 1), snT < 0 ? -1 : M.max(0.35, pour));
+      gl.uniform4f(U.uSn, hd, M.max(0, t - TAIL), clamp((t - TAIL + 0.1) / 0.6, 0, 1), snT < 0 ? -1 : M.max(0.35, pour));
+      gl.uniform1f(U.uFilm, FILM ? 1 : 0); gl.uniform4fv(U.uB, FB_); gl.uniform4f(U.uBd, FBD[0], FBD[1], FBD[2], FBD[3]); gl.uniform2f(U.uG, FG[0], FG[1]);
       gl.drawArrays(gl.POINTS, 0, COUNT);
       for (var i = fed; i < gs.length; i++) { if (snT >= 0 && hd >= gs[i]) { if (gauges[i].el) gauges[i].el.classList.add('bx-on'); fed = i + 1; } else break; }
     }
@@ -304,7 +337,9 @@
     return {
       layout: layout, draw: draw, T: T,
       orb: function (cx, cy, R) { orb[0] = cx; orb[1] = cy; orb[2] = R; },
-      snake: function () { if (snT < 0) { snT = M.max(T(), 4.4); W.__dfSnake = snT; } },
+      snake: function () { if (snT < 0) { snT = M.max(T(), TAIL - 0.2); W.__dfSnake = snT; } },
+      film: function (f) { if (f.b) for (var k = 0; k < 4; k++) { var b = f.b[k]; if (b) { FB_[k * 4] = b[0]; FB_[k * 4 + 1] = b[1]; FB_[k * 4 + 2] = b[2]; FB_[k * 4 + 3] = b[3]; } else FB_[k * 4 + 2] = -1; }
+        if (f.bd) FBD = f.bd; if (f.g) FG = f.g; },
       towns: function () { return geo ? project(T()) : []; },
       state: function () { return { t: T(), head: head(T()), snake: snT, fed: fed, count: COUNT, dpr: dpr, w: cv.width, h: cv.height }; }
     };
