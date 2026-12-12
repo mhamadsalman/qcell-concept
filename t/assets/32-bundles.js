@@ -119,7 +119,7 @@
 
     // the lamps switch on the first time the cards are in sight (and at once under reduced motion / #still)
     if (QC.reduced || QC.still) light();
-    else QC.inview(list, function (v) { if (v && !seen) { seen = true; light(); } }, '0px 0px -18% 0px');
+    else QC.inview(list, function (v) { if (v && !seen) { seen = true; if (d.documentElement.classList.contains('df-snake')) W.setTimeout(light, 2600); else light(); } }, '0px 0px -18% 0px');   // 1212g: the snake lights each card as its head passes (22-dotfilm.js); this is the net
 
     // the site tells you what to do (Afford): the family row shows once that it is a switch
     if (W.Afford && W.Afford.tap && !QC.still) W.Afford.tap(tabs, { id: 'bx-fams', ghost: false, gap: 180, watch: row });

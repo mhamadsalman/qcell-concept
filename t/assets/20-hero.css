@@ -129,3 +129,18 @@
 @media not ((min-width:760px) and (min-aspect-ratio:4/5)){.hfr .hseq-poster,.hfr .hseq-vid{bottom:auto;height:auto;min-height:100%;aspect-ratio:1080/2340}}
 /* desk: the film keeps the full screen height it was framed for (1211a/1212f: 100vh), the 88svh hero lets only its foot go under the seam */
 @media (min-width:760px) and (min-aspect-ratio:4/5){.hfr .hseq-poster,.hfr .hseq-vid{bottom:auto;height:100vh;height:100svh}}
+
+/* ===== 1212g THE DOT FILM (22-dotfilm.js): one canvas from the hero top to the third plan card, light over the page (alpha-0 lamps add).
+   The words wait for the film: the eyebrow (who) at 0.6 s, the title, lead and the button with the orb (.hfr-on at 5.55 s). ===== */
+#top .df-cv{position:absolute;left:0;top:0;width:100%;height:100%;z-index:2;pointer-events:none;display:block}
+#top.hdf{z-index:2}   /* #top isolates: its canvas reaches into the plan cards only if the hero's own layer sits over #bundles (pointer-events stay on the cards) */
+.hdf:not(.hfr-on):not(.hfr-rest) .hero-w5{animation:none;opacity:0}
+.hdf.hfr-on .hero-w5{animation-delay:.95s}
+.hdf:not(.hfr-on):not(.hfr-rest) .hero-scrim{opacity:0}
+.hdf.hdf-who:not(.hfr-on):not(.hfr-rest) .hero-w1{animation:hero-in .9s cubic-bezier(.16,1,.3,1) .05s both;opacity:1}
+.hdf .hseq-names{z-index:1}
+.hfr-still .df-cv{display:block}
+@media (prefers-reduced-motion:reduce){#top .df-cv{display:none}}
+
+/* 1212g the seam: the plan cards' top starts as the hero's own night (the warm corner light of .t-night read as a brown band under the film) */
+#top.hdf+#bundles::before{content:"";position:absolute;left:0;right:0;top:0;height:220px;background:linear-gradient(180deg,#021A2D 0,#021A2D 60px,rgba(2,26,45,0) 100%);pointer-events:none;z-index:0}
