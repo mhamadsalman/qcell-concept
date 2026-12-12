@@ -1,577 +1,681 @@
-/* 20-hero.js - 1211c: the hero is THE FILM (film() below: the orb on the mast, an H.264 video); everything else here is the fallback.
-   THE ORB: QCell's logo (a sphere of dots on latitude rings) alive.
-   1. window.QOrb.mount(el, opts)  a small live orb for the header logo and the footer (Canvas 2D, 30 fps, only while on screen).
-        opts: dots (about how many dots are drawn; default 400) · speed (turns; 1 = brisk, .35 = calm) · glow 0..1 (a painted
-        core glow behind the dots: no per-frame cost) · rings (bool: signal rings) · interactive (bool: follows the pointer) ·
-        mini (bool: the logo itself - front dots only, flat, crisp) · color (css colour, default #FA8D25).
-        Returns { destroy() } or null.
-   2. The hero (#top), rebuilt in 1206a as a LIT 3D SCENE: raw WebGL, no library. Beads lit by a white-hot core, depth of field,
-      an outer shell, dust in depth, rays, signal rings, grain. 1209 ONE PAGE: the hero is the normal top of the page (88svh, the 5G
-      section peeks in under it), no pin, no clock, no auto-scroll. The beads light up and settle in ~1 s on load; then scrollY drives
-      the depth (the camera dollies gently into the beads and the orb lags the page). Every bead is one quad in one static buffer;
-      a frame costs the main thread two dozen uniforms and three draw calls. Its own loop: only on screen and tab visible, 60 fps cap,
-      30 fps when still.
-   The copy lives in parts/20-hero.html. */
+/* 20-hero.js - 1212a THE ORB ON THE MAST: the hero film scrubbed by the scroll (OCULO's SeqPlayer, copied below from
+   .claude\skills\render-to-scroll\scripts\seqplayer.js - one addition: api.lo/hi/t, the frame(s) actually drawn) and the loved 1211b orb
+   drawn live on the mast top of every frame (21-orb.js, QOrb.overlay). The copy lives in parts/20-hero.html; the pack path is its ONE
+   constant (window.__hpack). The 1211c film hero is retired from the page (its files stay in img/20-hero/v1211c). */
+/* ===== SeqPlayer 1.0 (Volte Studio) - a rendered film as a scroll-scrubbed FRAME PACK on one canvas =====
+   PACK   pack/<kind>.bin (WebP frames back to back) + <kind>.json {w,h,count,type,frames:[[offset,length],...]},
+          meta.json {bg,...}, poster-<kind>.jpg (frame 0, the stage's CSS background = the first paint).
+   LOAD   byte ranges when the host has them: frame 0, then every 6th frame (the whole film scrubs coarse at once), then
+          the gaps nearest the playhead, 6 requests at a time. A host without ranges = one streamed GET, every frame cut
+          out the moment its bytes land. Compressed Blobs are kept; onProgress(0-1) feeds the load line.
+   DECODE a window around the playhead (travel side first) decoded on demand - in a Worker (createImageBitmap), else on
+          the main thread, else <img>.decode() - into an LRU of bitmaps (cap 16 desktop / 10 phone), closed on eviction.
+   DRAW   cover-fit crop on a DPR-aware canvas (cap 2, never more pixels than the frame holds); while moving the two
+          neighbours are blended, at rest it settles on one whole frame; a frame not ready = the nearest decoded ones.
+          Never blocks, never blank. overlay(ctx, api) draws on top in the same pass (api.map: frame 0-1 -> canvas px). */
+var SeqPlayer = (function () {
+  'use strict';
+  var WSRC = 'onmessage=function(e){var d=e.data;try{createImageBitmap(d.b).then(function(m){postMessage({i:d.i,g:d.g,m:m},[m])},function(x){postMessage({i:d.i,g:d.g,x:String(x)})})}catch(x){postMessage({i:d.i,g:d.g,x:String(x)})}}';
+  function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
+  function create(o) {
+    var canvas = o.canvas, ctx = canvas.getContext('2d');
+    var base = o.base || 'pack/', KEY = o.keyEvery || 6, LIM = o.parallel || 6;
+    var api = { head: 0, dir: 1, px: 1, lo: -1, hi: -1, t: 0 };   /* lo/hi/t: the frame(s) on screen after the last draw (QCell 1212a: the orb rides them) */
+    var CAP = 16, AHEAD = 10, BACK = 3, MAXP = 3;
+    var kind = '', gen = 0, ctl = null, N = 0, FR = [], TYPE = 'image/webp', FW = 16, FH = 9;
+    var blobs = [], bad = [], got = 0, total = 1, complete = false, only = null;
+    var bm = new Map(), pend = new Map(), seen = new Map(), clock = 0;
+    var worker = null, wState = 0;
+    var lastSig = '', ovWas = false, first = false, drawLo = -1, drawHi = -1, winA = 0, winB = 0;
+    var cssW = 0, cssH = 0, dpr = 1, over = o.overscan || 1, panX = 0, panY = 0, sx = 0, sy = 0, sw = 1, sh = 1;
+    function emit(n, v) { var f = o['on' + n]; if (f) { try { f(v, api); } catch (e) { console.error(e); } } }
+    function aborted(e) { return e && e.name === 'AbortError'; }
+
+    /* ---------- load ---------- */
+    function json(u) { return fetch(u).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }); }
+    function rangeGet(url, a, b, sig) { return fetch(url, { headers: { Range: 'bytes=' + a + '-' + b }, signal: sig }); }
+    function retry(url, a, b, sig, n) {
+      return rangeGet(url, a, b, sig).catch(function (e) {
+        if (n <= 0 || aborted(e)) throw e;
+        return new Promise(function (ok) { setTimeout(ok, 900); }).then(function () { return retry(url, a, b, sig, n - 1); });
+      });
+    }
+    function cancel(r) { try { if (r && r.body && r.body.cancel) r.body.cancel(); } catch (e) {} }
+    api.setKind = function (kd, tune, probe) {
+      if (kd === kind) return;
+      kind = kd; var g = ++gen;
+      if (ctl) { try { ctl.abort(); } catch (e) {} }
+      ctl = window.AbortController ? new AbortController() : null;
+      bm.forEach(function (m) { if (m.close) m.close(); });
+      bm = new Map(); pend = new Map(); seen = new Map(); api.lo = api.hi = -1; api.t = 0;
+      blobs = []; bad = []; got = 0; total = 1; complete = false; N = 0; FR = []; lastSig = ''; drawLo = drawHi = -1;
+      if (tune) { CAP = tune.cap || CAP; AHEAD = tune.ahead || AHEAD; BACK = tune.back || BACK; MAXP = tune.pending || MAXP; }
+      only = o.only || null;
+      var ip = (o.index && o.index[kd]) || json(base + kd + '.json');
+      ip.then(function (j) { if (g === gen) start(j, g, probe); }, function (e) { if (g === gen) emit('Error', e); });
+    };
+    function start(j, g, probe) {
+      N = j.count || j.frames.length; FR = j.frames; TYPE = j.type || 'image/webp'; FW = j.w; FH = j.h;
+      blobs = new Array(N); bad = new Array(N); for (var i = 0; i < N; i++) { blobs[i] = null; bad[i] = 0; }
+      total = 0; FR.forEach(function (f) { total += f[1]; });
+      if (only === 'last') only = N - 1;
+      layout(); emit('Index', j);
+      var url = new URL(base + kind + '.bin', location.href).href, sig = ctl ? ctl.signal : undefined;
+      var fi = only != null ? only : 0, f0 = FR[fi];
+      (probe || rangeGet(url, f0[0], f0[0] + f0[1] - 1, sig)).then(function (r) {
+        if (g !== gen) { cancel(r); return; }
+        if (r.status === 206) return r.arrayBuffer().then(function (b) {
+          if (g !== gen) return;
+          if (b.byteLength !== f0[1]) throw new Error('range length');
+          put(fi, new Uint8Array(b), 0);
+          if (only != null) return done(g);
+          ranges(url, sig, g);
+        });
+        if (r.status === 404 || r.status === 403) { cancel(r); return files(g); }   /* a host that cannot serve .bin: the frames as files */
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        return stream(r, g);
+      }).catch(function (e) { if (g === gen && !aborted(e)) { emit('Error', e); full(url, sig, g, 2); } });
+    }
+    function full(url, sig, g, n) {
+      fetch(url, { signal: sig }).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return stream(r, g); })
+        .catch(function (e) { if (g === gen && n > 0 && !aborted(e)) setTimeout(function () { full(url, sig, g, n - 1); }, 1500); });
+    }
+    function put(i, u8, off, len) {
+      if (blobs[i]) return;
+      blobs[i] = new Blob([u8.subarray(off, off + (len || FR[i][1]))], { type: TYPE });
+      got += FR[i][1]; emit('Progress', Math.min(1, got / total)); emit('Wake');
+    }
+    /* the same pack as one file per frame: pack/<kind>/000.webp ... (hosts that serve no .bin) - same order: every 6th, then nearest gaps */
+    function files(g) {
+      var keys = [], rest = [], active = 0, i;
+      for (i = 0; i < N; i++) { if (blobs[i]) continue; if (i % KEY === 0 || i === N - 1) keys.push(i); else rest.push(i); }
+      if (only != null) { keys = blobs[only] ? [] : [only]; rest = []; }
+      function pick() {
+        var b = 0, bd = 1e9;
+        for (var q = 0; q < rest.length; q++) { var dd = Math.abs(rest[q] - api.head) + ((rest[q] - api.head) * api.dir < 0 ? KEY : 0); if (dd < bd) { bd = dd; b = q; } }
+        return rest.splice(b, 1)[0];
+      }
+      function pump() {
+        while (g === gen && active < LIM && (keys.length || rest.length)) (function (k) {
+          active++;
+          var u = base + kind + '/' + ('00' + k).slice(-3) + '.' + (TYPE.split('/')[1] || 'webp'), n = 2;
+          (function go() {
+            return fetch(u, { signal: ctl ? ctl.signal : undefined }).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.arrayBuffer(); })
+              .catch(function (e) { if (n-- > 0 && !aborted(e)) return new Promise(function (ok) { setTimeout(ok, 900); }).then(go); throw e; });
+          })().then(function (b) { if (g === gen) { var a8 = new Uint8Array(b); put(k, a8, 0, a8.length); } }, function () {})
+            .then(function () { active--; if (g !== gen) return; if (keys.length || rest.length) pump(); else if (!active) done(g); });
+        })(keys.length ? keys.shift() : pick());
+      }
+      pump();
+    }
+    function done(g) {
+      if (g !== gen) return;
+      complete = true; emit('Progress', 1); emit('Loaded');
+    }
+    function ranges(url, sig, g) {
+      var keys = [], runs = [], i, a = -1, active = 0, failed = 0;
+      for (i = KEY; i < N; i += KEY) keys.push([i, i]);
+      if ((N - 1) % KEY) keys.push([N - 1, N - 1]);
+      function isKey(k) { return k % KEY === 0 || k === N - 1; }
+      for (i = 0; i < N; i++) {
+        var gap = !isKey(i) && !blobs[i];
+        var contig = a >= 0 && FR[i][0] === FR[i - 1][0] + FR[i - 1][1] && i - a < 12;
+        if (gap && (a < 0 || !contig)) { if (a >= 0) runs.push([a, i - 1]); a = i; }
+        else if (!gap && a >= 0) { runs.push([a, i - 1]); a = -1; }
+      }
+      if (a >= 0) runs.push([a, N - 1]);
+      function pickRun() {           /* the gap nearest the playhead, the travel side first */
+        var b = 0, bd = 1e9;
+        for (var q = 0; q < runs.length; q++) {
+          var m = (runs[q][0] + runs[q][1]) / 2, dd = Math.abs(m - api.head) + ((m - api.head) * api.dir < 0 ? KEY : 0);
+          if (dd < bd) { bd = dd; b = q; }
+        }
+        return runs.splice(b, 1)[0];
+      }
+      function pump() {
+        while (g === gen && active < LIM && (keys.length || runs.length)) (function (job) {
+          active++;
+          var s = FR[job[0]][0], e = FR[job[1]][0] + FR[job[1]][1] - 1;
+          retry(url, s, e, sig, 2).then(function (r) {
+            if (r.status !== 206) { cancel(r); throw new Error('no range'); }
+            return r.arrayBuffer();
+          }).then(function (b) {
+            if (g !== gen) return;
+            var u = new Uint8Array(b);
+            if (u.length < e - s + 1) throw new Error('short range');
+            for (var k = job[0]; k <= job[1]; k++) put(k, u, FR[k][0] - s);
+          }).catch(function (err) { if (!aborted(err)) failed++; }).then(function () {
+            active--;
+            if (g !== gen) return;
+            if (keys.length || runs.length) pump();
+            else if (!active) { if (failed || blobs.some(function (x) { return !x; })) full(url, sig, g, 2); else done(g); }
+          });
+        })(keys.length ? keys.shift() : pickRun());
+      }
+      pump();
+    }
+    function stream(r, g) {
+      var order = FR.map(function (f, i) { return i; }).sort(function (x, y) { return FR[x][0] - FR[y][0]; });
+      var end = 0; FR.forEach(function (f) { end = Math.max(end, f[0] + f[1]); });
+      if (!r.body || !r.body.getReader) return r.arrayBuffer().then(function (b) {
+        if (g !== gen) return;
+        var u = new Uint8Array(b);
+        order.forEach(function (i) { if (FR[i][0] + FR[i][1] <= u.length) put(i, u, FR[i][0]); });
+        done(g);
+      });
+      var rd = r.body.getReader(), buf = new Uint8Array(end), pos = 0, q = 0;
+      function pump() {
+        return rd.read().then(function (res) {
+          if (g !== gen) { try { rd.cancel(); } catch (e) {} return; }
+          if (res.value) {
+            var v = res.value, n = Math.min(v.length, end - pos);
+            if (n > 0) buf.set(n < v.length ? v.subarray(0, n) : v, pos);
+            pos += v.length;
+            while (q < order.length && FR[order[q]][0] + FR[order[q]][1] <= pos) { var i = order[q++]; if (!blobs[i]) put(i, buf, FR[i][0]); }
+            emit('Progress', Math.min(1, Math.max(got, pos) / total));
+          }
+          if (res.done) { buf = null; done(g); return; }
+          return pump();
+        });
+      }
+      return pump();
+    }
+
+    /* ---------- decode ---------- */
+    function mkWorker() {
+      if (worker || wState < 0) return;
+      if (o.worker === false || !window.Worker || !window.createImageBitmap || !window.URL || !URL.createObjectURL) { wState = -1; return; }
+      try {
+        worker = new Worker(URL.createObjectURL(new Blob([WSRC], { type: 'text/javascript' })));
+        worker.onmessage = function (e) {
+          var d = e.data;
+          if (d.m) { wState = 1; landed(d.i, d.g, d.m); }
+          else if (wState < 1) killWorker();
+          else if (d.g === gen) { pend.delete(d.i); viaMain(d.i, d.g); }
+        };
+        worker.onerror = function (ev) { if (ev && ev.preventDefault) ev.preventDefault(); killWorker(); };
+      } catch (e) { wState = -1; worker = null; }
+    }
+    function killWorker() {
+      wState = -1;
+      if (worker) { try { worker.terminate(); } catch (e) {} }
+      worker = null;
+      var redo = [];
+      pend.forEach(function (how, i) { if (how === 'w') redo.push(i); });
+      redo.forEach(function (i) { pend.delete(i); decode(i); });
+    }
+    function decode(i) {
+      if (i < 0 || i >= N || bm.has(i) || pend.has(i) || !blobs[i] || bad[i] > 1) return;
+      mkWorker();
+      if (worker && wState >= 0) { pend.set(i, 'w'); worker.postMessage({ i: i, g: gen, b: blobs[i] }); }
+      else viaMain(i, gen);
+    }
+    function viaMain(i, g) {
+      var b = blobs[i];
+      if (!b) return;
+      pend.set(i, 'm');
+      function img() {
+        var im = new Image(), u = URL.createObjectURL(b);
+        im.src = u;
+        (im.decode ? im.decode() : new Promise(function (ok, no) { im.onload = ok; im.onerror = no; })).then(
+          function () { URL.revokeObjectURL(u); landed(i, g, im); },
+          function () { URL.revokeObjectURL(u); landed(i, g, null); });
+      }
+      if (window.createImageBitmap) createImageBitmap(b).then(function (m) { landed(i, g, m); }, img); else img();
+    }
+    function landed(i, g, m) {
+      if (g !== gen) { if (m && m.close) m.close(); return; }
+      pend.delete(i);
+      if (!m) { bad[i]++; return; }
+      if (bm.has(i)) { if (m.close) m.close(); return; }
+      var mw = m.width || m.naturalWidth, mh = m.height || m.naturalHeight;
+      if (mw && mh && (mw !== FW || mh !== FH)) { FW = mw; FH = mh; layout(); }
+      bm.set(i, m); seen.set(i, ++clock); evict();
+      if (o.onDecoded) { try { o.onDecoded(i, m, api); } catch (e) { console.error(e); } }
+      emit('Wake');
+    }
+    function evict() {
+      while (bm.size > CAP) {
+        var w = -1, wt = Infinity;
+        bm.forEach(function (m, i) {
+          if (i === drawLo || i === drawHi) return;
+          var t = (seen.get(i) || 0) + (i >= winA && i <= winB ? 1e12 : 0);
+          if (t < wt) { wt = t; w = i; }
+        });
+        if (w < 0) return;
+        var m = bm.get(w); bm.delete(w); seen.delete(w); if (m.close) m.close();
+      }
+    }
+    function want(i) { if (pend.size < MAXP) decode(i); }
+    function nearAvail(i, s) {
+      for (var a = i; a >= 0 && a < N; a += s) if (blobs[a]) return a;
+      for (a = i - s; a >= 0 && a < N; a -= s) if (blobs[a]) return a;
+      return -1;
+    }
+    /* call every frame with the playhead (float frame) and the travel direction */
+    api.tick = function (f, dir) {
+      if (!N) return;
+      api.head = f; api.dir = dir >= 0 ? 1 : -1;
+      var i0 = clamp(Math.floor(f), 0, N - 1), i1 = Math.min(N - 1, i0 + 1);
+      winA = Math.max(0, dir >= 0 ? i0 - BACK : i0 - AHEAD); winB = Math.min(N - 1, dir >= 0 ? i1 + AHEAD : i1 + BACK);
+      if (pend.size >= MAXP) return;
+      want(i0); want(i1);
+      if (!blobs[i0]) want(nearAvail(i0, -1));
+      if (!blobs[i1]) want(nearAvail(i1, 1));
+      for (var d = 1; d <= AHEAD && pend.size < MAXP; d++) {
+        want(dir >= 0 ? i1 + d : i0 - d);
+        if (d <= BACK) want(dir >= 0 ? i0 - d : i1 + d);
+      }
+    };
+    api.prefetch = function (i) { if (pend.size < MAXP + 1) decode(i); };
+
+    /* ---------- draw ---------- */
+    api.draw = function (f, blend, overlay) {
+      if (!N || !bm.size) return false;
+      f = clamp(f, 0, N - 1);
+      var i = Math.floor(f), lo = -1, hi = -1, a, t = 0;
+      for (a = i; a >= 0; a--) if (bm.has(a)) { lo = a; break; }
+      for (a = i + 1; a < N; a++) if (bm.has(a)) { hi = a; break; }
+      if (lo < 0) { lo = hi; hi = -1; }
+      else if (hi >= 0) {
+        t = (f - lo) / (hi - lo);
+        var r = t < 0.5 ? 0 : 1; t = r + (t - r) * clamp(blend, 0, 1);
+        if (t < 0.003) hi = -1; else if (t > 0.997) { lo = hi; hi = -1; t = 0; }
+      }
+      drawLo = lo; drawHi = hi; seen.set(lo, ++clock); if (hi >= 0) seen.set(hi, ++clock);
+      api.lo = lo; api.hi = hi; api.t = hi >= 0 ? t : 0;
+      var sig = lo + ',' + hi + ',' + Math.round(t * 400) + ',' + sx.toFixed(1) + ',' + sy.toFixed(1) + ',' + canvas.width + 'x' + canvas.height;
+      if (sig === lastSig && !overlay && !ovWas) return false;
+      lastSig = sig; ovWas = !!overlay;
+      var W = canvas.width, H = canvas.height;
+      ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
+      ctx.drawImage(bm.get(lo), sx, sy, sw, sh, 0, 0, W, H);
+      if (hi >= 0) { ctx.globalAlpha = t; ctx.drawImage(bm.get(hi), sx, sy, sw, sh, 0, 0, W, H); ctx.globalAlpha = 1; }
+      if (overlay) overlay(ctx, api);
+      if (!first) { first = true; emit('First'); }
+      return true;
+    };
+    api.resize = function (w, h, maxDpr) { cssW = w; cssH = h; dpr = Math.min(window.devicePixelRatio || 1, maxDpr || 2); layout(); };
+    function layout() {
+      if (!cssW || !cssH || !FW || !FH) return;
+      var dw = cssW * dpr, dh = cssH * dpr, s = Math.max(dw / FW, dh / FH) * over, k = s > 1 ? 1 / s : 1;
+      var bw = Math.max(1, Math.round(dw * k)), bh = Math.max(1, Math.round(dh * k));
+      if (canvas.width !== bw || canvas.height !== bh) { canvas.width = bw; canvas.height = bh; lastSig = ''; }
+      sw = dw / s; sh = dh / s; crop();
+      api.px = bw / cssW;
+    }
+    function crop() { sx = (FW - sw) * (0.5 + 0.5 * panX); sy = (FH - sh) * (0.5 + 0.5 * panY); }
+    api.pan = function (x, y) { panX = clamp(x, -1, 1); panY = clamp(y, -1, 1); crop(); };
+    api.map = function (nx, ny) { return [(nx * FW - sx) * canvas.width / sw, (ny * FH - sy) * canvas.height / sh]; };
+    api.count = function () { return N; };
+    api.has = function (i) { return !!blobs[i]; };
+    api.decoded = function (i) { return bm.has(i); };
+    api.busy = function () { return pend.size; };
+    api.analyze = function (i, mode) {       /* where the gold is in frame i: {x,y,rx,ry} in frame units (0-1) */
+      var m = bm.get(i); if (!m) return null;
+      var w = 120, h = Math.max(1, Math.round(w * FH / FW)), c = document.createElement('canvas'); c.width = w; c.height = h;
+      var x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(m, 0, 0, w, h);
+      var d = x.getImageData(0, 0, w, h).data, s0 = 0, s1 = 0, s2 = 0, s3 = 0, s4 = 0;
+      for (var yy = 0; yy < h; yy++) for (var xx = 0; xx < w; xx++) {
+        var p = (yy * w + xx) * 4, R = d[p] / 255, G = d[p + 1] / 255, B = d[p + 2] / 255, L = 0.299 * R + 0.587 * G + 0.114 * B, sat = R - B;
+        var wt = mode === 'glow' ? Math.max(0, sat - 0.25) * Math.max(0, L - 0.5) : Math.max(0, sat - 0.12);
+        if (wt <= 0) continue;
+        var nx = (xx + 0.5) / w, ny = (yy + 0.5) / h;
+        s0 += wt; s1 += wt * nx; s2 += wt * ny; s3 += wt * nx * nx; s4 += wt * ny * ny;
+      }
+      if (s0 < 1e-3) return null;
+      var cx = s1 / s0, cy = s2 / s0;
+      return { x: cx, y: cy, rx: Math.sqrt(Math.max(1e-6, s3 / s0 - cx * cx)), ry: Math.sqrt(Math.max(1e-6, s4 / s0 - cy * cy)), n: s0 };
+    };
+    api.stats = function () {
+      var n = 0; blobs.forEach(function (b) { if (b) n++; });
+      return { kind: kind, frames: N, have: n, decoded: bm.size, pending: pend.size, worker: wState, loaded: complete, bytes: got, w: FW, h: FH, canvas: canvas.width + 'x' + canvas.height };
+    };
+    return api;
+  }
+  return { create: create, version: '1.0' };
+})();
+
+/* ================= THE HERO (1212a): the orb on the mast, a Cycles film scrubbed by the scroll + the 1211b orb drawn live on it =================
+   The stage sticks for the section (phone ~2.5 screens, a short pinned hold at the end) and the page scrolls natively under the finger:
+   ONE smoothed value p (OCULO's lerp .08 at 60 fps) drives the film frame, the orb, the words and the hand-off. Every tick:
+   1. the plate canvas draws the film frame(s) for p (SeqPlayer: two neighbours blended while moving, one whole frame at rest);
+   2. the orb canvas (21-orb.js: lamps cover, glow adds) draws the orb at THAT frame's orbtrack.json entry, interpolated by the same blend
+      factor and mapped through the same cover-fit - so the orb sits on the mast top of the frame actually on screen, never sliding;
+   3. the words: the 1211b first screen, leaving softly once the pull-back starts; at the end the stage melts into #bundles' night.
+   The pack path is ONE constant in parts/20-hero.html (window.__hpack, read here). Reduced motion / save-data / 2g: the poster (frame 0)
+   + the still orb, the pack is never fetched. ?heroP=0.5 (or window.__heroP) holds p for screenshots. */
 (function (W) {
   'use strict';
   var d = document, M = Math, QC = W.QC;
   if (!QC) return;
-  var TAU = M.PI * 2, clamp = QC.clamp, map = QC.map;
-  function smooth(t) { return t * t * (3 - 2 * t); }
-  function rng(s) { var a = s >>> 0; return function () { a = a + 0x6D2B79F5 | 0; var t = M.imul(a ^ a >>> 15, 1 | a); t = t + M.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+  var clamp = QC.clamp;
+  function sm(x) { return x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x); }
+  function ss(a, b, x) { return sm((x - a) / (b - a)); }
 
-  /* the logo's grid: latitude rings, the same angle between rings and between dots on a ring (the logo: 15 degrees, 11 rings x 24).
-     thin 1: towards each pole the rings carry a half, then a quarter of the dots, so the poles never clot (2: only the last ring, a half).
-     Returns [lat, lon, lat, lon ...]. */
-  function grid(rings, seg, thin) {
-    var out = [], st = M.PI / (rings + 1), h = (rings - 1) / 2;
-    for (var k = -h; k <= h; k++) {
-      var a = M.abs(k), n = !thin ? seg : thin === 2 ? (a > h - 1 ? seg / 2 : seg) : a > h - 2 ? seg / 4 : a > h - 4 ? seg / 2 : seg;
-      for (var j = 0; j < n; j++) out.push(k * st, j * TAU / n);
-    }
-    out.push(M.PI / 2, 0, -M.PI / 2, 0);
-    return out;
-  }
-
-  /* ================= QOrb.mount: the small orb (header logo, footer) ================= */
-  function mount(el, o) {
-    if (!el) return null;
-    o = o || {};
-    var cv = d.createElement('canvas'), ctx = null;
-    try { ctx = cv.getContext('2d'); } catch (e) { /* */ }
-    if (!ctx) return null;
-    var mini = !!o.mini, want = M.max(40, +o.dots || 400), speed = o.speed == null ? 0.5 : +o.speed, glow = clamp(+o.glow || 0, 0, 1);
-    var rings = !!o.rings, inter = !!o.interactive, color = o.color || '#FA8D25';
-    var n = mini ? want * 2 : want;                             // mini draws the front half only
-    var R = M.max(5, M.round(M.sqrt(n / 2))); if (R % 2 === 0) R -= 1;
-    var G = grid(R, 2 * (R + 1), R > 13 ? 1 : 2), N = G.length / 2, step = M.PI / (R + 1);
-    var cl = new Float32Array(N), sl = new Float32Array(N), lo = new Float32Array(N);
-    for (var i = 0; i < N; i++) { cl[i] = M.cos(G[i * 2]); sl[i] = M.sin(G[i * 2]); lo[i] = G[i * 2 + 1]; }
-    var base = 0.45 * M.sin(step);                               // the logo: the centre dot is .117 R on a 15 degree grid
-    var tilt = mini ? 0 : 0.2, ct = M.cos(tilt), st = M.sin(tilt);
-    cv.className = 'hero-orbcv'; cv.setAttribute('aria-hidden', 'true');
-    cv.style.maxWidth = 'none';                                  // base.css caps a canvas at its parent's width; the header's slot is 8 px wider than the logo
-    if (glow > 0) cv.style.backgroundImage = 'radial-gradient(circle at 50% 50%,rgba(255,150,40,' + (0.5 * glow).toFixed(3) + ') 0,rgba(242,101,41,' + (0.2 * glow).toFixed(3) + ') 28%,rgba(242,101,41,0) 60%)';
-    el.appendChild(cv);
-    var w = 0, h = 0, dpr = 1, ang = 0.0, last = 0, px = 0, py = 0, tx = 0, ty = 0, ringT = 0, dead = false;
-    function size() {
-      var cw = cv.clientWidth || el.clientWidth, ch = cv.clientHeight || el.clientHeight || cw;
-      if (!cw) return;
-      dpr = M.min(W.devicePixelRatio || 1, QC.touch ? 2.25 : 2);   // 1211b: sharp on a 3x phone
-      if (cw * dpr > 760) dpr = 760 / cw;                        // a big calm orb never needs more than this
-      w = M.max(8, M.round(cw * dpr)); h = M.max(8, M.round(ch * dpr));
-      if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
-      last = 0;
-    }
-    function draw(now) {
-      if (dead || !w) return;
-      if (o.gate && last && !o.gate(now)) return;
-      if (last && now - last < 30) return;                       // 30 fps is plenty for a small orb
-      var dt = last ? M.min(0.1, (now - last) / 1000) : 0.033; last = now;
-      ang += dt * speed * 0.42;
-      if (inter) { px += (tx - px) * M.min(1, dt * 4); py += (ty - py) * M.min(1, dt * 4); }
-      var a0 = ang + px * 0.8, tl = tilt + py * 0.4; if (inter) { ct = M.cos(tl); st = M.sin(tl); }
-      var cx = w / 2, cy = h / 2, Rp = M.min(w, h) * (rings ? 0.34 : 0.455), x, y, z, yy, s, r, i;
-      ctx.clearRect(0, 0, w, h);
-      ctx.fillStyle = color;
-      if (!mini) {                                               // the far side first: small, dim, seen through the sphere
-        ctx.globalAlpha = 0.26; ctx.beginPath();
-        for (i = 0; i < N; i++) {
-          x = cl[i] * M.sin(lo[i] + a0); z = cl[i] * M.cos(lo[i] + a0); y = sl[i]; yy = y * ct - z * st; z = y * st + z * ct;
-          if (z >= 0) continue;
-          r = base * 0.24 * Rp; x = cx + x * Rp; y = cy - yy * Rp;
-          ctx.moveTo(x + r, y); ctx.arc(x, y, r, 0, TAU);
-        }
-        ctx.fill();
-      }
-      ctx.globalAlpha = 1; ctx.beginPath();
-      for (i = 0; i < N; i++) {
-        x = cl[i] * M.sin(lo[i] + a0); z = cl[i] * M.cos(lo[i] + a0); y = sl[i]; yy = y * ct - z * st; z = y * st + z * ct;
-        if (z < 0) continue;
-        s = 1 - 0.78 * M.pow(M.sqrt(1 - z * z), 1.12);            // the logo: big where the sphere faces you, tiny at the rim
-        r = M.max(0.35 * dpr, base * s * Rp); x = cx + x * Rp; y = cy - yy * Rp;
-        ctx.moveTo(x + r, y); ctx.arc(x, y, r, 0, TAU);
-      }
-      ctx.fill();
-      if (rings) {
-        ringT += dt; ctx.lineWidth = M.max(1, dpr); ctx.strokeStyle = color;
-        for (i = 0; i < 2; i++) {
-          var k = ((ringT + i * 2.6) % 5.2) / 5.2;
-          ctx.globalAlpha = 0.5 * (1 - k) * M.min(1, k * 8); ctx.beginPath(); ctx.arc(cx, cy, Rp * (1.04 + k * 0.4), 0, TAU); ctx.stroke();
-        }
-        ctx.globalAlpha = 1;
-      }
-    }
-    size();
-    var ro = null, mm = null;
-    if (W.ResizeObserver) { try { ro = new ResizeObserver(size); ro.observe(el); } catch (e) { ro = null; } }
-    if (inter && !QC.touch) { mm = function (e) { tx = e.clientX / (W.innerWidth || 1) - 0.5; ty = e.clientY / (W.innerHeight || 1) - 0.5; }; W.addEventListener('mousemove', mm, { passive: true }); }
-    var lp = QC.loop(el, draw);
-    if (QC.reduced || QC.still) { last = 0; draw(performance.now()); }
-    return {
-      canvas: cv,
-      destroy: function () {
-        dead = true; if (lp && lp.stop) lp.stop(); if (ro) ro.disconnect(); if (mm) W.removeEventListener('mousemove', mm);
-        if (cv.parentNode) cv.parentNode.removeChild(cv);
-      }
-    };
-  }
-  W.QOrb = { mount: mount };
-
-  /* ================= sound: three small warm moments ================= */
+  /* ---- sound: three small warm moments (1211b; the shared engine plays them by name) ---- */
   if (W.QSound && W.QSound.define) {
-    W.QSound.define('hero-dive', function (k, t) {                // soft rising air as the camera goes in
+    W.QSound.define('hero-dive', function (k, t) {
       k.noise(t, 1.5, 'bandpass', 240, 1900, 0.9, 0.15, 0.95, 0);
       k.osc(t, 'sine', 98, 196, 1.3, 0.6, 0.09, 0.8);
     });
-    W.QSound.define('hero-bloom', function (k, t) {               // a warm low bloom and a soft bell as the light takes the screen
+    W.QSound.define('hero-bloom', function (k, t) {
       k.osc(t, 'sine', 73.4, 110, 0.9, 0.25, 0.26, 1.7);
       k.osc(t, 'sine', 146.8, 220, 0.9, 0.3, 0.1, 1.4);
       k.noise(t, 1.1, 'lowpass', 480, 1400, 0.7, 0.09, 0.5, 0);
       k.bell(t + 0.32, 880, 0.2, 2.2, -0.1); k.bell(t + 0.5, 1318.5, 0.11, 2.4, 0.14);
     });
-    W.QSound.define('hero-land', function (k, t) {                // the dots land as the 83: two small glass notes
+    W.QSound.define('hero-land', function (k, t) {
       k.bell(t, 1174.7, 0.16, 1.6, -0.12); k.bell(t + 0.11, 1760, 0.12, 2.0, 0.12);
     });
   }
 
-  /* ================= the hero: a lit 3D scene (raw WebGL, no library) =================
-     One static buffer of quads, three kinds: 0 = the orb's beads (and, after the dive, the same beads as the 83), 1 = dust in depth,
-     2 = a faint outer shell. The vertex shader turns, projects, sizes, focuses (a circle of confusion per bead: near and far go soft
-     and large, the focus plane stays sharp) and assembles; the fragment shader lights each bead (a white-hot heart, an orange body,
-     a small highlight, an added halo). The background pass paints the night, the core's volume light, the rays, the rings, the
-     flash and the grain. No render targets, no post pass: the bloom is the halos and the background light (fill-rate safe on a phone). */
-  var VS = [
-    'attribute vec3 aPos;attribute vec2 aCorner;attribute vec3 aScat;attribute vec3 aMisc;attribute vec4 aTgt;',
-    'uniform mat3 uRot,uRotF,uRot2;uniform vec2 uRes,uC,uPulse;',
-    'uniform float uCam,uFocal,uAsm,uPass,uStreak,uBase,uDive,uForm,uFarA,uFocus,uCoc,uMaxR,uT;',
-    'varying vec2 vUv;varying vec3 vCol;varying float vA,vHalo,vAa,vL,vBlur,vHot;',
-    'void main(){',
-    ' float kind=aMisc.y;vec3 w;float front=0.0,facing=1.0,e=1.0,tin=1.0;',
-    ' vUv=vec2(0.0);vCol=vec3(0.0);vA=0.0;vHalo=0.0;vAa=1.0;vL=0.0;vBlur=0.0;vHot=0.0;',
-    ' if(kind<0.5){',
-    '  float t=clamp(uAsm*1.6-aMisc.x*0.6,0.0,1.0);e=1.0-pow(1.0-t,4.0);tin=smoothstep(0.0,0.3,t);',
-    '  vec3 hm;vec3 sc;',
-    '  if(uForm<0.5){',
-    '   hm=uRot*aPos;sc=vec3(hm.xy*aScat.x+aScat.yz*1.3,hm.z*0.45-1.0-aScat.y);',
-    '   facing=(hm.z*uCam-1.0)/length(vec3(hm.xy,uCam-hm.z));front=step(0.0,facing);',
-    '  }else{',
-    '   hm=uRot*aTgt.xyz;hm.y=mod(hm.y+2.6-uT*(0.045+0.06*fract(aMisc.x*7.0)),5.2)-2.6;hm.x+=sin(uT*0.27+aMisc.x*30.0)*0.05;',   // the lamps drift down
-    '   sc=vec3(hm.xy*(0.35+aScat.x*0.3)+aScat.yz*1.5,0.9+aScat.x*0.4+aScat.y*0.8);front=1.0;',
-    '  }',
-    '  w=mix(sc,hm,e);',
-    '  float sw=(1.0-e)*2.6*(1.0-0.55*uForm);float cs=cos(sw),sn=sin(sw);w.xy=vec2(w.x*cs-w.y*sn,w.x*sn+w.y*cs);',
-    '  if(abs(front-uPass)>0.5){gl_Position=vec4(2.0,2.0,2.0,1.0);return;}',
-    ' }else if(kind<1.5){',
-    '  w=uRotF*aPos;w.y+=sin(uT*0.13+aMisc.x*41.0)*0.06;w.x+=cos(uT*0.09+aMisc.x*23.0)*0.05;',
-    '  if(abs(step(1.05,w.z)-uPass)>0.5){gl_Position=vec4(2.0,2.0,2.0,1.0);return;}',
-    ' }else{',
-    '  w=uRot2*aPos;',
-    '  float fr=step(0.0,(w.z*uCam-2.0)/length(vec3(w.xy,uCam-w.z)));',
-    '  if(abs(fr-uPass)>0.5||uForm>0.5){gl_Position=vec4(2.0,2.0,2.0,1.0);return;}',
-    ' }',
-    ' float depth=uCam-w.z;',
-    ' if(depth<0.05){gl_Position=vec4(2.0,2.0,2.0,1.0);return;}',
-    ' float inv=1.0/depth;float s;float a;float halo;float hot;vec3 col;',
-    ' if(kind<0.5){',
-    '  if(uForm<0.5){',
-    '   float rho=sqrt(max(0.0,1.0-facing*facing));',
-    '   float sF=1.0-0.76*pow(rho,1.12);',                          // the logo: size falls with the distance from the middle
-    '   float sB=mix(0.34,0.92,uDive);',
-    '   s=mix(sB,sF,front);',
-    '   float pu=(exp(-pow((rho-uPulse.x)*5.0,2.0))+exp(-pow((rho-uPulse.y)*5.0,2.0)))*front;',
-    '   s*=1.0+0.2*pu;',
-    '   a=mix(0.62,1.0,front);',
-    '   hot=front*clamp(pow(1.0-rho,1.5)*0.95+0.6*pu,0.0,1.0)+(1.0-front)*0.25*uDive;',   // the core shines through the middle beads
-    '   col=mix(vec3(0.60,0.19,0.03),mix(vec3(0.90,0.33,0.05),vec3(1.0,0.56,0.10),1.0-rho),front);',
-    '   col=mix(col,vec3(1.0,0.62,0.16),uDive*(1.0-front));',
-    '   halo=mix(0.10+0.3*uDive,0.08+0.34*(1.0-rho)+0.45*pu,front);',
-    '  }else{',
-    '   float pu=exp(-pow((aTgt.x-uPulse.x)*2.2,2.0));',
-    '   s=aTgt.w*(1.0+0.22*pu)*(0.9+0.1*sin(uT*1.3+aMisc.x*50.0));a=step(0.01,aTgt.w)*smoothstep(2.6,1.9,abs(w.y));',
-    '   hot=clamp(smoothstep(0.35,0.8,aTgt.w)*0.9+0.6*pu,0.0,1.0);',
-    '   col=mix(vec3(0.80,0.22,0.02),vec3(1.0,0.50,0.07),aTgt.w);',
-    '   halo=0.05+0.12*aTgt.w+0.35*pu;',
-    '  }',
-    '  s*=mix(0.3,1.0,e);a*=tin;',
-    ' }else if(kind<1.5){',
-    '  float tw=fract(aMisc.x*37.0);',
-    '  s=aMisc.z;a=uFarA*(0.3+0.5*tw);',
-    '  col=mix(vec3(0.42,0.64,0.95),vec3(1.0,0.60,0.2),step(0.42,tw));halo=0.22;hot=0.35;',
-    ' }else{',
-    '  s=aMisc.z;a=uFarA*(0.25+0.3*sin(uT*0.8+aMisc.x*40.0))*(1.0-uDive);',
-    '  col=vec3(1.0,0.74,0.42);halo=0.35;hot=0.7;',
-    ' }',
-    ' vec2 sp=uC+uFocal*w.xy*inv;',
-    ' a*=smoothstep(0.05,0.4,depth);',
-    ' float r=uBase*s*uFocal*inv;',
-    ' float coc=uCoc*uFocal*abs(inv-1.0/uFocus);',                // depth of field: out of the focus plane a bead grows soft
-    ' float rr=min(sqrt(r*r+coc*coc),uMaxR);',
-    ' float r1=max(rr,0.9);',
-    ' a*=pow(min(r/r1,1.0),1.25);',
-    ' vBlur=clamp(coc/r1,0.0,1.0);',
-    ' vec2 dir=sp-uC;float dl=length(dir);dir=dl>0.5?dir/dl:vec2(0.0,1.0);',
-    ' float L=min(dl*uStreak*inv,r1*9.0)/r1*0.5;',              // the dive: a bead smears along its own path past the camera
-    ' a/=1.0+L*0.12;',
-    ' vec2 pp=vec2(-dir.y,dir.x);',
-    ' vec2 off=pp*aCorner.x*r1*2.3+dir*aCorner.y*r1*(2.3+L);',
-    ' vUv=vec2(aCorner.x*2.3,aCorner.y*(2.3+L));vL=L;vAa=1.0/r1;vCol=col;vA=a;vHalo=halo*(1.0-0.6*vBlur);vHot=hot;',
-    ' gl_Position=vec4((sp+off)/uRes*2.0-1.0,0.0,1.0);',
-    '}'].join('\n');
-  var FS = [
-    'precision mediump float;',
-    'varying vec2 vUv;varying vec3 vCol;varying float vA,vHalo,vAa,vL,vBlur,vHot;',
-    'void main(){',
-    ' float dy=max(abs(vUv.y)-vL,0.0);float dd=length(vec2(vUv.x,dy));',
-    ' float ed=max(vAa,vBlur*0.55);',
-    ' float disc=1.0-smoothstep(1.0-ed,1.0+vAa,dd);',            // in focus: one pixel of edge · out of focus: a soft disc
-    ' float z=sqrt(max(0.0,1.0-dd*dd));float sharp=1.0-vBlur;',
-    ' vec3 c=vCol*(0.70+0.30*z);',                                // a bead, darker towards its rim
-    ' c=mix(c,vec3(1.0,0.95,0.84),clamp(vHot*(exp(-dd*dd*2.4)*sharp+0.4*vBlur),0.0,1.0));',   // the white-hot heart
-    ' vec3 n=vec3(vUv.x,dy,z);',
-    ' c+=pow(max(dot(n,vec3(-0.42,0.52,0.74)),0.0),20.0)*0.3*sharp*step(dd,1.0);',             // a small highlight: the bead is glass
-    ' float hh=clamp(1.0-(dd-0.5)/1.8,0.0,1.0);float halo=hh*hh*hh*vHalo;',
-    ' float a=disc*vA*(1.0-0.85*clamp(abs(vUv.y)/(vL+1.0),0.0,1.0)*step(0.02,vL));',          // a streak fades towards its two ends
-    ' gl_FragColor=vec4(c*a+vCol*vec3(1.0,0.74,0.42)*halo*vA,a);',                            // the halo is added light (alpha 0)
-    '}'].join('\n');
-  var BVS = 'attribute vec2 aP;void main(){gl_Position=vec4(aP,0.0,1.0);}';
-  var BFS = [
-    '#ifdef GL_FRAGMENT_PRECISION_HIGH',
-    'precision highp float;',
-    '#else',
-    'precision mediump float;',
-    '#endif',
-    'uniform vec2 uRes,uC,uFC;uniform vec4 uRing;uniform vec3 uFlash;',
-    'uniform float uRs,uGc,uGlow,uLift,uNight,uPx,uT,uRay,uEndK,uEr;',
-    'void main(){',
-    ' vec2 xy=gl_FragCoord.xy;vec2 uv=xy/uRes;',
-    ' float g=1.0-uv.y;',
-    ' vec3 col=mix(vec3(0.004,0.075,0.135),vec3(0.018,0.205,0.355),g*g*(3.0-2.0*g));',  // the night: deep at the top, #053961 at the foot
-    ' vec2 dv=xy-uC;float dist=length(dv);float dn=dist/uRs;',
-    ' col+=vec3(0.016,0.10,0.21)*exp(-dn*dn*0.24)*uLift;',                              // the air lifts behind the orb
-    ' vec3 aura=vec3(exp(-dn*dn*0.5),exp(-dn*dn*0.9),exp(-dn*dn*1.8));',                // the core\'s volume light: red travels furthest
-    ' col+=vec3(0.80,0.33,0.09)*aura*0.36*uGlow;',
-    ' float body=1.0-smoothstep(0.0,1.04,dn);',
-    ' col+=vec3(0.72,0.21,0.02)*body*body*0.34*uGlow;',                                 // warm light held inside the sphere
-    ' float ang=atan(dv.y,dv.x);',
-    ' float ry=sin(ang*7.0+uT*0.11)+sin(ang*13.0-uT*0.07+1.7)+sin(ang*3.0+uT*0.05+0.6);',
-    ' ry=smoothstep(0.4,2.7,ry);',
-    ' col+=vec3(1.0,0.56,0.2)*ry*exp(-dn*0.9)*smoothstep(0.2,1.0,dn)*0.26*uRay*uGlow;', // a fan of rays leaving the orb
-    ' float dc=dist/uGc;',
-    ' col+=vec3(1.0,0.48,0.08)*exp(-dc*dc*0.32)*0.5*uGlow;',
-    ' col=mix(col,vec3(1.0,0.95,0.84),min(1.0,exp(-dc*dc*1.5)*uGlow));',                // the white-hot core
-    ' float w=1.25*uPx;',
-    ' float b1=(dist-uRing.x*uRs)/w,b2=(dist-uRing.z*uRs)/w;',
-    ' col+=vec3(1.0,0.60,0.2)*min(1.0,exp(-b1*b1)*uRing.y+exp(-b2*b2)*uRing.w);',       // signal rings leaving the orb
-    ' if(uEndK>0.0){vec2 e=(xy-uFC)/uEr;float ee=dot(e,e);',
-    '  col+=(vec3(0.85,0.33,0.06)*exp(-ee*1.5)*0.30+vec3(0.02,0.10,0.21)*exp(-ee*0.3)*0.6)*uEndK;}',   // the light behind the 83
-    ' vec2 v=uv-0.5;col*=(1.0-dot(v,v)*0.95)*uNight;',                                  // vignette
-    ' if(uFlash.z>0.0){',                                                               // the core\'s light takes the screen
-    '  float m=smoothstep(uFlash.x+uFlash.y,uFlash.x-uFlash.y,dist);',
-    '  float f2=uFlash.z*uFlash.z;',
-    '  vec3 lc=mix(vec3(1.0,0.60,0.18),vec3(1.0,0.96,0.86),smoothstep(uFlash.x,uFlash.x*0.3,dist));',
-    '  lc=mix(vec3(0.93,0.36,0.05),lc,f2);',
-    '  float rim=(dist-uFlash.x)/(uFlash.y*1.3);',
-    '  col=mix(col,lc,m*mix(uFlash.z*0.8,1.0,f2)*step(0.001,uFlash.z))+vec3(1.0,0.58,0.2)*exp(-rim*rim)*0.35*uFlash.z;',
-    ' }',
-    ' col+=(fract(sin(dot(xy+fract(uT*0.37)*vec2(71.0,113.0),vec2(12.9898,78.233)))*43758.5453)-0.5)*0.034;',   // film grain, alive
-    ' gl_FragColor=vec4(col,1.0);',
-    '}'].join('\n');
-
-  /* 1211c THE FILM (the orb on the mast): the words land when the film's own clock passes LAND (requestVideoFrameCallback, a timeupdate
-     net), or at 'ended'; autoplay refused (iOS Low Power) = the words land at 2.6 s and the first touch starts the film. The poster under
-     the video is the same frame 0, so the first paint is already the orb ablaze. */
-  function film(sec, v) {
-    var LAND = 4.6, landed = false, started = false, pic = sec.querySelector('.hero-pic');
-    function land() {
-      if (landed) return; landed = true; sec.classList.add('hero-land');
-      setTimeout(function () { sec.classList.add('hero-cue'); }, QC.still ? 0 : 1400);
-    }
-    function chk(t) { if (t >= LAND) land(); }
-    if (QC.still) land();
-    if (v.requestVideoFrameCallback) {
-      var cb = function (now, m) { chk(m.mediaTime); if (!landed) v.requestVideoFrameCallback(cb); };
-      v.requestVideoFrameCallback(cb);
-    }
-    v.addEventListener('timeupdate', function () { chk(v.currentTime); });
-    v.addEventListener('ended', land);
-    v.addEventListener('playing', function () {
-      started = true;
-      if (pic) setTimeout(function () { pic.style.visibility = 'hidden'; }, 400);      // the video paints over it; not composited after
-    });
-    setTimeout(function () { if (!started || v.paused) land(); }, 2600);
-    function kick() { if (v.paused && !v.ended) { var p = v.play(); if (p && p.catch) p.catch(function () { /* */ }); } }
-    sec.addEventListener('touchstart', kick, { passive: true, once: true });
-    kick();
-    var moved = false;
-    W.addEventListener('scroll', function () {
-      var mv = (W.pageYOffset || d.documentElement.scrollTop || 0) > 24;
-      if (mv !== moved) { moved = mv; sec.classList.toggle('hero-moved', mv); }
-    }, { passive: true });
-    W.__heroState = function () { return { film: true, t: v.currentTime, landed: landed, paused: v.paused, w: v.videoWidth }; };
-  }
+  var P_END = 1;                                                 // 1212a glide: the film ends ON its end rest (the glide's ease-out lands on the last frame)
+  var TUNE = { desk: { cap: 16, ahead: 10, back: 3, pending: 3 }, phone: { cap: 10, ahead: 6, back: 2, pending: 2 } };   // OCULO's learned values
 
   function hero() {
     var sec = d.getElementById('top');
-    if (!sec || !sec.classList.contains('hero')) return;
-    var stage = sec.querySelector('.pin-stage'), safe = sec.querySelector('.pin-safe'), cv = sec.querySelector('.hero-cv');
-    var words = sec.querySelector('.hero-words'), g1 = sec.querySelector('.hero-g1'), g2 = sec.querySelector('.hero-g2'), scrim = sec.querySelector('.hero-scrim');
-    var fb = sec.querySelector('.hero-fb');
-    if (!stage || !safe) return;
-    var vid = sec.querySelector('.hero-vid');
-    if (vid && sec.classList.contains('hero-film')) { film(sec, vid); return; }   // 1211c: the film is the hero; the WebGL orb is the fallback
-    /* 1209 ONE PAGE (his words: «I want the intro to be above, and when people scroll down they enter the website, the 5G ... That way it
-       looks like one website»): no pin, no gate, no clock, no auto-scroll. The hero is the top of the page (88svh, 5G peeks under it);
-       the intro plays ~1 s on load, then scrollY drives the depth (the camera dollies gently into the beads). The scroll is never captured. */
-    var calm = QC.reduced, P = 0, sps = 0, secH = 1, CZIN = 1.95;
-    function scY() { return W.pageYOffset || d.documentElement.scrollTop || 0; }
-    var moved = false;
-    function cueSet() {                                          // the dot scroll cue: on once the intro has played, off while the page is scrolled
-      var mv = scY() > 24; if (mv !== moved) { moved = mv; sec.classList.toggle('hero-moved', mv); }
-    }
+    if (!sec || !sec.classList.contains('hero-seq')) return;
+    var H = W.__hpack || {};
+    var stage = sec.querySelector('.hero-stage'), safe = sec.querySelector('.pin-safe'), plate = sec.querySelector('.hero-plate');
+    var ocv = sec.querySelector('.hero-cv'), fb = sec.querySelector('.hero-fb'), poster = sec.querySelector('.hero-poster');
+    var g1 = sec.querySelector('.hero-g1'), g2 = sec.querySelector('.hero-g2'), scrim = sec.querySelector('.hero-scrim'), fade = sec.querySelector('.hero-fade');
+    if (!stage || !plate || !ocv) return;
+    var mm = function (q) { return !!(W.matchMedia && W.matchMedia(q).matches); };
+    var RM = QC.reduced, STILL = QC.still, LITE = !!H.lite || RM;
+    var FINE = mm('(hover: hover) and (pointer: fine)');
+    var MQ = W.matchMedia ? W.matchMedia('(min-width:700px) and (min-aspect-ratio:1/1)') : { matches: false };
+    var kind = H.kind || (MQ.matches ? 'desk' : 'phone'), PACK = H.pack || 'img/20-hero/pack/';
+    var AF = W.AfScroll, touch = QC.touch;
+    var qp = /[?&]heroP=([\d.]+)/.exec(location.search); if (qp) W.__heroP = clamp(+qp[1], 0, 1);
+    function json(u) { return fetch(u).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }); }
 
-    /* ---- the picture: sizes read on resize only ---- */
-    var sw = 1, sh = 1, safeH = 1, dpr = 1, cx0 = 0, cy0 = 0, Rpx = 100, wide = false, glOK = false;
-    var mq = W.matchMedia ? W.matchMedia('(min-width:700px) and (min-aspect-ratio:1/1)') : null;
+    /* ---- the track: [cx, cy, r, yaw, pitch] per frame, in frame px ---- */
+    var TR = null, trackP = H.track || json(PACK + kind + '/orbtrack.json');
+    function useTrack(p) { p.then(function (t) { if (t && t.frames && t.frames.length) { TR = t; layout(); wake(); } }, function () { /* the orb keeps the poster's place */ }); }
+
+    /* ---- the plate: OCULO's SeqPlayer on the pack (no pack at all when LITE) ---- */
+    var OVER = FINE && !LITE ? 1.012 : 1, player = null;
+    var popt = {
+      canvas: plate, base: PACK, index: {}, overscan: OVER,
+      onFirst: function () { plate.classList.add('on'); setTimeout(function () { sec.classList.add('hero-plated'); }, 600); },   // the poster lets go under the canvas
+      onWake: function () { wake(); },
+      onError: function (e) { if (W.console) console.warn('hero pack:', e); }
+    };
+    if (!LITE && W.SeqPlayer) {
+      popt.index[kind + '/pack'] = H.index || json(PACK + kind + '/meta.json');
+      player = W.SeqPlayer.create(popt);
+      player.setKind(kind + '/pack', TUNE[kind], H.probe);
+    }
+    useTrack(trackP);
+    function onKind() {                                            // a rotation / a resize across the layout line: the other pack
+      var k2 = MQ.matches ? 'desk' : 'phone';
+      if (k2 === kind) return;
+      kind = k2; TR = null;
+      if (poster) poster.src = PACK + kind + '/poster.webp';
+      sec.classList.remove('hero-plated'); plate.classList.remove('on');
+      useTrack(json(PACK + kind + '/orbtrack.json'));
+      if (player) { popt.index[kind + '/pack'] = json(PACK + kind + '/meta.json'); player.setKind(kind + '/pack', TUNE[kind]); }
+      measure();
+    }
+    if (MQ.addEventListener) MQ.addEventListener('change', onKind); else if (MQ.addListener) MQ.addListener(onKind);
+
+    /* ---- the orb (21-orb.js) ---- */
+    var orb = null;
+    function withOrb() {
+      if (orb || !W.QOrb || !W.QOrb.overlay) return;
+      orb = W.QOrb.overlay(ocv, { calm: LITE || STILL ? true : undefined, host: sec, onLive: function () { sec.classList.add('hero-on'); } });
+      if (!orb) { sec.classList.add('hero-nogl'); return; }
+      ocv.addEventListener('webglcontextrestored', wake, false);
+      wake();
+    }
+    if (W.QOrb) withOrb(); else (W.__qorbQ = W.__qorbQ || []).push(withOrb);
+
+    /* ---- geometry: the cover-fit the plate is drawn with, the same for the orb ---- */
+    var heroTop = 0, range = 1, stageW = 1, stageH = 1, safeH = 1;
+    function fit(fx, fy, out) {                                    // frame px -> stage CSS px (the player's own crop when it has one)
+      var w = TR ? TR.w : 1080, h = TR ? TR.h : 2340;
+      if (player && player.count()) { var a = player.map(fx / w, fy / h), k = player.px || 1; out[0] = a[0] / k; out[1] = a[1] / k; out[2] = M.max(stageW / w, stageH / h) * OVER; return out; }
+      var s = M.max(stageW / w, stageH / h) * OVER;
+      out[0] = (stageW - w * s) / 2 + fx * s; out[1] = (stageH - h * s) / 2 + fy * s; out[2] = s; return out;
+    }
+    var geo = [0, 0, 1], cur = [0, 0, 0, 0, 0];
+    function trackAt(lo, hi, t) {                                  // the shown frame's orb, interpolated by the shown blend
+      var F = TR.frames, n = F.length, a = F[clamp(lo, 0, n - 1)], b = hi >= 0 ? F[clamp(hi, 0, n - 1)] : a;
+      for (var i = 0; i < 5; i++) cur[i] = a[i] + ((b[i] || 0) - (a[i] || 0)) * (hi >= 0 ? t : 0);
+      /* THE LOVED VIEW (1212a ship): his orb at second 0 is the 1211b view (pitch 0), but a film camera may look up or down at it
+         on frame 0 (r8: -22 deg) - that turned the lattice and the loved check fell to 0.42 / 0.35. The pitch now starts at 0 on
+         frame 0 and joins the camera's true pitch once the camera has moved `span` degrees (r8: from +10 deg, ~frame 100),
+         monotonic all the way (no nod). A track that starts at pitch 0 is untouched. */
+      var p0 = +F[0][4] || 0;
+      if (p0) { var span = M.max(32, M.abs(p0) * 1.5); cur[4] -= p0 * M.max(0, 1 - M.abs(cur[4] - p0) / span); }
+      return cur;
+    }
+    function placePoster() {                                       // the lit still orb (second 0, and the no-WebGL orb) where the live one lands
+      if (!fb || !TR) return;
+      var c = TR.frames[0]; fit(c[0], c[1], geo);
+      var R = c[2] * geo[2], s = R * 3;
+      fb.style.width = fb.style.height = s.toFixed(1) + 'px'; fb.style.left = (geo[0] - s / 2).toFixed(1) + 'px'; fb.style.top = (geo[1] - s / 2).toFixed(1) + 'px';
+    }
     function layout() {
-      sw = stage.clientWidth || 1; sh = stage.clientHeight || 1; safeH = safe.clientHeight || sh; secH = sec.offsetHeight || sh;
-      wide = !!(mq && mq.matches);
-      if (wide) { Rpx = M.min(0.38 * safeH, 0.24 * sw); cx0 = sw * 0.735; cy0 = safeH * 0.52; }
-      else {                                                     // phone: the orb fills what the words leave; its foot slips behind the title (the scrim)
-        var top = words ? words.offsetTop : safeH * 0.6, hd = 54, av = M.max(140, top - hd + 26);
-        Rpx = M.min(0.47 * sw, 0.6 * av); cx0 = sw / 2; cy0 = hd + M.max(Rpx, av * 0.5) - 4;
-      }
-      dpr = M.min(W.devicePixelRatio || 1, QC.touch ? 2.25 : 2);   // 1211b: 1.5 read soft on a 3x phone; the 4.2 Mpx budget still caps it
-      var cap = M.sqrt(4.2e6 / (sw * sh)); if (dpr > cap) dpr = cap;
-      if (glOK) {
-        var w = M.round(sw * dpr), h = M.round(sh * dpr);
-        if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; gl.viewport(0, 0, w, h); }
-      }
-      if (fb) {                                                  // 1211b: the lit poster (and the no-WebGL orb) sits exactly where the live orb lands
-        var s = Rpx * 2.3; fb.style.width = fb.style.height = s + 'px'; fb.style.left = (cx0 - s / 2) + 'px'; fb.style.top = (cy0 - s / 2) + 'px';
-      }
-      W.__heroGeo = { cx: cx0, cy: cy0, R: Rpx, s: Rpx * 2.3, sw: sw, sh: sh };
+      stageW = stage.clientWidth || W.innerWidth; stageH = stage.clientHeight || W.innerHeight; safeH = safe ? safe.clientHeight : stageH;
+      heroTop = sec.getBoundingClientRect().top + (W.pageYOffset || 0);
+      range = M.max(1, sec.offsetHeight - stageH);
+      if (player) player.resize(stageW, stageH, 2);              // canvas DPR <= 2
+      if (orb) orb.resize();
+      placePoster();
+    }
+    function measure() { layout(); wake(); }
+    W.addEventListener('resize', function () { if (W.innerWidth !== lastW) { lastW = W.innerWidth; measure(); } });   // the iOS toolbar (height only) never re-measures
+    var lastW = W.innerWidth;
+    W.addEventListener('load', measure);
+    if (d.fonts && d.fonts.ready) d.fonts.ready.then(measure);
+    var mx = 0, my = 0, cmx = 0, cmy = 0;
+    if (FINE && !LITE) W.addEventListener('pointermove', function (e) { mx = e.clientX / (W.innerWidth || 1) - 0.5; my = e.clientY / (W.innerHeight || 1) - 0.5; wake(); }, { passive: true });
+
+    /* ---- the words: the 1211b first screen, leaving softly with the pull-back; the hand-off into #bundles' night ---- */
+    var uG1 = '', uG2 = '', uF = '', moved = false;
+    function ui(p, tr) {
+      var o1 = 1, o2 = 1, up = 0;
+      if (!LITE) { o2 = 1 - ss(0.004, 0.05, p); o1 = 1 - ss(0.02, 0.095, p); up = ss(0, 0.11, p) * 0.07 * stageH; }
+      var k1 = o1.toFixed(3) + up.toFixed(1), k2 = o2.toFixed(3) + up.toFixed(1);
+      if (k1 !== uG1 && g1) { uG1 = k1; g1.style.opacity = o1.toFixed(3); g1.style.transform = up ? 'translate3d(0,' + (-up).toFixed(1) + 'px,0)' : ''; g1.style.visibility = o1 < 0.01 ? 'hidden' : ''; }
+      if (k2 !== uG2 && g2) { uG2 = k2; g2.style.opacity = o2.toFixed(3); g2.style.transform = up ? 'translate3d(0,' + (-up * 1.4).toFixed(1) + 'px,0)' : ''; g2.style.visibility = o2 < 0.01 ? 'hidden' : ''; if (scrim) scrim.style.opacity = M.max(o1, o2).toFixed(3); }
+      var fk = LITE ? 1 : ss(0.86, 1, tr);                       // the stage's foot melts into #bundles' night before the stage leaves: no line, no seam
+      var kf = fk.toFixed(3);
+      if (kf !== uF && fade) { uF = kf; fade.style.opacity = kf; }
+      var mv = (W.pageYOffset || 0) > 24;
+      if (mv !== moved) { moved = mv; sec.classList.toggle('hero-moved', mv); }
     }
 
-    /* ---- the end: the orb's own beads as drifting lamps in depth (far behind to near the lens); the rest go dark. The vertex shader
-            lets them fall slowly and wraps them out of sight, so the end frame is always alive and never a full stop ---- */
-    var TG = { n: 0 };
-    function targets(count) {
-      var out = new Float32Array(count * 4), r = rng(8383), keep = M.min(count, QC.touch ? 240 : 360), i;
-      for (i = 0; i < count; i++) {
-        var z = -2.3 + r() * 3.5;
-        out[i * 4] = (r() * 2 - 1) * (1.15 + M.max(0, -z) * 0.5); out[i * 4 + 1] = (r() * 2 - 1) * 2.6; out[i * 4 + 2] = z;
-        out[i * 4 + 3] = i < keep ? 0.3 + 0.6 * M.pow(r(), 2.2) : 0;
-      }
-      TG.n = keep;
-      return out;
-    }
-
-    /* ---- WebGL ---- */
-    var gl = null, prog = null, bprog = null, U = {}, BU = {}, buf = null, ibuf = null, qbuf = null, NIDX = 0, data = null, nO = 0, F = 15;
-    var CZ0 = 3.7, BASE = 0.0415;
-    function compile(type, src) { var s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s) || 'shader'); return s; }
-    function link(vs, fs, attrs) {
-      var p = gl.createProgram(); gl.attachShader(p, compile(gl.VERTEX_SHADER, vs)); gl.attachShader(p, compile(gl.FRAGMENT_SHADER, fs));
-      for (var i = 0; i < attrs.length; i++) gl.bindAttribLocation(p, i, attrs[i]);
-      gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p) || 'link'); return p;
-    }
-    function unis(p, names) { var o = {}; for (var i = 0; i < names.length; i++) o[names[i]] = gl.getUniformLocation(p, names[i]); return o; }
-    function fillTargets() {
-      var T = targets(nO), i, c, o;
-      for (i = 0; i < nO; i++) for (c = 0; c < 4; c++) { o = (i * 4 + c) * F + 11; data[o] = T[i * 4]; data[o + 1] = T[i * 4 + 1]; data[o + 2] = T[i * 4 + 2]; data[o + 3] = T[i * 4 + 3]; }
-      if (buf) { gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW); }
-    }
-    function build() {
-      var r = rng(20091), G = grid(29, 60, 1), nF = QC.touch ? 230 : 380, nS = QC.touch ? 170 : 260, N, i, c, o;
-      nO = G.length / 2; N = nO + nF + nS;
-      data = new Float32Array(N * 4 * F); var idx = new Uint16Array(N * 6), CX = [-1, 1, 1, -1], CY = [-1, -1, 1, 1];
-      for (i = 0; i < N; i++) {
-        var x, y, z, s0, s1, s2, m0, m1, m2;
-        if (i < nO) {
-          var lat = G[i * 2], lon = G[i * 2 + 1];
-          x = M.cos(lat) * M.sin(lon); y = M.sin(lat); z = M.cos(lat) * M.cos(lon);
-          s0 = 2.2 + r() * 4.2; s1 = r() * 2 - 1; s2 = r() * 2 - 1;
-          m0 = clamp(0.55 * M.abs(lat) / (M.PI / 2) + 0.45 * r(), 0, 1); m1 = 0; m2 = 1;      // the equator gathers first, the poles last
-        } else if (i < nO + nF) {                                  // dust in depth: far behind the orb, beside it, and a few close to the lens
-          do { z = r() < 0.16 ? 1.2 + r() * 1.5 : -0.4 - r() * 8; var sp = (CZ0 - z); x = (r() * 2 - 1) * sp * 0.95; y = (r() * 2 - 1) * sp * 0.8; } while (x * x + y * y + z * z < 3.4);
-          s0 = s1 = s2 = 0; m0 = r(); m1 = 1; m2 = z > 1 ? 0.1 + r() * 0.14 : 0.22 + r() * 0.42;
-        } else {                                                   // the outer shell: a faint second sphere of small lamps
-          var u = r() * 2 - 1, th = r() * TAU, q = M.sqrt(1 - u * u), R2 = 1.36 + r() * 0.12;
-          x = q * M.cos(th) * R2; y = u * R2; z = q * M.sin(th) * R2;
-          s0 = s1 = s2 = 0; m0 = r(); m1 = 2; m2 = 0.14 + r() * 0.16;
-        }
-        for (c = 0; c < 4; c++) {
-          o = (i * 4 + c) * F;
-          data[o] = x; data[o + 1] = y; data[o + 2] = z; data[o + 3] = CX[c]; data[o + 4] = CY[c];
-          data[o + 5] = s0; data[o + 6] = s1; data[o + 7] = s2; data[o + 8] = m0; data[o + 9] = m1; data[o + 10] = m2;
-        }
-        o = i * 6; c = i * 4; idx[o] = c; idx[o + 1] = c + 1; idx[o + 2] = c + 2; idx[o + 3] = c; idx[o + 4] = c + 2; idx[o + 5] = c + 3;
-      }
-      NIDX = N * 6;
-      prog = link(VS, FS, ['aPos', 'aCorner', 'aScat', 'aMisc', 'aTgt']);
-      bprog = link(BVS, BFS, ['aP']);
-      U = unis(prog, ['uRot', 'uRotF', 'uRot2', 'uRes', 'uC', 'uPulse', 'uCam', 'uFocal', 'uAsm', 'uPass', 'uStreak', 'uBase', 'uDive', 'uForm', 'uFarA', 'uFocus', 'uCoc', 'uMaxR', 'uT']);
-      BU = unis(bprog, ['uRes', 'uC', 'uFC', 'uRing', 'uFlash', 'uRs', 'uGc', 'uGlow', 'uLift', 'uNight', 'uPx', 'uT', 'uRay', 'uEndK', 'uEr']);
-      buf = gl.createBuffer(); ibuf = gl.createBuffer();
-      fillTargets();
-      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ibuf); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, idx, gl.STATIC_DRAW);
-      qbuf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, qbuf); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
-      gl.disable(gl.DEPTH_TEST); gl.disable(gl.CULL_FACE);
-      gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
-    }
-    function startGL() {
-      try {
-        var opt = { alpha: false, antialias: false, depth: false, stencil: false, premultipliedAlpha: true, powerPreference: 'high-performance' };
-        gl = cv.getContext('webgl', opt) || cv.getContext('experimental-webgl', opt);
-        if (!gl) return false;
-        build();
-        return true;
-      } catch (e) { gl = null; return false; }
-    }
-
-    /* ---- the motion ---- */
-    var T0 = 120, TIN = 1600;                                   // 1211b THE IGNITION: the core first, the beads from depth lock at T0+TIN ms after the page starts (the words land with it, 20-hero.css)
-    var asm = (QC.still || calm) ? 1 : 0, spin = 0.35, yaw = 0, yawT = 0, vel = 0, time = 0, pulseT = -99, lastCz = CZ0, streak = 0, shown = false, hot = 0;
-    var touching = false, lx = 0, lt = 0, mxs = 0, mys = 0, mx = 0, my = 0;
-    var ROT = new Float32Array(9), ROTF = new Float32Array(9), ROT2 = new Float32Array(9);
-    function rot(out, ya, pi, ro) {                              // Rz(ro) * Rx(pi) * Ry(ya), column-major
-      var c = M.cos(ya), s = M.sin(ya), cb = M.cos(pi), sb = M.sin(pi), cr = M.cos(ro), sr = M.sin(ro);
-      var a0 = c, a1 = sb * s, a2 = -cb * s, b0 = 0, b1 = cb, b2 = sb, c0 = s, c1 = -sb * c, c2 = cb * c;
-      out[0] = cr * a0 - sr * a1; out[1] = sr * a0 + cr * a1; out[2] = a2;
-      out[3] = cr * b0 - sr * b1; out[4] = sr * b0 + cr * b1; out[5] = b2;
-      out[6] = cr * c0 - sr * c1; out[7] = sr * c0 + cr * c1; out[8] = c2;
-    }
-    function frame(now, dt) {
-      if (!glOK || sw < 2) return;
-      var dts = dt / 1000, p = P;
-      /* the depth: scroll progress through the hero (0 = top, 1 = its foot at the top of the screen), eased; __heroP holds it for screenshots */
-      var sTo = W.__heroP != null ? clamp(+W.__heroP, 0, 1) : clamp(scY() / secH, 0, 1);
-      if (sTo !== sps) { sps += (sTo - sps) * (1 - M.exp(-dts / 0.16)); if (M.abs(sTo - sps) < 0.0004) sps = sTo; hot = now + 400; }
-      var sd = smooth(sps);
-      time += dts;
-      if (asm < 1) { var x = clamp((now - T0) / TIN, 0, 1); asm = x >= 1 ? 1 : (1 - M.pow(2, -6 * x)) / (1 - 1 / 64); }   // expo ease-out, ~1.6 s
-      if (pulseT < -50) pulseT = 2.6 + (M.max(0, now - T0) - TIN) / 1000;   // the first ring leaves the rim the moment the beads lock
-      else pulseT += dts;
-      if (W.__heroPulse != null) pulseT = +W.__heroPulse;
-      if (!shown && asm >= 0.3) { shown = true; cv.classList.add('hero-live'); sec.classList.add('hero-on'); }   // the canvas takes over from the lit poster mid-ignition
-      var form = p >= 0.5 ? 1 : 0;
-      /* turning: its own slow spin + the finger / the mouse, with inertia; the camera drifts a little on its own */
-      if (!calm) spin += dts * 0.13;
-      if (!touching) { yawT += vel * dts; vel *= M.exp(-dts / 0.75); }
-      yaw += (yawT - yaw) * (1 - M.exp(-dts / 0.14));
-      mxs += (mx - mxs) * (1 - M.exp(-dts / 0.35)); mys += (my - mys) * (1 - M.exp(-dts / 0.35));
-      var dive = 0.25 * sd, free = 1;                              // scrolling in: the core's light swells a little
-      var drx = calm ? 0 : M.sin(time * 0.21) * 0.035 + M.sin(time * 0.13 + 1.2) * 0.02, dry = calm ? 0 : M.sin(time * 0.17 + 0.5) * 0.028;
-      var w = cv.width, h = cv.height, as = smooth(asm);
-      var cx = ((form ? sw / 2 : cx0) + (mxs * 18 + drx * 160) * (form ? 0.5 : free)) * dpr, cy = (sh - ((form ? sh * 0.5 : cy0 + sd * sh * 0.16) + (mys * 12 + dry * 160) * (form ? 0.5 : free))) * dpr;   // the orb lags the page a little (depth)
-      var cz, foc, asmU, base, focus, coc, pu1 = 9, pu2 = 9;
-      if (!form) {
-        rot(ROT, spin + yaw + mxs * 0.7 + sd * 0.55, 0.17 + mys * 0.42 + M.sin(time * 0.31) * 0.03 - sd * 0.12, -0.07);
-        cz = CZ0 - (CZ0 - CZIN) * sd;                              // the dolly: tied to scrollY, never a jump
-        foc = Rpx * M.sqrt(CZ0 * CZ0 - 1) * dpr; asmU = asm; base = BASE; focus = M.max(0.42, cz - 0.92); coc = 0.03;
-      } else {                                                   // the end: the same beads drifting, a still camera that sways with the finger
-        rot(ROT, mxs * 0.5 + drx * 2.2 + M.sin(yaw) * 0.12, mys * 0.3 + dry * 2, 0);
-        cz = CZ0; foc = CZ0 * (wide ? Rpx * 0.92 : 0.445 * sw) * dpr; asmU = map(p, 0.5, 0.94); base = 0.034; focus = CZ0; coc = 0.05;
-      }
-      rot(ROTF, M.sin(time * 0.045) * 0.16 + (mxs * 0.22 + yaw * 0.05), mys * 0.14, 0);
-      rot(ROT2, -spin * 0.6 + yaw * 0.5, -0.3 + mys * 0.2, 0.2);
-      var sv = dts > 0 ? M.abs(lastCz - cz) / dts : 0; lastCz = cz;
-      streak += ((form ? 0 : M.min(sv * 0.05, 0.5)) - streak) * (1 - M.exp(-dts / 0.07));
-      var Rs = (Rpx * M.sqrt(CZ0 * CZ0 - 1) * dpr) / M.sqrt(M.max(cz * cz - 1, 0.0015)), Gc = (Rpx * M.sqrt(CZ0 * CZ0 - 1) * dpr) * 0.3 / cz;
-      /* signal: two pulses cross the beads from the middle to the rim and leave the orb as thin rings; at the end one wave of light crosses the drifting lamps */
-      var T = 3.6, LIFE = 6.2, ra = 9, rb = 9, aa = 0, ab = 0, ringK = (1 - map(sps, 0, 0.35)) * (calm ? 0 : 1);
-      if (!form) {
-        if (pulseT > 0 && ringK > 0) {
-          var t1 = pulseT % (2 * T), t2 = (pulseT + T) % (2 * T);
-          if (pulseT < T) t2 = 99;
-          ra = t1 < LIFE ? 2.2 * M.pow(t1 / LIFE, 0.92) : 9; rb = t2 < LIFE ? 2.2 * M.pow(t2 / LIFE, 0.92) : 9;
-          aa = ra < 2.2 ? smooth(map(ra, 0.98, 1.1)) * M.pow(1 - map(ra, 1.02, 2.2), 1.5) * 0.5 * ringK : 0;
-          ab = rb < 2.2 ? smooth(map(rb, 0.98, 1.1)) * M.pow(1 - map(rb, 1.02, 2.2), 1.5) * 0.5 * ringK : 0;
-          pu1 = ra; pu2 = rb;
-        }
-      } else if (!calm && p > 0.93) { pu1 = ((time * 0.42) % 3.4) * 1.6 - 2.2; }
-      /* the flash: the core's light grows past the corners, holds for a breath, and lets go as the beads arrive */
-      var far = M.sqrt(w * w + h * h), fl = map(p, 0.3, 0.5), fa = smooth(map(p, 0.3, 0.37)) * (1 - smooth(map(p, 0.55, 0.84)));
-      var fR = form ? far * 2 : fl * fl * far * 1.25, fW = (0.1 + 0.2 * fl) * far;
-      var endK = smooth(map(p, 0.52, 0.86));
-
-      gl.disable(gl.BLEND);
-      gl.useProgram(bprog);
-      gl.bindBuffer(gl.ARRAY_BUFFER, qbuf); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
-      gl.disableVertexAttribArray(1); gl.disableVertexAttribArray(2); gl.disableVertexAttribArray(3); gl.disableVertexAttribArray(4);
-      gl.uniform2f(BU.uRes, w, h); gl.uniform2f(BU.uC, cx, cy); gl.uniform2f(BU.uFC, cx, cy);
-      gl.uniform1f(BU.uRs, Rs); gl.uniform1f(BU.uGc, Gc); gl.uniform1f(BU.uPx, dpr); gl.uniform1f(BU.uT, time);
-      gl.uniform1f(BU.uGlow, form ? 0 : smooth(M.min(1, asm * 2.2)) * (0.86 + 0.14 * M.sin(time * 0.9)) * (1 + 0.6 * dive));
-      gl.uniform1f(BU.uLift, form ? 0 : 1 - 0.7 * dive); gl.uniform1f(BU.uNight, form ? 1 : 1 - 0.5 * dive);
-      gl.uniform1f(BU.uRay, calm ? 0.6 : 1); gl.uniform1f(BU.uEndK, form ? endK * 0.55 : 0); gl.uniform1f(BU.uEr, Rpx * 1.5 * dpr);
-      gl.uniform4f(BU.uRing, ra, aa, rb, ab);
-      gl.uniform3f(BU.uFlash, fR, fW, fa);
-      gl.drawArrays(gl.TRIANGLES, 0, 3);
-
-      /* the beads: the far side (and the far dust, the far shell) first, then what faces you, then the dust near the lens */
-      gl.enable(gl.BLEND);
-      gl.useProgram(prog);
-      gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ibuf);
-      gl.enableVertexAttribArray(1); gl.enableVertexAttribArray(2); gl.enableVertexAttribArray(3); gl.enableVertexAttribArray(4);
-      gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 60, 0); gl.vertexAttribPointer(1, 2, gl.FLOAT, false, 60, 12);
-      gl.vertexAttribPointer(2, 3, gl.FLOAT, false, 60, 20); gl.vertexAttribPointer(3, 3, gl.FLOAT, false, 60, 32); gl.vertexAttribPointer(4, 4, gl.FLOAT, false, 60, 44);
-      gl.uniformMatrix3fv(U.uRot, false, ROT); gl.uniformMatrix3fv(U.uRotF, false, ROTF); gl.uniformMatrix3fv(U.uRot2, false, ROT2);
-      gl.uniform2f(U.uRes, w, h); gl.uniform2f(U.uC, cx, cy); gl.uniform2f(U.uPulse, pu1, pu2);
-      gl.uniform1f(U.uCam, cz); gl.uniform1f(U.uFocal, foc); gl.uniform1f(U.uAsm, asmU); gl.uniform1f(U.uStreak, streak);
-      gl.uniform1f(U.uBase, base); gl.uniform1f(U.uDive, dive); gl.uniform1f(U.uForm, form); gl.uniform1f(U.uT, time);
-      gl.uniform1f(U.uFarA, as * (form ? 0.55 + 0.45 * endK : 1 - 0.5 * fa)); gl.uniform1f(U.uFocus, focus); gl.uniform1f(U.uCoc, coc); gl.uniform1f(U.uMaxR, 0.1 * M.min(w, h));
-      gl.uniform1f(U.uPass, 0); gl.drawElements(gl.TRIANGLES, NIDX, gl.UNSIGNED_SHORT, 0);
-      gl.uniform1f(U.uPass, 1); gl.drawElements(gl.TRIANGLES, NIDX, gl.UNSIGNED_SHORT, 0);
-    }
-
-    /* ---- start ---- */
-    glOK = startGL();
-    if (!glOK) {
-      sec.classList.add('hero-nogl');
-      if (fb) mount(fb, { dots: 900, speed: 0.4, glow: 0.8, rings: true, interactive: true });
-    } else {
-      cv.addEventListener('webglcontextlost', function (e) { e.preventDefault(); glOK = false; }, false);
-      cv.addEventListener('webglcontextrestored', function () { try { build(); glOK = true; cv.width = 0; layout(); } catch (e) { glOK = false; } }, false);
-    }
-    layout();
-    if (W.ResizeObserver) { try { new ResizeObserver(layout).observe(stage); } catch (e) { /* */ } } else W.addEventListener('resize', layout);
-    if (d.fonts && d.fonts.ready) d.fonts.ready.then(layout);
-
-    /* THE LOOP (1209, the phone ran hot): drawn only while the hero is on screen and the tab is visible, stopped completely otherwise and
-       restarted on return. 60 fps at most (a 120 Hz phone draws every other refresh); 30 fps once the intro has settled and the page is still. */
-    var onScr = true, vis = !d.hidden, rid = 0, rlt = 0;
+    /* ---- one smoothed value drives everything ---- */
+    var pT = 0, pS = 0, inited = false, lastP = 0, dirP = 1, blend = 0, raf = 0, last = 0, rlt = 0, inView = true, hotT = 0;
+    W.__heroGeo = null;
     function tick(now) {
-      rid = 0; if (!onScr || !vis || !glOK) { rlt = 0; return; }
-      var gap = rlt ? now - rlt : 1e9, idle = asm >= 1 && now > hot && !touching;
-      if (gap < (idle ? 30 : 12)) { rid = W.requestAnimationFrame(tick); return; }
-      rlt = now; frame(now, gap > 1e8 ? 16.7 : M.min(100, gap));
-      rid = W.requestAnimationFrame(tick);
+      raf = 0;
+      if (!inView || d.hidden) { last = rlt = 0; return; }
+      var gap = rlt ? now - rlt : 1e9;
+      var idle = now > hotT && !(orb && orb.busy());
+      if (gap < (idle ? 30 : 12)) { raf = W.requestAnimationFrame(tick); return; }   // 60 fps while anything moves, 30 fps at rest (1211b)
+      rlt = now;
+      var dt = last ? M.min(0.05, M.max(0.001, (now - last) / 1000)) : 1 / 60; last = now;
+      var y = touch && AF && !(R && R.driving()) ? AF.get(now) : (W.pageYOffset || 0);   // the page moved by our own hand: its exact place
+      var tr = clamp((y - heroTop) / range, 0, 1);
+      pT = W.__heroP != null ? clamp(+W.__heroP, 0, 1) : tr;
+      if (!inited || LITE) { pS = pT; inited = true; }
+      else { pS += (pT - pS) * (1 - M.exp(-dt * 5)); if (M.abs(pT - pS) < 2e-5) pS = pT; }
+      var dp = pS - lastP; lastP = pS; if (dp > 1e-7) dirP = 1; else if (dp < -1e-7) dirP = -1;
+      if (M.abs(pT - pS) > 2e-5 || M.abs(dp) > 1e-7) hotT = now + 400;
+      var N = player ? player.count() : 0, fps = N ? M.abs(dp) * (N - 1) / dt / clamp(P_END, 0.1, 1) : 0;
+      blend += ((fps > 3 ? 1 : 0) - blend) * (1 - M.exp(-dt * (fps > 3 ? 16 : 5)));
+      var f = clamp(pS / P_END, 0, 1) * M.max(0, N - 1);
+      cmx += (mx - cmx) * (1 - M.exp(-dt * 3)); cmy += (my - cmy) * (1 - M.exp(-dt * 3));
+      if (N) {
+        if (OVER > 1) player.pan(-cmx * 1.4, -cmy * 1.4);
+        player.tick(f, dirP);
+        player.draw(f, blend, null);
+      }
+      if (orb && TR) {                                             // the orb rides the frame that is ON SCREEN (the player's lo/hi/t of this very tick)
+        var lo = 0, hi = -1, t = 0;
+        if (N && player.lo >= 0) { lo = player.lo; hi = player.hi; t = player.t; }
+        else if (!N && !LITE && TR.frames.length > 1) { lo = 0; }
+        var c = trackAt(lo, hi, t);
+        fit(c[0], c[1], geo);
+        var R = c[2] * geo[2];
+        orb.set(geo[0], geo[1], R, c[3], c[4], 1 - ss(0, 0.06, pS));   // THE FLOAT (1211b): free on the first screen, locked to the mast once the film moves
+        orb.rings(1 - ss(0, 0.22, pS) + 0.7 * ss(0.88, 1, pS));  // the signal rings: the first screen (1211b), and again at the rest on the mast
+        orb.draw(now);
+        W.__heroGeo = { cx: geo[0], cy: geo[1], R: R, frame: lo, p: pS };
+      }
+      ui(pS, W.__heroP != null ? pT : tr);
+      if (LITE && orb && !(orb.busy && orb.busy())) { return; }    // the still orb: drawn, then nothing runs
+      raf = W.requestAnimationFrame(tick);
     }
-    function wake() { if (onScr && vis && glOK && !rid) rid = W.requestAnimationFrame(tick); }
-    if ('IntersectionObserver' in W) new IntersectionObserver(function (es) { onScr = es[es.length - 1].isIntersecting; wake(); }, { threshold: 0 }).observe(sec);
-    d.addEventListener('visibilitychange', function () { vis = !d.hidden; wake(); });
-    cv.addEventListener('webglcontextrestored', wake, false);
-    W.addEventListener('scroll', function () { hot = performance.now() + 400; cueSet(); }, { passive: true });
-    wake(); cueSet();
-    setTimeout(function () { sec.classList.add('hero-cue'); }, QC.still ? 0 : 2200);   // the dot cue arrives as the intro settles
-    W.__heroState = function () { return { live: shown, asm: asm, p: sps, gl: glOK, run: !!rid, idle: performance.now() > hot && asm >= 1, n: TG.n }; };
-
-    /* the mouse (laptop), the finger (phone) and, where the phone gives it without asking, its tilt: passive, never preventDefault */
-    if (!QC.touch) {
-      W.addEventListener('mousemove', function (e) { mx = e.clientX / (W.innerWidth || 1) - 0.5; my = e.clientY / (W.innerHeight || 1) - 0.5; }, { passive: true });
-    } else if (W.DeviceOrientationEvent && typeof W.DeviceOrientationEvent.requestPermission !== 'function') {
-      W.addEventListener('deviceorientation', function (e) { if (touching || e.gamma == null) return; mx = clamp(e.gamma / 50, -0.5, 0.5); my = clamp(((e.beta || 45) - 45) / 60, -0.5, 0.5); }, { passive: true });
-    }
-    sec.addEventListener('touchstart', function (e) { var t = e.touches[0]; if (!t) return; touching = true; lx = t.clientX; lt = e.timeStamp; vel = 0; }, { passive: true });
-    sec.addEventListener('touchmove', function (e) {
-      var t = e.touches[0]; if (!t || !touching) return;
-      var dx = t.clientX - lx, dtm = M.max(1, e.timeStamp - lt); lx = t.clientX; lt = e.timeStamp;
-      yawT += dx * 0.0075; vel += (dx * 0.0075 / dtm * 1000 - vel) * 0.35;
-      mx = t.clientX / (W.innerWidth || 1) - 0.5; my = t.clientY / (W.innerHeight || 1) - 0.5;
-    }, { passive: true });
-    var up = function () { touching = false; vel = clamp(vel, -5, 5); };
-    sec.addEventListener('touchend', up, { passive: true }); sec.addEventListener('touchcancel', up, { passive: true });
+    function wake() { if (!raf && inView && !d.hidden) { last = rlt = 0; raf = W.requestAnimationFrame(tick); } }
+    if ('IntersectionObserver' in W) new IntersectionObserver(function (es) { inView = es[es.length - 1].isIntersecting; if (inView) wake(); }, { rootMargin: '120px 0px' }).observe(sec);
+    d.addEventListener('visibilitychange', function () { if (!d.hidden) wake(); });
+    W.addEventListener('scroll', function () { hotT = performance.now() + 400; wake(); }, { passive: true });
+    if (W.ResizeObserver) { try { new ResizeObserver(function () { var w = stage.clientWidth; if (w !== stageW) measure(); }).observe(stage); } catch (e) { /* */ } }
+    /* ---- THE REST (1212a glide - law 22: a set-piece plays through to a designed rest, no half state stays on screen) ----
+       Two rests: the START (the first screen) and the END (the film's end frame with the stage just let go - W.__heroRest, the
+       part's own script - so the next swipe is the browser's own). The first swipe plays the whole film to the end rest: 2.8-3.5 s,
+       ease in-out (first-swipe-unlock.js hands its lift over through W.__fsGlide; a hard swipe never skips the film). After that a
+       finger inside the pin is the page's, as the first swipe's is: the film follows it 1:1 and its lift glides on to the rest in
+       the direction it last moved (0.6-1.2 s by the distance left, starting from the finger's own speed). A wheel, a key, the
+       scrollbar or a native glide that stops inside the pin (180 ms quiet) settles the same way. A touch, wheel, key or click
+       during a glide hands the page back at once; a scroll that is not ours (a link, a tool) ends it too. Lite / #still / a tool's
+       clock (window.__vt) / ?heroP: off, the page is plain. */
+    var R = (function () {
+      var root = d.documentElement, NP = { capture: true, passive: false }, PS = { capture: true, passive: true }, TAU = 500;
+      var G = null, gid = 0, qid = 0, first = true, hold = false, hid = null, hx = 0, hy = 0, hs = 0, hm = false, hsl = 0, HS = [];
+      var hdir = 0, gdir = 0, sdir = 0, touching = false, mouse = false, userT = -1e9, touchT = -1e9, quietT = 0, lastY = W.pageYOffset || 0;
+      function off() { return LITE || STILL || !!W.__vt || W.__heroP != null; }
+      function now() { return performance.now(); }
+      function at() { return W.pageYOffset || 0; }
+      function lim() { return M.max(0, root.scrollHeight - W.innerHeight); }
+      function go(y) { try { W.scrollTo({ top: y, left: 0, behavior: 'instant' }); } catch (x) { W.scrollTo(0, y); } }
+      function T(e) { var n = now(), t = e.timeStamp; return t > 0 && n - t >= 0 && n - t < 400 ? t : n; }
+      function find(l, i) { for (var k = 0; k < l.length; k++) if (l[k].identifier === i) return l[k]; return null; }
+      function endY() { var r = W.__heroRest ? W.__heroRest() : -1; return r < 0 ? heroTop + range + 6 : r; }
+      function inPin(y) { return y > heroTop + 0.5 && y < endY() - 0.5; }
+      function zone() {                                            // touch screens: a finger that lands on the film is the page's
+        if (hid !== null) return;
+        var on = !!touch && !off() && at() < endY() - 0.5;
+        if (on === hold) return;
+        hold = on; root.classList.toggle('hero-hold', on);
+        if (on) d.addEventListener('touchmove', tm, NP); else d.removeEventListener('touchmove', tm, NP);   // non-passive only while on the film
+      }
+      /* the curve: a cubic from the speed the page already has (m = a share of the average speed) to a stop ON the rest -
+         m 0 = ease in-out, m 3 = a flick's ease-out; it never passes the rest */
+      function curve(s, m) { return m * s * (1 - s) * (1 - s) + s * s * (3 - 2 * s); }
+      function stop() { G = null; if (gid) { W.cancelAnimationFrame(gid); gid = 0; } }
+      function glide(to, ms, v, mcap) {
+        stop();
+        var y0 = at(), D = to - y0;
+        if (M.abs(D) < 0.5) { zone(); return; }
+        gdir = D > 0 ? 1 : -1;
+        G = { to: to, y0: y0, D: D, T: ms, m: v && v * D > 0 ? M.min(mcap, v * ms / D) : 0, t0: now(), last: y0, v: 0 };
+        gid = W.requestAnimationFrame(step); wake();
+      }
+      function coast(v) {                                          // let go below the pin: the phone's own glide (the browser's was held)
+        stop(); var y0 = at();
+        G = { to: -1, y0: y0, D: 0, T: 0, m: 0, t0: now(), last: y0, v: v };
+        gid = W.requestAnimationFrame(step);
+      }
+      function step(t) {
+        gid = 0; if (!G) return;
+        if (M.abs(at() - G.last) > 3) { G = null; zone(); return; } // somebody else moved the page (a link, a tool): it is theirs now
+        var dt = M.max(0, t - G.t0), ny, done;
+        if (G.T) { var s = M.min(1, dt / G.T); done = s >= 1; ny = done ? G.to : G.y0 + G.D * curve(s, G.m); }
+        else { var k = M.exp(-dt / TAU); ny = G.y0 + G.v * TAU * (1 - k); done = M.abs(G.v) * k < 0.02; }
+        var mx = lim(); if (ny <= 0 || ny >= mx) { ny = ny <= 0 ? 0 : mx; done = true; }
+        go(ny); G.last = at();
+        if (done) { G = null; zone(); return; }
+        gid = W.requestAnimationFrame(step);
+      }
+      function toRest(dir, v) {
+        var y = at(), a = heroTop, b = endY(), span = M.max(1, b - a);
+        if (!dir) dir = (y - a) / span >= 0.5 ? 1 : -1;             // no way at all: the nearer rest
+        var to = dir > 0 ? b : a, k = M.min(1, M.abs(to - y) / span);
+        if (dir > 0 && first) { first = false; glide(to, k >= 0.6 ? 2800 + 700 * k : 5367 * k, v, 1.2); }   // THE FILM: the first time it plays through, 2.8-3.5 s in-out
+        else glide(to, 600 + 600 * k, v, 3);                       // THE SETTLE: 0.6-1.2 s by the distance left
+      }
+      function speed(tE) {                                         // the finger's px/ms over its last 100 ms (+ = page down); a rested finger gives none
+        var n = HS.length, l = HS[n - 1], i = n - 1, v = 0;
+        if (tE - l[0] < 90) { while (i > 0 && l[0] - HS[i - 1][0] <= 100) i--; if (l[0] - HS[i][0] < 12) i = 0; var dt = l[0] - HS[i][0]; if (dt > 0) v = (HS[i][1] - l[1]) / dt; }
+        return M.max(-6, M.min(6, v));
+      }
+      function ts(e) {
+        touching = true; userT = touchT = now(); stop();           // a finger during a glide: the page is the finger's at once
+        if (hid !== null || !hold || off() || root.classList.contains('fs-on') || e.touches.length > 1) return;   // the first swipe is first-swipe-unlock.js's
+        var tg = e.target; if (tg && tg.closest && tg.closest('[data-fs-skip],.menu,[role="dialog"],input,textarea,select')) return;
+        var t = e.changedTouches[0]; hid = t.identifier; hx = t.clientX; hy = t.clientY; hs = at(); hm = false; hsl = 0; HS = [[T(e), hy]];
+      }
+      function tm(e) {
+        if (hid === null) return;
+        if (e.touches.length > 1) { hid = null; return; }           // a second finger: the pinch is the browser's
+        var t = find(e.touches, hid); if (!t) return;
+        var dy = hy - t.clientY;
+        if (!hm) { if (M.abs(dy) < 8 && M.abs(hx - t.clientX) < 8) return; hm = true; hsl = M.max(-8, M.min(8, dy)); }   // a tap's wobble cancels nothing
+        if (!e.cancelable) { hid = null; return; }                 // the browser already scrolls this finger itself: its stop settles
+        e.preventDefault();
+        HS.push([T(e), t.clientY]); if (HS.length > 16) HS.shift();
+        var y = at(), ny = M.max(0, M.min(lim(), hs + dy - hsl));
+        if (ny !== y) { hdir = ny > y ? 1 : -1; go(ny); }
+      }
+      function te(e) {
+        touching = !!(e.touches && e.touches.length); userT = touchT = now();
+        if (hid === null || !find(e.changedTouches, hid)) { if (!touching) arm(); return; }
+        hid = null;
+        var y = at(), b = endY();
+        if (!hm) { if (inPin(y)) toRest(gdir || sdir || hdir, 0); zone(); return; }   // a tap that stopped a glide: on to the rest
+        var v = e.type === 'touchend' ? speed(T(e)) : 0, dir = M.abs(v) >= 0.1 ? (v > 0 ? 1 : -1) : hdir;
+        if (y >= b - 0.5 && y + v * TAU >= b - 0.5) { if (M.abs(v) >= 0.1) coast(v); zone(); return; }   // let go below the pin
+        toRest(dir, v);
+      }
+      function arm() { quietT = now(); if (!qid) qid = setTimeout(quiet, 190); }
+      function quiet() {                                           // the input stopped (a wheel, a key, the bar, a native glide): settle
+        qid = 0;
+        if (off() || G || hid !== null || touching || mouse) return;
+        var dt = now() - quietT; if (dt < 180) { qid = setTimeout(quiet, 185 - dt); return; }
+        zone();
+        if (inPin(at())) toRest(sdir, 0);
+      }
+      W.addEventListener('scroll', function () {
+        var y = at(), dy = y - lastY; lastY = y;
+        if (G || hid !== null) return;                              // ours: a glide, or the held finger we move ourselves
+        if (dy) sdir = dy > 0 ? 1 : -1;
+        if (touching || mouse || now() - userT < 3000) arm();      // the visitor's own scroll; a link's or a tool's with no input never settles
+        zone();
+      }, PS);
+      W.addEventListener('touchstart', ts, PS); W.addEventListener('touchend', te, PS); W.addEventListener('touchcancel', te, PS);
+      W.addEventListener('wheel', function () { userT = now(); stop(); }, PS);
+      W.addEventListener('keydown', function () { userT = now(); stop(); }, PS);
+      W.addEventListener('mousedown', function () { if (now() - touchT < 900) return; userT = now(); mouse = true; stop(); }, PS);   // a tap's own mouse events are not a click
+      W.addEventListener('mouseup', function () { if (!mouse) return; userT = now(); mouse = false; arm(); }, PS);
+      W.addEventListener('resize', zone);
+      function landed() { if (!off() && !touching && !G && hid === null && inPin(at())) toRest(0, 0); }   // a reload that lands inside the film
+      setTimeout(landed, 400); W.addEventListener('load', function () { setTimeout(landed, 300); });
+      /* the first swipe (first-swipe-unlock.js) hands its lift over: the film plays to its end rest */
+      W.__fsGlide = function (a, v, dir) {
+        if (off() || at() >= endY() - 0.5) return false;            // already through the film: the browser-like glide is right
+        toRest(M.abs(v) >= 0.1 ? (v > 0 ? 1 : -1) : dir, v);
+        return true;
+      };
+      zone();
+      return {
+        driving: function () { return !!G || hid !== null || (touching && root.classList.contains('fs-on')); },
+        state: function () { return { glide: G ? { to: G.to, T: G.T, m: +G.m.toFixed(2) } : null, hold: hold, held: hid !== null, first: first, end: endY(), sdir: sdir }; },
+        rest: function (dir) { toRest(dir, 0); }                    // a test's door (the WebKit shots)
+      };
+    })();
+    layout(); wake();
+    setTimeout(function () { sec.classList.add('hero-cue'); }, STILL ? 0 : 2200);   // the dot cue arrives as the intro settles (1211b)
+    W.__heroState = function () {
+      return { kind: kind, lite: LITE, p: pS, t: pT, f: clamp(pS / P_END, 0, 1) * M.max(0, (player ? player.count() : 1) - 1), blend: blend,
+        lo: player ? player.lo : -1, hi: player ? player.hi : -1, bt: player ? player.t : 0, geo: W.__heroGeo, orb: orb ? orb.state() : null,
+        stats: player ? player.stats() : null, heroTop: heroTop, range: range, stageH: stageH, run: !!raf, rest: R ? R.state() : null };
+    };
   }
   QC.ready(hero);
 })(window);

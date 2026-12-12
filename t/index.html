@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="1211c"><meta name="glow" content="a">
+<meta name="build" content="1212c"><meta name="glow" content="a">
 <meta name="robots" content="noindex,nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>QCell · We innovate. Others follow.</title>
@@ -34,32 +34,32 @@
 html{background:#021E33}body{margin:0;background:#FFF7EE}
 </style>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"QCell design concept","inLanguage":"en"}</script>
-<link rel="stylesheet" href="assets/base.css?v=1211c">
-<link rel="stylesheet" href="assets/10-shell.css?v=1211c">
-<link rel="stylesheet" href="assets/20-hero.css?v=1211c">
-<link rel="stylesheet" href="assets/24-prefix.css?v=1211c">
-<link rel="stylesheet" href="assets/30-fiveg.css?v=1211c">
-<link rel="stylesheet" href="assets/31-doors.css?v=1211c">
-<link rel="stylesheet" href="assets/32-bundles.css?v=1211c">
-<link rel="stylesheet" href="assets/34-home.css?v=1211c">
-<link rel="stylesheet" href="assets/46-qpower.css?v=1211c">
-<link rel="stylesheet" href="assets/50-qmoney.css?v=1211c">
-<link rel="stylesheet" href="assets/58-devices.css?v=1211c">
-<link rel="stylesheet" href="assets/62-tariffs.css?v=1211c">
-<link rel="stylesheet" href="assets/70-shops.css?v=1211c">
-<link rel="stylesheet" href="assets/85-streams.css?v=1211c">
-<link rel="stylesheet" href="assets/86-sheet.css?v=1211c">
-<link rel="stylesheet" href="assets/87-tight.css?v=1211c">
-<link rel="stylesheet" href="assets/88-afford.css?v=1211c">
-<link rel="stylesheet" href="assets/89-finish.css?v=1211c">
-<link rel="stylesheet" href="assets/glow-a.css?v=1211c">
+<link rel="stylesheet" href="assets/base.css?v=1212c">
+<link rel="stylesheet" href="assets/10-shell.css?v=1212c">
+<link rel="stylesheet" href="assets/20-hero.css?v=1212c">
+<link rel="stylesheet" href="assets/24-prefix.css?v=1212c">
+<link rel="stylesheet" href="assets/30-fiveg.css?v=1212c">
+<link rel="stylesheet" href="assets/31-doors.css?v=1212c">
+<link rel="stylesheet" href="assets/32-bundles.css?v=1212c">
+<link rel="stylesheet" href="assets/34-home.css?v=1212c">
+<link rel="stylesheet" href="assets/46-qpower.css?v=1212c">
+<link rel="stylesheet" href="assets/50-qmoney.css?v=1212c">
+<link rel="stylesheet" href="assets/58-devices.css?v=1212c">
+<link rel="stylesheet" href="assets/62-tariffs.css?v=1212c">
+<link rel="stylesheet" href="assets/70-shops.css?v=1212c">
+<link rel="stylesheet" href="assets/85-streams.css?v=1212c">
+<link rel="stylesheet" href="assets/86-sheet.css?v=1212c">
+<link rel="stylesheet" href="assets/87-tight.css?v=1212c">
+<link rel="stylesheet" href="assets/88-afford.css?v=1212c">
+<link rel="stylesheet" href="assets/89-finish.css?v=1212c">
+<link rel="stylesheet" href="assets/glow-a.css?v=1212c">
 <style>.fs-on .hero,.fs-on .hdr{touch-action:none}</style>
 <script>window.__fsEngine='SND';
 (function (W) {
   var AC = W.AudioContext || W.webkitAudioContext;
   if (!AC || W.__vt || /#still|intro-delay/.test(location.hash)) return;
   var M = Math, D = document, d = D.documentElement, ENG = W.__fsEngine || 'AfSound';
-  var armed = true, dead = false, pre = false, id = null, x0 = 0, y0 = 0, s0 = 0, slop = 0, moved = false, S = [], raf = 0, TAU = 500;
+  var armed = true, dead = false, id = null, x0 = 0, y0 = 0, s0 = 0, slop = 0, moved = false, S = [], raf = 0, TAU = 500;
   var NP = { capture: true, passive: false }, P = { capture: true, passive: true };
   d.className += ' fs-on';
   function eng() { return W[ENG]; }
@@ -81,8 +81,8 @@ html{background:#021E33}body{margin:0;background:#FFF7EE}
   function ts(e) {
     halt(); if (id !== null) return;
     var t = e.changedTouches[0]; id = t.identifier; x0 = t.clientX; y0 = t.clientY; s0 = top(); moved = false; S = [[T(e), y0]];
-    /* the sound engine is built while the finger lands (silent, suspended), so the lift has nothing heavy left: resume and play */
-    if (!pre && eng() && eng().ac) { pre = true; try { eng().ac(); } catch (x) { /* */ } }
+    /* 1212a: nothing is built while the finger lands - a touchstart may still become a scroll, and an in-app browser (a WebView)
+       RUNS a context made here; the engine is built inside the lift, the real gesture (sound-unlock.js) */
   }
   function tm(e) {
     if (id === null) return; var t = find(e.touches, id); if (!t) return; var dy = y0 - t.clientY;
@@ -101,7 +101,12 @@ html{background:#021E33}body{margin:0;background:#FFF7EE}
     /* the finger's speed over its last 100 ms (px per ms, + = page goes down); a finger that rested before lifting gives none */
     var n = S.length, l = S[n - 1], i = n - 1, v = 0;
     if (tE - l[0] < 90) { while (i > 0 && l[0] - S[i - 1][0] <= 100) i--; if (l[0] - S[i][0] < 12) i = 0; var dt = l[0] - S[i][0]; if (dt > 0) v = (S[i][1] - l[1]) / dt; }
-    v = M.max(-6, M.min(6, v)); if (M.abs(v) < .1) return;
+    v = M.max(-6, M.min(6, v));
+    /* A PAGE THAT OWNS THE GLIDE (QCell 1212a): a film hero takes the lift over - window.__fsGlide(y, v, way) returns true and the
+       film plays itself to its designed rest (a hard swipe never skips it); window.__fsMax() = the furthest the glide below may go */
+    try { if (W.__fsGlide && W.__fsGlide(a, v, a > s0 ? 1 : a < s0 ? -1 : 0)) return; } catch (x) { /* the browser-like glide below */ }
+    if (M.abs(v) < .1) return;
+    if (v > 0 && W.__fsMax) { var cap = +W.__fsMax(); if (cap > a && cap < mx) mx = cap; }
     /* the glide: the speed dies off by e every 500 ms - the iPhone's own momentum - on the clock of the lift itself */
     W.addEventListener('touchstart', halt, P); W.addEventListener('wheel', halt, P); W.addEventListener('keydown', halt, P);
     raf = requestAnimationFrame(function f(now) {
@@ -118,29 +123,30 @@ html{background:#021E33}body{margin:0;background:#FFF7EE}
   D.addEventListener('DOMContentLoaded', function () { setTimeout(function () { if (!eng()) { dead = true; if (id === null) release(); } }, 60); });
 })(window);
 </script>
-<script defer src="assets/afscroll.js?v=1211c"></script>
-<script defer src="assets/core.js?v=1211c"></script>
-<script defer src="assets/sound-unlock.js?v=1211c"></script>
-<script defer src="assets/site-sound-mix.js?v=1211c"></script>
-<script defer src="assets/sound.js?v=1211c"></script>
-<script defer src="assets/affordance.js?v=1211c"></script>
-<script defer src="assets/10-shell.js?v=1211c"></script>
-<script defer src="assets/20-hero.js?v=1211c"></script>
-<script defer src="assets/24-prefix.js?v=1211c"></script>
-<script defer src="assets/30-fiveg.js?v=1211c"></script>
-<script defer src="assets/31-houselit.js?v=1211c"></script>
-<script defer src="assets/32-bundles.js?v=1211c"></script>
-<script defer src="assets/34-home.js?v=1211c"></script>
-<script defer src="assets/46-qpower.js?v=1211c"></script>
-<script defer src="assets/50-qmoney.js?v=1211c"></script>
-<script defer src="assets/58-devices.js?v=1211c"></script>
-<script defer src="assets/62-tariffs.js?v=1211c"></script>
-<script defer src="assets/70-shops.js?v=1211c"></script>
-<script defer src="assets/85-streams.js?v=1211c"></script>
-<script defer src="assets/86-sheet.js?v=1211c"></script>
-<script defer src="assets/87-radio.js?v=1211c"></script>
-<script defer src="assets/88-afford.js?v=1211c"></script>
-<script defer src="assets/88-lit.js?v=1211c"></script>
+<script defer src="assets/afscroll.js?v=1212c"></script>
+<script defer src="assets/core.js?v=1212c"></script>
+<script defer src="assets/sound-unlock.js?v=1212c"></script>
+<script defer src="assets/site-sound-mix.js?v=1212c"></script>
+<script defer src="assets/sound.js?v=1212c"></script>
+<script defer src="assets/affordance.js?v=1212c"></script>
+<script defer src="assets/10-shell.js?v=1212c"></script>
+<script defer src="assets/20-hero.js?v=1212c"></script>
+<script defer src="assets/21-orb.js?v=1212c"></script>
+<script defer src="assets/24-prefix.js?v=1212c"></script>
+<script defer src="assets/30-fiveg.js?v=1212c"></script>
+<script defer src="assets/31-houselit.js?v=1212c"></script>
+<script defer src="assets/32-bundles.js?v=1212c"></script>
+<script defer src="assets/34-home.js?v=1212c"></script>
+<script defer src="assets/46-qpower.js?v=1212c"></script>
+<script defer src="assets/50-qmoney.js?v=1212c"></script>
+<script defer src="assets/58-devices.js?v=1212c"></script>
+<script defer src="assets/62-tariffs.js?v=1212c"></script>
+<script defer src="assets/70-shops.js?v=1212c"></script>
+<script defer src="assets/85-streams.js?v=1212c"></script>
+<script defer src="assets/86-sheet.js?v=1212c"></script>
+<script defer src="assets/87-radio.js?v=1212c"></script>
+<script defer src="assets/88-afford.js?v=1212c"></script>
+<script defer src="assets/88-lit.js?v=1212c"></script>
 </head>
 <body>
 <header class="hdr" id="hdr">
@@ -153,19 +159,52 @@ html{background:#021E33}body{margin:0;background:#FFF7EE}
   <ul class="menu-list"><li><a href="#fiveg">5G</a></li><li><a href="#home">Internet at home</a></li><li><a href="#prefix">New 83 numbers</a></li><li><a href="#bundles">Bundles</a></li><li><a href="#qmoney">The app and QMoney</a></li><li><a href="#qpower">QPower</a></li><li><a href="#devices">Router, eSIM, roaming</a></li><li><a href="#tariffs">Tariffs</a></li><li><a href="#firsts">Our firsts</a></li><li><a href="#shops">Find us</a></li><li><a href="#radio">QRadio, live</a></li></ul>
 </nav>
 <main id="main">
-<section id="top" class="hero hx t-night" data-quiet>
-  <!-- 1211c THE ORB ON THE MAST, a Cycles film (_look/r5/scene7.py, built by _look/r7/patch7.py): second 0 = QCell's logo orb ablaze
-       (29 rings of orange glass beads, the live orb's grid), the camera pulls back to the mast top, the signal switches on the whole
-       Gambia, a calm hold; the words land in the sky at ~4.6 s. Phone 1080x1860, desk 1920x1080, H.264. Reduced motion / save-data /
-       2g = the WebGL orb below (the 1211b hero) - the film is removed before it loads. -->
+<section id="top" class="hero hx t-night hero-seq" data-quiet data-hold-ok>
+  <!-- CREDITS (CC BY 4.0): mast model "Cell Tower" by HippoStance, https://sketchfab.com/3d-models/cell-tower-5f0db0473d4f4d0cb327009e3a243efe , licensed CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), re-materialled with lamps and a cradle added. Night lights: NASA Earth Observatory Black Marble 2016 (public domain). -->
+  <!-- 1212a THE ORB ON THE MAST: a Cycles film scrubbed by the scroll (the OCULO way, LIBRARY render-to-scroll) with the LOVED 1211b orb drawn
+       live on it (21-orb.js). Second 0 = the 1211b first screen: frame 0 of the film + the lit orb, then its ignition and the same words.
+       The scroll pulls the camera back from the orb to the mast top over the country; the orb rides the mast top of every frame.
+       data-hold-ok + 1212a glide (law 22, a set-piece plays through to a designed rest): the stage sticks and the film follows the page;
+       the first swipe plays the whole film to its END REST (the end frame, the stage just let go), a finger inside the pin scrubs it 1:1
+       and every stop glides on to the start or the end rest (20-hero.js THE REST) - no half state stays on screen.
+       Reduced motion / save-data / 2g = frame 0 + the still orb; the pack is never fetched. -->
   <div class="pin-stage hero-stage">
-    <picture class="hero-pic"><source media="(min-width:700px) and (min-aspect-ratio:1/1)" srcset="img/20-hero/v1211c/poster-d.webp">
-      <img class="hero-poster" src="img/20-hero/v1211c/poster-p.webp" alt="" fetchpriority="high" decoding="async"></picture>
-    <video class="hero-vid" autoplay muted playsinline preload="auto" disablepictureinpicture disableremoteplayback aria-hidden="true" tabindex="-1">
-      <source media="(min-width:700px) and (min-aspect-ratio:1/1)" src="img/20-hero/v1211c/hero-d.mp4" type="video/mp4">
-      <source src="img/20-hero/v1211c/hero-p.mp4" type="video/mp4">
-    </video>
-    <script>(function(){var v=document.currentScript.previousElementSibling,s=v.parentNode.parentNode,c=navigator.connection,r=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;if(r||(c&&(c.saveData||/(^|-)2g$/.test(c.effectiveType||'')))){v.removeAttribute('autoplay');v.preload='none';while(v.firstChild)v.removeChild(v.firstChild);v.parentNode.removeChild(v);var p=s.querySelector('.hero-pic');if(p)p.parentNode.removeChild(p)}else{v.muted=true;s.classList.add('hero-film')}})()</script>
+    <picture class="hero-pic"><img class="hero-poster" alt="" fetchpriority="high" decoding="async"></picture>
+    <script>(function(){
+      /* THE SWAP - the one constant: the frame pack the hero plays. 'img/20-hero/pack-temp/' = the placeholder (the 1211c film, orb masked out);
+         the real render lands in 'img/20-hero/pack/'. Each kind folder (phone 1080x2340, desk 1920x1080) holds meta.json, pack.bin,
+         poster.webp and orbtrack.json. Nothing else changes. */
+      var PACK = 'img/20-hero/pack/';
+      var d = document, s = d.currentScript, sec = s.parentNode.parentNode, W = window;
+      var mm = function (q) { return !!(W.matchMedia && W.matchMedia(q).matches); };
+      var kind = mm('(min-width:700px) and (min-aspect-ratio:1/1)') ? 'desk' : 'phone', base = PACK + kind + '/';
+      var c = navigator.connection, lite = mm('(prefers-reduced-motion: reduce)') || !!(c && (c.saveData || /(^|-)2g$/.test(c.effectiveType || '')));
+      var img = sec.querySelector('.hero-poster'); if (img) img.src = base + 'poster.webp';
+      var json = function (u) { return fetch(u).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }); };
+      var H = W.__hpack = { pack: PACK, kind: kind, base: base, lite: lite, track: json(base + 'orbtrack.json') };
+      H.track.catch(function () {});
+      if (lite) sec.className += ' hero-lite';
+      else {
+        H.index = json(base + 'meta.json');
+        H.probe = H.index.then(function (j) { var f = j.frames[0]; return fetch(base + 'pack.bin', { headers: { Range: 'bytes=' + f[0] + '-' + (f[0] + f[1] - 1) } }); });
+        H.index.catch(function () {}); H.probe.catch(function () {});
+      }
+      /* THE END REST (1212a glide): the film's end frame with the stage just let go (6 px), so the next swipe is the browser's own.
+         first-swipe-unlock.js never carries the first swipe past it (W.__fsMax), even before 20-hero.js is in. */
+      W.__heroRest = function () {
+        if (sec.classList.contains('hero-lite')) return -1;
+        var st = sec.querySelector('.hero-stage'), top = sec.getBoundingClientRect().top + (W.pageYOffset || 0);
+        return Math.round(top + sec.offsetHeight - Math.min(st ? st.offsetHeight : W.innerHeight, W.innerHeight)) + 6;
+      };
+      W.__fsMax = function () { var r = W.__heroRest(); return r < 0 ? 1e9 : r; };
+      H.track.then(function (t) {                                  /* the lit still orb where the live one lands on frame 0 (before any other script) */
+        var fb = sec.querySelector('.hero-fb'), f = t.frames[0], w = W.innerWidth, h = W.innerHeight, k = Math.max(w / t.w, h / t.h) * (!lite && mm('(hover: hover) and (pointer: fine)') ? 1.012 : 1);
+        if (!fb || fb.style.width) return;
+        var x = (w - t.w * k) / 2 + f[0] * k, y = (h - t.h * k) / 2 + f[1] * k, z = f[2] * k * 3;
+        fb.style.width = fb.style.height = z + 'px'; fb.style.left = (x - z / 2) + 'px'; fb.style.top = (y - z / 2) + 'px';
+      }).catch(function () {});
+    })()</script>
+    <canvas class="hero-plate" aria-hidden="true"></canvas>
     <div class="hero-fb" aria-hidden="true"></div>
     <canvas class="hero-cv" aria-hidden="true"></canvas>
     <div class="hero-fade" aria-hidden="true"></div>
@@ -193,6 +232,8 @@ html{background:#021E33}body{margin:0;background:#FFF7EE}
      All-in-one = Ultimate Bundle, https://qcell.gm/unlimited-data-bundles/ (picture Ultimate-Bundle.jpg-1.jpg): D75 1GB 15 Mins 50 SMS 7 Days ·
      D250 5GB 30 Mins 100 SMS 14 Days · D500 10GB 60 Mins 100 SMS 21 Days; buy "*343# - Choose Option 2".
      The cards dial *343# (not *303#): *303# is the Sunu Bundle, which has NO validity on qcell.gm - so it sits in the line under the cards (1GB D65, *303# reply 1).
+     1212a ONE CODE PER PLAN, ONE WAY: "*CODE# then N" everywhere (cards, the Sunu line, the sheet, the doors ticker, devices); the fixed bar dials
+     *343# too (it sat on the 10GB card's dial with *303#). Sources per code: _reports/job-1212a-facts.md.
      The other families (Unlimited, Roaming) and the full list are drawn by 32-bundles.js from the same facts block. -->
 <section id="bundles" class="sec t-night nx bx" aria-labelledby="bx-h">
   <div class="wrap bx-wrap">
@@ -213,26 +254,26 @@ html{background:#021E33}body{margin:0;background:#FFF7EE}
         <div class="bx-top"><p class="bx-big num"><b>1</b><small>GB</small></p><p class="bx-price price"><small>D</small>75</p></div>
         <p class="bx-meta"><b>7 days</b><span>15 mins</span><span>50 SMS</span></p>
         <span class="bx-gauge" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
-        <a class="bx-dial" href="tel:*343%23" aria-label="Dial *343#, then choose 2, for 1 GB, 7 days, D75"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg><span>Dial <b>*343#</b></span><small>then 2 · All-in-one</small></a>
+        <a class="bx-dial" href="tel:*343%23" aria-label="Dial *343# then 2, for 1 GB, 7 days, D75"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg><span>Dial <b>*343#</b></span><small>then 2 · All-in-one</small></a>
       </li>
       <li class="bx-card bx-hi" style="--n:5">
         <div class="bx-top"><p class="bx-big num"><b>5</b><small>GB</small></p><p class="bx-price price"><small>D</small>250</p></div>
         <p class="bx-meta"><b>14 days</b><span>30 mins</span><span>100 SMS</span></p>
         <span class="bx-gauge" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i><i></i><i></i></span>
-        <a class="bx-dial" href="tel:*343%23" aria-label="Dial *343#, then choose 2, for 5 GB, 14 days, D250"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg><span>Dial <b>*343#</b></span><small>then 2 · All-in-one</small></a>
+        <a class="bx-dial" href="tel:*343%23" aria-label="Dial *343# then 2, for 5 GB, 14 days, D250"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg><span>Dial <b>*343#</b></span><small>then 2 · All-in-one</small></a>
       </li>
       <li class="bx-card" style="--n:10">
         <div class="bx-top"><p class="bx-big num"><b>10</b><small>GB</small></p><p class="bx-price price"><small>D</small>500</p></div>
         <p class="bx-meta"><b>21 days</b><span>60 mins</span><span>100 SMS</span></p>
         <span class="bx-gauge" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></span>
-        <a class="bx-dial" href="tel:*343%23" aria-label="Dial *343#, then choose 2, for 10 GB, 21 days, D500"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg><span>Dial <b>*343#</b></span><small>then 2 · All-in-one</small></a>
+        <a class="bx-dial" href="tel:*343%23" aria-label="Dial *343# then 2, for 10 GB, 21 days, D500"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg><span>Dial <b>*343#</b></span><small>then 2 · All-in-one</small></a>
       </li>
     </ol>
     <p class="bx-note" id="bx-note">Minutes are off-net. Also in the QCell app and at every customer care centre.</p>
 
     <div class="bx-foot">
       <a class="bx-call" href="tel:111"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg><span>Call 111</span><small>QCell care, 8am to midnight</small></a>
-      <p class="bx-sunu">Data only? Sunu Bundle, 1&nbsp;GB for D65: <a href="tel:*303%23">dial *303#</a>, reply 1.</p>
+      <p class="bx-sunu">Data only? Sunu Bundle, 1&nbsp;GB for D65: <a href="tel:*303%23" aria-label="Dial *303# then 1, Sunu Bundle, 1 GB for D65">dial *303# then 1</a>.</p>
       <button class="sheet-row bx-all" id="bd-all-btn" type="button" data-sheet="bd-sheet" aria-expanded="false" aria-controls="bd-sheet"><span>See every bundle</span><i aria-hidden="true"></i></button>
       <div class="sheet" id="bd-sheet" role="dialog" aria-modal="true" aria-labelledby="bd-sheet-t" hidden>
         <div class="sheet-panel"><i class="sheet-grab" aria-hidden="true"></i>
@@ -333,7 +374,7 @@ html{background:#021E33}body{margin:0;background:#FFF7EE}
     </ul>
   </div>
   <div class="mq" data-quiet aria-label="Offers running now">
-  <div class="mq-track"><ul class="mq-row"><li><b>1GB</b><span>D65 on Sunu Bundle · dial *303#</span></li><li><b>Browse Beh Tass</b><span>recharge D25, browse free from 1am to 6am</span></li><li><b>Happy Time</b><span>50% off calls to any network, 6am to 10am</span></li><li><b>Wah Beh Tass</b><span>use D100 in the day, QCell to QCell calls and SMS are free until midnight</span></li><li><b>QPower</b><span>Cash Power from your airtime · *363#</span></li><li><b>83</b><span>your new number prefix</span></li><li><b>QFiber</b><span>30 days of free 20Mbps with a new connection</span></li><li><b>eFankanta</b><span>borrow up to D500 · *393#</span></li></ul><ul class="mq-row" aria-hidden="true"><li><b>1GB</b><span>D65 on Sunu Bundle · dial *303#</span></li><li><b>Browse Beh Tass</b><span>recharge D25, browse free from 1am to 6am</span></li><li><b>Happy Time</b><span>50% off calls to any network, 6am to 10am</span></li><li><b>Wah Beh Tass</b><span>use D100 in the day, QCell to QCell calls and SMS are free until midnight</span></li><li><b>QPower</b><span>Cash Power from your airtime · *363#</span></li><li><b>83</b><span>your new number prefix</span></li><li><b>QFiber</b><span>30 days of free 20Mbps with a new connection</span></li><li><b>eFankanta</b><span>borrow up to D500 · *393#</span></li></ul></div>
+  <div class="mq-track"><ul class="mq-row"><li><b>1GB</b><span>D65 on Sunu Bundle · dial *303# then 1</span></li><li><b>Browse Beh Tass</b><span>recharge D25, browse free from 1am to 6am</span></li><li><b>Happy Time</b><span>50% off calls to any network, 6am to 10am</span></li><li><b>Wah Beh Tass</b><span>use D100 in the day, QCell to QCell calls and SMS are free until midnight</span></li><li><b>QPower</b><span>Cash Power from your airtime · *363#</span></li><li><b>83</b><span>your new number prefix</span></li><li><b>QFiber</b><span>30 days of free 20Mbps with a new connection</span></li><li><b>eFankanta</b><span>borrow up to D500 · *393#</span></li></ul><ul class="mq-row" aria-hidden="true"><li><b>1GB</b><span>D65 on Sunu Bundle · dial *303# then 1</span></li><li><b>Browse Beh Tass</b><span>recharge D25, browse free from 1am to 6am</span></li><li><b>Happy Time</b><span>50% off calls to any network, 6am to 10am</span></li><li><b>Wah Beh Tass</b><span>use D100 in the day, QCell to QCell calls and SMS are free until midnight</span></li><li><b>QPower</b><span>Cash Power from your airtime · *363#</span></li><li><b>83</b><span>your new number prefix</span></li><li><b>QFiber</b><span>30 days of free 20Mbps with a new connection</span></li><li><b>eFankanta</b><span>borrow up to D500 · *393#</span></li></ul></div>
   </div>
 </section>
 <section id="home" class="sec t-night hm-sec" aria-labelledby="hm-h">
@@ -654,8 +695,8 @@ html{background:#021E33}body{margin:0;background:#FFF7EE}
       <div class="sheet-body">
         <p><b>QRoaming.</b> QCell: &ldquo;seamless connectivity in over 230 countries worldwide.&rdquo; Post-paid without roaming yet: a security deposit of D5,000.</p>
         <h4>International Voice Bundles</h4>
-        <p><b>5mins to 15mins</b> to Senegal (Orange &amp; FREE), Guinea Bissau (Orange) and Guinea Conakry (Orange). Dial <a class="ussd" href="tel:*343%23">*343#</a> then choose 5.</p>
-        <p><a class="dv-todial" href="#bundles" data-bd-fam="senegal">Pick a Senegal pack on the bundle ring</a></p>
+        <p><b>5mins to 15mins</b> to Senegal (Orange &amp; FREE), Guinea Bissau (Orange) and Guinea Conakry (Orange). Dial <a class="ussd" href="tel:*343%23">*343#</a> then 5.</p>
+        <p><a class="dv-todial" href="#bundles" data-bd-fam="senegal">Pick a Senegal pack in the bundles</a></p>
         <h4>Some of QCell's key roaming partners</h4>
         <p>Orange · Vodafone · Telkom · Singtel · Airtel · China Mobile · AT&amp;T · Verizon · T-Mobile · MTN</p>
         <h4>Routers and devices</h4>
@@ -964,8 +1005,8 @@ html{background:#021E33}body{margin:0;background:#FFF7EE}
 </footer>
 <nav class="bar" aria-label="Quick actions">
   <a href="tel:111"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg><span>Call 111<small>QCell care</small></span></a>
-  <a class="bar-main" href="tel:*303%23"><span>Dial *303#<small>Buy a bundle</small></span></a>
+  <a class="bar-main" href="tel:*343%23"><span>Dial *343#<small>Buy a bundle</small></span></a>
 </nav>
-<script>if(/[?&]perf=1/.test(location.search)){var s=document.createElement('script');s.src='assets/perf.js?v=1211c';document.head.appendChild(s)}</script>
+<script>if(/[?&]perf=1/.test(location.search)){var s=document.createElement('script');s.src='assets/perf.js?v=1212c';document.head.appendChild(s)}</script>
 </body>
 </html>

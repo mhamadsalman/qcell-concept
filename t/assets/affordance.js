@@ -257,7 +257,8 @@
     if (o.label) {
       lbl = d.createElement('span'); lbl.className = 'afd-label'; lbl.textContent = o.label; L.appendChild(lbl);
       var r = host.getBoundingClientRect(), lx, ly;
-      if (o.labelAt) { lx = o.labelAt[0] * r.width; ly = o.labelAt[1] * r.height; }
+      if (typeof o.labelAt === 'function') { var q = o.labelAt(host, r); lx = q.x; ly = q.y; }   /* a function: placed from the live layout */
+      else if (o.labelAt) { lx = o.labelAt[0] * r.width; ly = o.labelAt[1] * r.height; }
       else { var mx = -1e9, sx = 0; for (i = 0; i <= 10; i++) { var p = P(i / 10); mx = Math.max(mx, p.y); sx += p.x; } lx = sx / 11; ly = mx + 30; }
       lbl.style.left = lx + 'px'; lbl.style.top = ly + 'px';
       raf(function () { if (lbl) lbl.className = 'afd-label afd-on'; });

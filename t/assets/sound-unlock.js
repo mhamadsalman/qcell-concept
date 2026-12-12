@@ -34,6 +34,28 @@
   var RM = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   var ACT = ['touchend', 'pointerup', 'mousedown', 'click', 'keydown'];
 
+  /* THE REAL GESTURE (QCell 1212a, the law: the sound comes on from the visitor's first real gesture - the first swipe's touchend,
+     or a tap or a click - with no button, and never on load, focus or scroll alone, in ANY browser). In-app browsers (WhatsApp,
+     Instagram, Facebook on Android = a WebView) have NO autoplay lock on Web Audio: a context made there runs at once and every
+     script event could start it. So the browser is never the gate - this is: until the first real gesture only a TRUSTED touchend /
+     touch pointerup whose finger did not scroll the page natively (the first swipe held by first-swipe-unlock.js, a tap, a drag on
+     a control) or a TRUSTED click counts. A script's el.click() / dispatchEvent (a self-demo), a key, a wheel, a focus, a load, a
+     scroll never do. SoundUnlock.gesture = true from that moment (site-sound-mix.js builds and starts nothing before it). */
+  var DE = document.documentElement, T = { held: false, moved: false, y: 0 };
+  function sy() { return window.pageYOffset || DE.scrollTop || 0; }
+  addEventListener('touchstart', function (e) {
+    if (!e.isTrusted || (e.touches && e.touches.length > 1)) return;       // a new touch: its first finger
+    T.held = DE.classList.contains('fs-on'); T.moved = false; T.y = sy();  // fs-on = first-swipe-unlock.js holds this finger (the page moves itself)
+  }, { capture: true, passive: true });
+  addEventListener('pointercancel', function (e) { if (e.pointerType !== 'mouse') T.moved = true; }, { capture: true, passive: true });   // the browser took the finger: a pan or a zoom
+  addEventListener('scroll', function () { if (!T.held) T.moved = true; }, { capture: true, passive: true });
+  function real(e) {
+    if (!e || e.isTrusted !== true) return false;
+    if (e.type === 'click') return true;
+    if (e.type === 'touchend' || (e.type === 'pointerup' && e.pointerType !== 'mouse')) return !T.moved && (T.held || Math.abs(sy() - T.y) <= 2);
+    return false;
+  }
+
   function css() {
     if (document.getElementById('su-css')) return;
     var s = document.createElement('style'); s.id = 'su-css';
@@ -120,9 +142,11 @@
 
     function stop(e) { if (e.cancelable) e.preventDefault(); }
     function onAct(e) {
+      if (e.isTrusted === false) return;                                  /* a script's event is never the visitor (1212a) */
       if (e.type === 'keydown' && (e.metaKey || e.ctrlKey || e.altKey)) return;
       if (e.type === 'pointerup' && e.pointerType === 'mouse') return;   /* mouse: mousedown is the activation */
       if (document.hidden) return;
+      if (!SoundUnlock.gesture) { if (!real(e)) return; SoundUnlock.gesture = true; }   /* the first start: the first swipe's touchend, a tap or a click only */
       if (!started || !ctx || ctx.state !== 'running' || (IOS && media && media.paused)) unlock();
       if (!entered) enter();
     }
@@ -161,11 +185,12 @@
 
     var api = {
       unlock: unlock, enter: enter,
-      state: function () { return { ctx: ctx ? ctx.state : 'none', started: started, entered: entered, ios: IOS, media: media ? (media.paused ? 'paused' : 'playing') : 'none',
+      state: function () { return { ctx: ctx ? ctx.state : 'none', started: started, entered: entered, gesture: SoundUnlock.gesture, ios: IOS, media: media ? (media.paused ? 'paused' : 'playing') : 'none',
         session: ('audioSession' in navigator) ? navigator.audioSession.type : 'n/a' }; }
     };
     SoundUnlock.instance = api;
     return api;
   }
+  SoundUnlock.gesture = false;                                            // true from the visitor's first real gesture (see THE REAL GESTURE)
   window.SoundUnlock = SoundUnlock;
 })();

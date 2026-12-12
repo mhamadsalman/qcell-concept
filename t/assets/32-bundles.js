@@ -3,14 +3,16 @@
    Replaces the Q dial ring (a WebGL canvas, «stacked canvases» - the judges, 1210e). The default three cards are in the HTML (no flash, and a
    text reader sees the prices); this file wires the family row, relights the lamps, and fills the full list in the sheet (86-sheet.js opens it).
    THE FACTS - one block. Every number is QCell's own (sources: _reports/facts-38-bundles.md). A family is offered as cards only when every
-   bundle has a price, an allowance, a validity and a code; Sunu Bundle and Data Fiesta have no validity on qcell.gm, so they live in the list. */
+   bundle has a price, an allowance, a validity and a code; Sunu Bundle and Data Fiesta have no validity on qcell.gm, so they live in the list.
+   1212a ONE WAY: every code reads "*CODE# then N" (QCell's "Choose Option N" / "Reply N"), on the cards, in the sheet, under the cards and in the
+   doors ticker; sources per code: _reports/job-1212a-facts.md. */
 (function (W) {
   'use strict';
   var d = document, sec = d.getElementById('bundles'), QC = W.QC;
   if (!sec || !QC) return;
 
   var FAMILIES = [
-    { key: 'ultimate', name: 'Ultimate Bundle', kind: 'Data, off-net minutes and SMS', tab: 'All-in-one', code: '*343#', then: 'then choose 2', show: [0, 2, 3], hi: 1,
+    { key: 'ultimate', name: 'Ultimate Bundle', kind: 'Data, off-net minutes and SMS', tab: 'All-in-one', code: '*343#', then: 'then 2', show: [0, 2, 3], hi: 1,
       note: 'Minutes are off-net. Also in the QCell app and at every customer care centre.',
       head: ['Price', 'Data', 'Mins', 'SMS', 'Valid'],
       items: [
@@ -19,7 +21,7 @@
         { price: '250', data: '5GB', mins: '30 Mins', sms: '100 SMS', valid: '14 Days' },
         { price: '500', data: '10GB', mins: '60 Mins', sms: '100 SMS', valid: '21 Days' }
       ] },
-    { key: 'unlimited', name: 'Unlimited Bundle', kind: 'Unlimited speed and data', tab: 'Unlimited', code: '*343#', then: 'then choose 3', show: [0, 1, 2], hi: 1,
+    { key: 'unlimited', name: 'Unlimited Bundle', kind: 'Unlimited speed and data', tab: 'Unlimited', code: '*343#', then: 'then 3', show: [0, 1, 2], hi: 1,
       note: 'QCell: not capped in speed or data, the full speed of the 4G or 5G network.',
       head: ['Price', 'Data', 'Valid'],
       items: [
@@ -27,7 +29,7 @@
         { price: '1,400', data: 'Unlimited', valid: '3 Days' },
         { price: '3,300', data: 'Unlimited', valid: '7 Days' }
       ] },
-    { key: 'senegal', name: 'Senegal Roaming Pack', kind: 'Your QCell line in Senegal', tab: 'Roaming', code: '*343#', then: 'then choose 5', show: [1, 2, 4], hi: 1,
+    { key: 'senegal', name: 'Senegal Roaming Pack', kind: 'Your QCell line in Senegal', tab: 'Roaming', code: '*343#', then: 'then 5', show: [1, 2, 4], hi: 1,
       note: 'Stay connected whenever you are in Senegal.',
       head: ['Price', 'Bundle', 'Valid'],
       items: [
@@ -37,7 +39,7 @@
         { price: '995', data: '1GB', mins: '20 Mins', sms: '50 SMS', valid: '15 Days' },
         { price: '1,995', data: '3GB', mins: '30 Mins', sms: '75 SMS', valid: '30 Days' }
       ] },
-    { key: 'sunu', name: 'Sunu Bundle', kind: 'Mobile data bundles', code: '*303#', then: 'then reply 1',
+    { key: 'sunu', name: 'Sunu Bundle', kind: 'Mobile data bundles', code: '*303#', then: 'then 1',
       items: [
         { price: '7.5', data: '20MB' }, { price: '9', data: '40MB' }, { price: '18', data: '80MB' }, { price: '24', data: '100MB' },
         { price: '30', data: '150MB' }, { price: '40', data: '200MB' }, { price: '48', data: '250MB' }, { price: '53', data: '300MB' },
@@ -45,7 +47,7 @@
         { price: '150', data: '3GB' }, { price: '220', data: '4GB' }, { price: '250', data: '5GB' }, { price: '400', data: '8GB' },
         { price: '500', data: '10GB' }, { price: '650', data: '13GB' }, { price: '750', data: '15GB' }, { price: '1,250', data: '25GB' }
       ] },
-    { key: 'fiesta', name: 'Data Fiesta', kind: 'Social media bundles', code: '*343#', then: 'then choose 1',
+    { key: 'fiesta', name: 'Data Fiesta', kind: 'Social media bundles', code: '*343#', then: 'then 1',
       foot: 'For Facebook, WhatsApp, Instagram, TikTok, Snapchat, Telegram and X.',
       items: [{ price: '10', data: '50MB' }, { price: '40', data: '400MB' }, { price: '100', data: '1.2GB' }] }
   ];
@@ -73,7 +75,7 @@
       '<div class="bx-top">' + big + '<p class="bx-price price"><small>D</small>' + esc(it.price) + '</p></div>' +
       '<p class="bx-meta">' + meta.join('') + '</p>' +
       '<span class="bx-gauge' + (unl ? ' bx-all' : '') + '" aria-hidden="true">' + g + '</span>' +
-      '<a class="bx-dial" href="' + tel(f.code) + '" aria-label="Dial ' + esc(f.code) + ', ' + esc(f.then) + ', for ' + esc(say) + '">' + PHONE +
+      '<a class="bx-dial" href="' + tel(f.code) + '" aria-label="Dial ' + esc(f.code) + ' ' + esc(f.then) + ', for ' + esc(say) + '">' + PHONE +
       '<span>Dial <b>' + esc(f.code) + '</b></span><small>' + esc(f.then.replace('choose ', '') + ' · ' + f.tab) + '</small></a></li>';
   }
 
@@ -109,6 +111,11 @@
     });
     place(); W.addEventListener('resize', place);
     if (d.fonts && d.fonts.ready) d.fonts.ready.then(place);
+    // 1212a: a link elsewhere that names a family (58-devices: "Pick a Senegal pack") lands on the cards of THAT family, not All-in-one
+    d.addEventListener('click', function (e) {
+      var a = e.target.closest && e.target.closest('a[data-bd-fam]'); if (!a) return;
+      var k = a.getAttribute('data-bd-fam'); if (sec.querySelector('.bx-fam[data-fam="' + k + '"]')) pick(k, true);
+    });
 
     // the lamps switch on the first time the cards are in sight (and at once under reduced motion / #still)
     if (QC.reduced || QC.still) light();

@@ -411,9 +411,17 @@
     function now() { return logMode ? performance.now() / 1000 : (ctx ? ctx.currentTime + 0.02 : 0); }
     function log(cmd, arg, extra) { W.__sndlog.push(ext({t: now(), cmd: cmd, arg: arg}, extra)); }
 
-    S.ac = function () {                  // the ONE AudioContext; built silently while the finger lands (first-swipe-unlock.js)
+    /* THE REAL GESTURE (QCell 1212a): nothing is built or started before the visitor's own first swipe (its touchend), tap or click.
+       In-app browsers (WhatsApp, Instagram, Facebook on Android = a WebView) do not lock Web Audio: an AudioContext made there RUNS at
+       once, so the browser's autoplay rule is never the gate - this is. sound-unlock.js keeps SoundUnlock.gesture (trusted events only). */
+    function gestured() {
+      var U = W.SoundUnlock; if (U && typeof U.gesture === 'boolean') return U.gesture;
+      var ua = W.navigator && W.navigator.userActivation; return ua ? !!ua.hasBeenActive : true;
+    }
+    S.ac = function () {                  // the ONE AudioContext; built inside the real gesture (sound-unlock.js), never before it
       if (logMode) return null;
       if (ctx) return ctx;
+      if (!gestured()) return null;       // 1212a: no AudioContext at all before the real gesture (a touchstart may still become a scroll)
       var AC = W.AudioContext || W.webkitAudioContext; if (!AC) return null;
       try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) { /* */ }
       try { ctx = new AC({latencyHint: 'interactive'}); } catch (e) { try { ctx = new AC(); } catch (e2) { return null; } }
@@ -424,6 +432,7 @@
     };
     S.wants = function () { return !S.muted; };
     S.start = function () {
+      if (!logMode && !gestured()) return;  // 1212a: a script, a load, a focus or a scroll alone never starts the sound (logMode = smooth.py's clock, silent)
       if (S.on) { if (ctx && ctx.state !== 'running') try { ctx.resume(); } catch (e) { /* */ } return; }
       S.on = true;
       if (!scene) scene = detectScene() || firstScene(cfg);
@@ -560,7 +569,7 @@
     ['pointerdown', 'touchstart', 'keydown', 'wheel'].forEach(function (n) { W.addEventListener(n, input, {passive: true, capture: true}); });
     var hideT = 0;
     D.addEventListener('visibilitychange', function () {
-      if (!ctx || !eng) return;
+      if (!ctx || !eng || !S.on) return;    // 1212a: a tab coming back never wakes a sound the visitor has not started
       if (D.hidden) { eng.fadeTo(0, ctx.currentTime, 0.08); clearTimeout(hideT); hideT = setTimeout(function () { if (D.hidden && ctx.state === 'running') ctx.suspend(); }, 400); }
       else { clearTimeout(hideT); var go = function () { if (!S.muted) eng.fadeTo(1, ctx.currentTime, 0.4); };
         if (ctx.state !== 'running') { var p = ctx.resume(); if (p && p.then) p.then(go, function () { /* the next touch (sound-unlock.js) */ }); } else go(); }
