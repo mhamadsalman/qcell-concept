@@ -1,0 +1,89 @@
+/* 89-grounds.css - THE RHYTHM OF GROUNDS (1213, the owner: «the website look dark, all same dark blue background, why we didnt use orange brighter
+   background, mix it up and white and dark also»). Loaded after every section's css (number order, after 89-finish), before the type glow.
+   The page now reads   hero (night) · bundles ORANGE · 5G TRUE NIGHT (+ the doors) · home GLACIER · 83 ORANGE · QMoney GLACIER · QPower NIGHT ·
+   devices ORANGE · tariffs GLACIER · firsts NIGHT · shops ORANGE · footer NIGHT   - no two neighbours share a ground.
+   ORANGE = the panel he loved («Turn the Q. Pick your bundle.», his words 2026-12-12: «This orange panel colors should be the main on all other orange
+   panels»): the exact .t-orange recipe of base.css + its white type glow (glow-a.css .t-orange) - never re-painted here.
+   GLACIER = his words 2026-12-12 «Panel above make it white glacier background not dark»: cold white with a breath of ice blue, ink text, orange lamps.
+   The section classes (t-orange / t-white + g-orange / g-glacier) sit in the parts; core.js reads them for the feathers (NO HARD CUTS) and the type. */
+
+/* ---- GLACIER: cold white, ice-blue breath, one warm lamp corner; the day dot horizon stays at the foot ---- */
+.g-glacier{background:var(--grain),url(dl-day.webp) center bottom/max(100%,760px) auto no-repeat,
+  radial-gradient(640px 480px at 104% -40px,rgba(250,141,37,.13),rgba(250,141,37,0) 64%),
+  radial-gradient(860px 720px at -200px 58%,rgba(126,184,236,.26),rgba(126,184,236,0) 66%),
+  radial-gradient(700px 520px at 110% 92%,rgba(166,208,242,.22),rgba(166,208,242,0) 66%),
+  linear-gradient(180deg,#FFFFFF 0%,#F5F9FD 46%,#EBF3FA 100%);
+  background-repeat:repeat,no-repeat,no-repeat,no-repeat,no-repeat,no-repeat;
+  color:var(--ink);--text:#031624;--text-soft:rgba(3,22,36,.74);--line:rgba(3,22,36,.12)}
+.g-glacier .eyebrow{color:#C2560F}                     /* orange label on white: #C2560F = 4.9:1 on #fff (AA) */
+.g-glacier .glass{background:linear-gradient(172deg,rgba(255,255,255,.92),rgba(255,255,255,.62) 52%,rgba(255,255,255,.8));border-color:rgba(3,22,36,.08);
+  box-shadow:inset 0 1px 0 #fff,0 24px 50px -30px rgba(9,52,92,.35),0 2px 6px -2px rgba(9,52,92,.08)}
+
+/* ---- ORANGE: white lamps (the logo's dots read white-hot on orange); text ink or white ---- */
+.g-orange{--lamp:radial-gradient(circle,#fff 0,#FFF7EC 46%,#FFE6C8 100%);
+  --lamp-glow:0 0 0 .22em rgba(255,255,255,.22),0 0 .7em rgba(255,255,255,.9),0 0 1.6em rgba(255,250,240,.45)}
+
+/* ---- 5G: TRUE night - near-black navy, no grey-blue fog; the Dot Light field (canvas) and her picture stay as they are ---- */
+#fiveg.fg-sec{background-image:var(--grain),radial-gradient(70% 34% at 108% 38%,rgba(255,138,40,.16),rgba(255,138,40,0) 70%),
+  linear-gradient(180deg,#02131F 0,#010D18 300px,#010A13 48%,#010C17 82%,#02131F 100%);background-repeat:repeat,no-repeat,no-repeat}
+#doors.t-night{background:var(--grain),linear-gradient(180deg,#02131F 0%,#021A2D 100%);background-repeat:repeat,no-repeat}
+
+/* ---- THE MELTS (law 18): every change of ground melts in 80-120 px ---- */
+:is(#bundles,#fiveg,#doors,#home,#prefix,#qmoney,#qpower,#devices,#tariffs,#firsts,#shops)>.dl-melt-b{height:110px}
+:is(#bundles,#fiveg,#doors,#home,#prefix,#qmoney,#qpower,#devices,#tariffs,#firsts,#shops)>.dl-melt-t,body>footer>.dl-melt-t{height:100px}
+/* the bundles open out of the hero's own night: 20-hero.css paints that join (#bundles::before, 60 px solid + 160 px fade = a dark band on the
+   orange panel); here it is the same night melting into orange in 120 px. The hero's file is not touched. */
+#top.hdf+#bundles::before{height:120px;background:linear-gradient(180deg,#021A2D 0,rgba(2,26,45,.84) 18px,rgba(2,26,45,.52) 46px,rgba(2,26,45,.2) 82px,rgba(2,26,45,0) 120px)}
+#bundles>.dl-melt-t{display:none}
+#bundles>.dl-melt-b{display:block}                     /* 30-fiveg.css hid it when both were night: orange now melts into the 5G night */
+
+/* ---- TEXT ON ORANGE (measured: white on #FA8D25 = 2.4:1 FAILS AA, ink #031624 on it = 7.9:1): the display titles and the big GB numbers keep his
+   white 7 (the loved recipe); every word you READ on orange is ink. ---- */
+.g-orange.nx{--nx-dim:rgba(3,22,36,.8);--nx-soft:rgba(3,22,36,.88);--nx-lampg:radial-gradient(circle,#fff 0 22%,#FFF8EE 40%,rgba(255,255,255,.55) 62%,rgba(255,255,255,0) 76%)}
+#bundles .bx-gauge i::after{box-shadow:0 0 10px rgba(255,255,255,.85)}
+#bundles .bx-fams{background:rgba(3,22,36,.1);box-shadow:inset 0 0 0 1px rgba(3,22,36,.12)}
+#bundles .bx-fam{color:rgba(3,22,36,.86)}
+#bundles .bx-fam[aria-selected="true"]{color:#fff;text-shadow:none}
+#bundles .bx-thumb{background:linear-gradient(165deg,#0B3552,#031624);box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 10px 24px -10px rgba(60,16,0,.55)}
+#bundles .bx-pick .bx-price,#bundles .bx-pick .bx-price small{color:rgba(3,22,36,.82)}
+#bundles .bx-pick[aria-pressed="true"] .bx-price{color:#031624}
+#bundles .bx-pick[aria-pressed="true"]::after{background:#031624;box-shadow:none}
+#bundles .bx-days,#bundles .bx-note,#bundles .bx-call small{color:rgba(3,22,36,.8)}
+#bundles .bx-now,#bundles .bx-sunu{color:rgba(3,22,36,.88)}
+#bundles .bx-now b{color:#031624}
+#bundles .bx-sunu a{color:#031624;text-decoration-color:rgba(3,22,36,.45)}
+#bundles .bx-dial,#bundles .bx-card.bx-hi .bx-dial{background:linear-gradient(165deg,#0B3552,#031624);color:#fff;text-shadow:none;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 0 0 1px rgba(255,255,255,.18),0 16px 34px -12px rgba(60,16,0,.6)}
+#bundles .bx-call{color:#031624;background:rgba(255,255,255,.22);box-shadow:inset 0 0 0 1px rgba(3,22,36,.16)}
+#bundles .bx-call svg{color:#031624}
+.g-orange .sheet-row,.g-orange .bd-all-btn{color:#031624}
+
+/* the 83 on orange: the ground is the loved panel; the number tool is a piece of night on it (its white digits keep their light) */
+#prefix.px-sec{background:var(--grain),radial-gradient(760px 600px at 78% 60px,rgba(255,243,220,.82),rgba(255,217,160,.4) 38%,rgba(255,203,0,0) 70%),radial-gradient(860px 720px at -140px 52%,rgba(242,101,41,.34),rgba(242,101,41,0) 68%),radial-gradient(900px 760px at 108% 100%,rgba(242,101,41,.4),rgba(242,101,41,0) 66%),linear-gradient(168deg,#FFB14E 0%,#FA8D25 46%,#F26F22 100%);
+  background-repeat:repeat,no-repeat,no-repeat,no-repeat,no-repeat}
+#prefix .px-lead,#prefix .px-lead *{color:rgba(3,22,36,.86)}
+#prefix .px-card.glass{background:radial-gradient(120% 70% at 18% 0,rgba(255,236,205,.14),rgba(255,236,205,0) 58%),linear-gradient(180deg,#0B2740 0%,#031624 100%);border-color:rgba(255,236,205,.28)}
+
+/* devices on orange: the tab row reads in ink */
+#devices .dv-tabs{background:rgba(3,22,36,.1);box-shadow:inset 0 0 0 1px rgba(3,22,36,.12)}
+#devices .dv-tab{color:rgba(3,22,36,.86)}
+#devices .dv-tab[aria-selected="true"]{color:#031624}
+
+/* shops on orange: the head-office card is a piece of night */
+#shops .sh-card{background:radial-gradient(120% 70% at 18% 0,rgba(255,236,205,.14),rgba(255,236,205,0) 58%),linear-gradient(180deg,#0B2740 0%,#031624 100%);color:#fff;
+  border:1px solid rgba(255,236,205,.22);box-shadow:0 24px 50px -26px rgba(60,16,0,.6);--text-soft:rgba(255,255,255,.78)}
+#shops .sh-card .sh-card-n{color:#fff}
+#shops .sh-card .sh-card-k{color:#FFB467}
+.g-orange .eyebrow{color:#031624}
+
+/* ---- TEXT ON GLACIER: ink; the QMoney code cards are pieces of night; the action labels lose their dark shadow ---- */
+.g-glacier .eyebrow{color:#A9480B}                     /* 5.6:1 on the glacier */
+#qmoney .am-code,#qmoney a.am-code{background:radial-gradient(90% 80% at 50% 0,rgba(250,141,37,.3),rgba(250,141,37,0) 70%),linear-gradient(180deg,#0B2740 0%,#031624 100%);color:#fff}
+#qmoney .am-code small{color:#FFB467}
+#qmoney .am-acts li{color:#031624;text-shadow:none}
+#qmoney .am-acts i{background:linear-gradient(180deg,#0B2740 0%,#031624 100%)}
+#qmoney .am-stores,#qmoney .am-stores *:not(.btn-primary):not(.btn-primary *){text-shadow:none}
+
+/* ---- THE FOOT FEATHER ON TOP: core.js melts each upper section's foot into the lower one's head colour; that feather sat under the lamp
+   canvases and the cards, so the cut stayed. It now paints over them (paint only, no taps caught). ---- */
+:is(#bundles,#fiveg,#doors,#home,#prefix,#qmoney,#qpower,#devices,#tariffs,#firsts,#shops)>.dl-melt-b{z-index:3}

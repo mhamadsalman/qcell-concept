@@ -130,17 +130,11 @@
 /* desk: the film keeps the full screen height it was framed for (1211a/1212f: 100vh), the 88svh hero lets only its foot go under the seam */
 @media (min-width:760px) and (min-aspect-ratio:4/5){.hfr .hseq-poster,.hfr .hseq-vid{bottom:auto;height:100vh;height:100svh}}
 
-/* ===== 1212g THE DOT FILM (22-dotfilm.js): one canvas from the hero top to the third plan card, light over the page (alpha-0 lamps add).
-   The words wait for the film: the eyebrow (who) at 0.6 s, the title, lead and the button with the orb (.hfr-on at 5.55 s). ===== */
-#top .df-cv{position:absolute;left:0;top:0;width:100%;height:100%;z-index:2;pointer-events:none;display:block}
-#top.hdf{z-index:2}   /* #top isolates: its canvas reaches into the plan cards only if the hero's own layer sits over #bundles (pointer-events stay on the cards) */
+/* ===== 1212g -> 1213p: the words wait for the film: the button from 0.9 s, the title, lead and the eyebrow with the rest (.hfr-on). ===== */
 .hdf:not(.hfr-on):not(.hfr-rest) .hero-w5{animation:none;opacity:0}
 .hdf.hfr-on .hero-w5{animation-delay:.95s}
 .hdf:not(.hfr-on):not(.hfr-rest) .hero-scrim{opacity:0}
 .hdf.hdf-who:not(.hfr-on):not(.hfr-rest) .hero-w1{animation:hero-in .9s cubic-bezier(.16,1,.3,1) .05s both;opacity:1}
-.hdf .hseq-names{z-index:1}
-.hfr-still .df-cv{display:block}
-@media (prefers-reduced-motion:reduce){#top .df-cv{display:none}}
 
 /* 1212g the seam: the plan cards' top starts as the hero's own night (the warm corner light of .t-night read as a brown band under the film) */
 #top.hdf+#bundles::before{content:"";position:absolute;left:0;right:0;top:0;height:220px;background:linear-gradient(180deg,#021A2D 0,#021A2D 60px,rgba(2,26,45,0) 100%);pointer-events:none;z-index:0}
@@ -153,15 +147,15 @@
 @media (min-width:760px) and (min-aspect-ratio:4/5){.hfr .hseq-loop{object-position:50% 50%;bottom:auto;height:100vh;height:100svh}}
 .hfm.hfr-on .hseq-vid.on,.hfm.hfr-on .hfr-pic{opacity:1}
 .hfm.hdf:not(.hfr-on):not(.hfr-rest) .hero-w5{animation:hero-in .8s cubic-bezier(.16,1,.3,1) .9s both;opacity:1}   /* what to tap: from 0.9 s */
-.hfm .hero-title{text-shadow:0 0 .32em rgba(2,22,40,.78),0 0 .9em rgba(2,22,40,.5)}
-.hfm .hero-lead,.hfm .hero-w1{text-shadow:0 0 10px rgba(2,22,40,.95),0 0 26px rgba(2,22,40,.72)}
-.hfm .hero-scrim{background:linear-gradient(180deg,rgba(2,26,45,0) 0,rgba(2,26,45,.26) 34%,rgba(2,26,45,.6) 74%,#021A2D 100%)}
-.hfm .hseq-nm{text-shadow:0 0 8px rgba(2,22,40,.9),0 1px 2px rgba(0,0,0,.85)}
+.hfm .hero-title{text-shadow:0 0 .32em rgba(4,4,6,.8),0 0 .9em rgba(4,4,6,.5)}
+.hfm .hero-lead,.hfm .hero-w1{text-shadow:0 0 10px rgba(4,4,6,.95),0 0 26px rgba(4,4,6,.72)}
+.hfm .hero-scrim{background:linear-gradient(180deg,rgba(5,5,7,0) 0,rgba(5,5,7,.28) 34%,rgba(5,5,7,.66) 80%,#021A2D 100%)}   /* 1213p: the film's true black; the plan night only at the seam */
+.hfm .hseq-nm{z-index:1;text-shadow:0 0 8px rgba(4,4,6,.9),0 1px 2px rgba(0,0,0,.85)}
 /* 1212h r2 (the sealed eye: «nothing tells a stranger this is the Gambia's first 5G» / «Pick a bundle. cut off at the bottom edge»):
    the first second says what this is in one crisp white-halo display line; it leaves as Banjul is struck (.hero-struck). The phone hero is the
    whole screen (nothing of the next section is cut at its foot) and the film is clipped at the hero's own foot, melting into the plan night. */
 .hero-tag{position:absolute;z-index:1;left:var(--pad);right:var(--pad);top:57%;margin:0;pointer-events:none;color:#fff;
-  font:700 clamp(2.05rem,10vw,3.6rem)/1.02 var(--f-display);letter-spacing:-.04em;text-shadow:0 0 .28em rgba(2,22,40,.92),0 0 .8em rgba(2,22,40,.62);
+  font:700 clamp(2.05rem,10vw,3.6rem)/1.02 var(--f-display);letter-spacing:-.04em;text-shadow:0 0 .28em rgba(4,4,6,.92),0 0 .8em rgba(4,4,6,.62);
   animation:hero-in .7s cubic-bezier(.16,1,.3,1) .2s both}
 .hfm.hero-struck .hero-tag{animation:hero-tagout .5s ease both;opacity:0}   /* 1212h: opacity 0 also without the animation (a capture or a paused clock never shows two headlines) */
 @keyframes hero-tagout{from{opacity:1}to{opacity:0;transform:translate3d(0,-10px,0)}}
@@ -169,3 +163,6 @@
 #top.hfm .hero-stage{overflow:hidden}
 @media not ((min-width:700px) and (min-aspect-ratio:1/1)){#top.hero.hfm{height:100vh;height:100svh}}
 @media (min-width:700px) and (min-aspect-ratio:1/1){.hero-tag{top:auto;bottom:16%;left:clamp(40px,6.6vw,112px);right:auto;font-size:clamp(2.6rem,4.6vw,4.6rem)}}
+
+/* 1213p: the film appears at once over its own frame-0 poster - never a dissolve of two frames */
+.hfm .hseq-vid{transition:none}

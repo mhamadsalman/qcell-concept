@@ -118,7 +118,7 @@
 /* 1212h r2 THE BUNDLE CHOICE IN THE ORB NIGHT (the eye's lowest line, THE MENU 3/10: «a plain list with buttons ... the orb-and-tower world of
    screen 1 is gone»). The stacked glass cards go: the country at night in live lamps (.bx-night, 32-bundles.js), the orb breathing top right;
    the three bundles stand under it as big type (GB, price, days), one tap fires the orb's beam onto Banjul and the light runs up the river,
-   farther per size; one lit Dial button carries the picked bundle. .bx-card + .bx-gauge stay: the snake's hook (20-hero.js) */
+   farther per size; one lit Dial button carries the picked bundle. */
 #bundles .bx-head{margin-bottom:14px}
 #bundles .bx-fams{margin-bottom:0}
 .bx-night{position:relative;height:clamp(250px,70vw,440px);margin-top:-4px;pointer-events:none;

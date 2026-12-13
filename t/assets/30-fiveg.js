@@ -86,7 +86,7 @@
         ' vA=(.7+.55*h(s+7.))/(1.+bl*bl*26.)*(1.+pu*1.6+big*.8)*(rib<0.?.42:1.);vA*=1.+f*1.5;',
         ' vSharp=1./(1.+bl*9.);',
         // THE PARTICLE BRAIN steal: each silk thread leaves a lamp of the ground (a white-hot spark), scatters, then organises into its ribbon.
-        // uArr = how far the 5G opening has come up the screen (scroll-driven, eased in the clock); the right end of the silk forms first (the snake's side).
+        // uArr = how far the 5G opening has come up the screen (scroll-driven, eased in the clock); the right end of the silk forms first.
         ' if(rib>-.5&&uArr<.999){float st=(1.-u)*.5+h(s+12.)*.35;float e=smoothstep(st,st+.3,uArr*1.15);float fl=sin(3.1416*e);',
         '  vec3 L=lamp(floor(h(s+13.)*uL),0.);vec2 q=mix(L.xy,gl_Position.xy,e*e*(3.-2.*e))+(vec2(h(s+14.),h(s+15.))-.5)*.34*fl;',
         '  float k=step(uK.x,q.x)*step(q.x,uK.z)*step(uK.w,q.y)*step(q.y,uK.y);',

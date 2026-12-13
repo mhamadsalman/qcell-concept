@@ -21,7 +21,10 @@
   var d = document, QC = W.QC;
   var PAL = {
     gold: { c1: [.42, .72, 1], c2: [1, .95, .86], c3: [1, .56, .16], dot: [1, .58, .18], lit: [1, .97, .9], light: 0 },
-    blue: { c1: [.03, .2, .38], c2: [.1, .45, .74], c3: [.26, .6, .92], dot: [.05, .24, .42], lit: [.98, .5, .12], light: 1 }
+    blue: { c1: [.03, .2, .38], c2: [.1, .45, .74], c3: [.26, .6, .92], dot: [.05, .24, .42], lit: [.98, .5, .12], light: 1 },
+    // 1213 THE GROUNDS: white lamps on the orange panels, orange lamps on the glacier (put() picks the palette from the section's ground)
+    white: { c1: [1, 1, 1], c2: [1, .97, .9], c3: [1, .9, .76], dot: [1, .98, .94], lit: [1, 1, 1], light: 1 },
+    ember: { c1: [.96, .5, .12], c2: [1, .66, .3], c3: [.9, .36, .06], dot: [.97, .52, .14], lit: [.93, .33, .04], light: 1 }
   };
   var MODES = { drift: 0, twinkle: 1, orbit: 2, rise: 3, sway: 4, glow: 5 };
   var VS = [
@@ -155,8 +158,8 @@
     var $ = function (s) { return d.querySelector(s); };
     // 1209 COOL: a section's WebGL context is made only when it comes within a screen, never all six at load
     var idle = W.requestIdleCallback ? function (f) { W.requestIdleCallback(f, { timeout: 700 }); } : function (f) { setTimeout(f, 60); };
-    var put = function (el, o) { if (!el) return; var io = QC.inview(el, function (v) { if (v && !el.__qs) { if (io) io.disconnect(); idle(function () { mount(el, o); }); } }, '250% 0px'); };   // made in an idle moment ~2 screens ahead: the shader compile never lands inside a swipe
-    put($('#bundles'), { palette: 'gold', seed: 8, density: .85, flow: { y: .16, dir: -1, tilt: -.55, amp: .9, speed: .75, bend: .4, ribs: 4, amt: .62 }, dots: { mode: 'drift', h: 520, n: 1.1 }, dotAmt: 1.15, fade: 110 });   // 1212g chapter 1: the snake's lamps all over the plan cards - silk under the title, live lamps at the foot (the painted dl-night ground was the 'super low quality' dots)
+    var put = function (el, o) { if (!el) return; var cl = el.classList; o.palette = cl.contains('t-orange') ? 'white' : cl.contains('t-white') || cl.contains('t-paper') ? 'ember' : o.palette; var io = QC.inview(el, function (v) { if (v && !el.__qs) { if (io) io.disconnect(); idle(function () { mount(el, o); }); } }, '250% 0px'); };   // made in an idle moment ~2 screens ahead: the shader compile never lands inside a swipe
+    put($('#bundles'), { palette: 'gold', seed: 8, density: .85, flow: { y: .16, dir: -1, tilt: -.55, amp: .9, speed: .75, bend: .4, ribs: 4, amt: .62 }, dots: { mode: 'drift', h: 520, n: 1.1 }, dotAmt: 1.15, fade: 110 });   // 1212g chapter 1: lamps all over the plan cards - silk under the title, live lamps at the foot (the painted dl-night ground was the 'super low quality' dots)
     var qm = $('#qmoney');
     if (qm) put(qm, { palette: 'gold', seed: 2, density: .9, flow: { y: $('#qmoney .am-phone') || .4, dir: 1, tilt: .35, amp: .8, speed: .85, bend: .9, ribs: 4, amt: .85 },
       ring: { el: $('#qmoney .am-phone'), rx: .74, ry: .84 }, dots: { mode: 'drift', h: 360 }, bleed: 170 });                    // silk arcing over the phone, lamps orbiting it, the ground gliding in

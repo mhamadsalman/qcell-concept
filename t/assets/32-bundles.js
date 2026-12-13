@@ -63,7 +63,7 @@
 
   /* 1212h r2 THE BUNDLE CHOICE IN THE ORB NIGHT. The three bundles are big type over the country at night (live lamps, one 2D canvas, no WebGL);
      a pick fires the orb's beam onto Banjul and the light runs up the river: slot 0 = a town (the Kombos), 1 = up the river to Janjanbureh,
-     2 = the whole country. The snake (22-dotfilm.js via 20-hero.js) still finds three .bx-card with a .bx-gauge and adds .bx-on (fails soft without). */
+     2 = the whole country. */
   var REACH = [.13, .68, 1];
   function pickHTML(f, it, slot, max) {
     var unl = /unlimited/i.test(it.data), n = unl ? 10 : Math.max(1, Math.round(gb(it.data) / max * 10)), big, i, g = '';
@@ -235,7 +235,7 @@
     // the first light: the beam fires the first time the night map is in sight (at once under reduced motion / #still)
     QC.inview($('.bx-night'), function (v) { if (v && !shown) { shown = true; if (map) map.fire(REACH[slot]); } }, '0px 0px -25% 0px');
     if (QC.reduced || QC.still) light();
-    else QC.inview(list, function (v) { if (v && !seen) { seen = true; if (d.documentElement.classList.contains('df-snake')) W.setTimeout(light, 2600); else light(); } }, '0px 0px -18% 0px');
+    else QC.inview(list, function (v) { if (v && !seen) { seen = true; light(); } }, '0px 0px -18% 0px');
     if (W.Afford && W.Afford.tap && !QC.still) W.Afford.tap(tabs, { id: 'bx-fams', ghost: false, gap: 180, watch: row });
 
     // the whole list, in the sheet
