@@ -166,7 +166,7 @@
       var T = calm ? 6 : time;
       var lit = M.min(1, M.max(0, (el - .3) / (END - .3))); lit = lit * lit * (3 - 2 * lit);
       cx2.globalCompositeOperation = 'source-over'; cx2.globalAlpha = 1;
-      cx2.fillStyle = '#041A2E'; cx2.fillRect(0, 0, W2, H2);
+      cx2.fillStyle = '#041A2E'; cx2.fillRect(0, 0, W2, H2);                          // 1214a: the same navy as the CSS pool under it (89-grounds.css); the canvas edges are masked soft
       cx2.globalCompositeOperation = 'lighter';
       if (lit > .01) { cx2.globalAlpha = lit * (.9 + .1 * M.sin(T * .7)); cx2.drawImage(bloom, 0, 0); }
       /* depth: big out-of-focus lamps far behind and near the lens */

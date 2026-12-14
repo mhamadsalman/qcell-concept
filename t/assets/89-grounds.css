@@ -40,28 +40,28 @@
 /* ---- TEXT ON ORANGE (measured: white on #FA8D25 = 2.4:1 FAILS AA, ink #031624 on it = 7.9:1): the display titles and the big GB numbers keep his
    white 7 (the loved recipe); every word you READ on orange is ink. ---- */
 .g-orange.nx{--nx-dim:rgba(3,22,36,.8);--nx-soft:rgba(3,22,36,.88);--nx-lampg:radial-gradient(circle,#fff 0 22%,#FFF8EE 40%,rgba(255,255,255,.55) 62%,rgba(255,255,255,0) 76%)}
-#bundles .bx-gauge i::after{box-shadow:0 0 10px rgba(255,255,255,.85)}
-#bundles .bx-fams{background:rgba(3,22,36,.1);box-shadow:inset 0 0 0 1px rgba(3,22,36,.12)}
-#bundles .bx-fam{color:rgba(3,22,36,.86)}
-#bundles .bx-fam[aria-selected="true"]{color:#fff;text-shadow:none}
-#bundles .bx-thumb{background:linear-gradient(165deg,#0B3552,#031624);box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 10px 24px -10px rgba(60,16,0,.55)}
-#bundles .bx-pick .bx-price,#bundles .bx-pick .bx-price small{color:rgba(3,22,36,.82)}
-#bundles .bx-pick[aria-pressed="true"] .bx-price{color:#031624}
-#bundles .bx-pick[aria-pressed="true"]::after{background:#031624;box-shadow:none}
-#bundles .bx-days,#bundles .bx-note,#bundles .bx-call small{color:rgba(3,22,36,.8)}
-#bundles .bx-now,#bundles .bx-sunu{color:rgba(3,22,36,.88)}
-#bundles .bx-now b{color:#031624}
-#bundles .bx-sunu a{color:#031624;text-decoration-color:rgba(3,22,36,.45)}
-#bundles .bx-dial,#bundles .bx-card.bx-hi .bx-dial{background:linear-gradient(165deg,#0B3552,#031624);color:#fff;text-shadow:none;
+#bundles.g-orange .bx-gauge i::after{box-shadow:0 0 10px rgba(255,255,255,.85)}
+#bundles.g-orange .bx-fams{background:rgba(3,22,36,.1);box-shadow:inset 0 0 0 1px rgba(3,22,36,.12)}
+#bundles.g-orange .bx-fam{color:rgba(3,22,36,.86)}
+#bundles.g-orange .bx-fam[aria-selected="true"]{color:#fff;text-shadow:none}
+#bundles.g-orange .bx-thumb{background:linear-gradient(165deg,#0B3552,#031624);box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 10px 24px -10px rgba(60,16,0,.55)}
+#bundles.g-orange .bx-pick .bx-price,#bundles.g-orange .bx-pick .bx-price small{color:rgba(3,22,36,.82)}
+#bundles.g-orange .bx-pick[aria-pressed="true"] .bx-price{color:#031624}
+#bundles.g-orange .bx-pick[aria-pressed="true"]::after{background:#031624;box-shadow:none}
+#bundles.g-orange .bx-days,#bundles.g-orange .bx-note,#bundles.g-orange .bx-call small{color:rgba(3,22,36,.8)}
+#bundles.g-orange .bx-now,#bundles.g-orange .bx-sunu{color:rgba(3,22,36,.88)}
+#bundles.g-orange .bx-now b{color:#031624}
+#bundles.g-orange .bx-sunu a{color:#031624;text-decoration-color:rgba(3,22,36,.45)}
+#bundles.g-orange .bx-dial,#bundles.g-orange .bx-card.bx-hi .bx-dial{background:linear-gradient(165deg,#0B3552,#031624);color:#fff;text-shadow:none;
   box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 0 0 1px rgba(255,255,255,.18),0 16px 34px -12px rgba(60,16,0,.6)}
-#bundles .bx-call{color:#031624;background:rgba(255,255,255,.22);box-shadow:inset 0 0 0 1px rgba(3,22,36,.16)}
-#bundles .bx-call svg{color:#031624}
+#bundles.g-orange .bx-call{color:#031624;background:rgba(255,255,255,.22);box-shadow:inset 0 0 0 1px rgba(3,22,36,.16)}
+#bundles.g-orange .bx-call svg{color:#031624}
 .g-orange .sheet-row,.g-orange .bd-all-btn{color:#031624}
 
 /* the 83 on orange: the ground is the loved panel; the number tool is a piece of night on it (its white digits keep their light) */
 #prefix.px-sec{background:var(--grain),radial-gradient(760px 600px at 78% 60px,rgba(255,243,220,.82),rgba(255,217,160,.4) 38%,rgba(255,203,0,0) 70%),radial-gradient(860px 720px at -140px 52%,rgba(242,101,41,.34),rgba(242,101,41,0) 68%),radial-gradient(900px 760px at 108% 100%,rgba(242,101,41,.4),rgba(242,101,41,0) 66%),linear-gradient(168deg,#FFB14E 0%,#FA8D25 46%,#F26F22 100%);
   background-repeat:repeat,no-repeat,no-repeat,no-repeat,no-repeat}
-#prefix .px-lead,#prefix .px-lead *{color:rgba(3,22,36,.86)}
+#prefix .px-lead,#prefix .px-lead *{color:rgba(255,255,255,.84)}   /* 1214a: the lead now sits in the navy pool */
 #prefix .px-card.glass{background:radial-gradient(120% 70% at 18% 0,rgba(255,236,205,.14),rgba(255,236,205,0) 58%),linear-gradient(180deg,#0B2740 0%,#031624 100%);border-color:rgba(255,236,205,.28)}
 
 /* devices on orange: the tab row reads in ink */
@@ -87,3 +87,28 @@
 /* ---- THE FOOT FEATHER ON TOP: core.js melts each upper section's foot into the lower one's head colour; that feather sat under the lamp
    canvases and the cards, so the cut stayed. It now paints over them (paint only, no taps caught). ---- */
 :is(#bundles,#fiveg,#doors,#home,#prefix,#qmoney,#qpower,#devices,#tariffs,#firsts,#shops)>.dl-melt-b{z-index:3}
+
+/* ---- 1214a THE 83 MELTS (his words 2026-12-14: «fix the transition here»): 
+   the canvas ground is the pool's own navy and its edges are masked soft; the navy is one soft pool under the 83, the headline and the lead - it rises out of the orange over 120 px and sinks back into it behind the
+   number card over 130 px. No straight line anywhere, no orange band under the headline. ---- */
+#prefix .px-scene::before{content:"";position:absolute;left:0;right:0;top:-60px;bottom:-2px;pointer-events:none;
+  background:linear-gradient(180deg,rgba(4,26,46,0) 0,rgba(4,26,46,.28) 34px,rgba(4,26,46,.72) 78px,#041A2E 120px)}
+#prefix .px-head{isolation:isolate}
+#prefix .px-cv{-webkit-mask-image:linear-gradient(180deg,transparent 0,#000 18px,#000 calc(100% - 18px),transparent 100%);mask-image:linear-gradient(180deg,transparent 0,#000 18px,#000 calc(100% - 18px),transparent 100%)}
+#prefix .px-head::before{content:"";position:absolute;z-index:-1;left:calc(var(--pad) * -1);right:calc(var(--pad) * -1);top:0;bottom:-150px;pointer-events:none;
+  background:linear-gradient(180deg,#041A2E 0,#041A2E calc(100% - 150px),rgba(4,26,46,.7) calc(100% - 96px),rgba(4,26,46,.28) calc(100% - 44px),rgba(4,26,46,0) 100%)}
+@media (min-width:900px){
+  #prefix .px-scene::before{left:-60px;right:-60px;top:-70px;bottom:-150px;background:radial-gradient(closest-side,#041A2E 0,#041A2E 58%,rgba(4,26,46,.6) 76%,rgba(4,26,46,0) 100%)}
+  #prefix .px-head::before{display:none}
+  #prefix .px-cv{-webkit-mask-image:radial-gradient(closest-side,#000 72%,transparent 100%);mask-image:radial-gradient(closest-side,#000 72%,transparent 100%)}
+}
+
+/* ---- 1214a THE UNITS READ (his note on the QFiber card: «MBPS ... Hard»): the unit next to a big number is a solid white word at a readable size,
+   on the number's baseline, a tight lift instead of the wide bloom that blurred it. ---- */
+#home .hm-big small{font:700 1.3rem/1 var(--f-text);letter-spacing:.04em;margin-left:.32em;vertical-align:baseline;
+  -webkit-text-fill-color:#fff!important;color:#fff!important;text-shadow:0 1px 2px rgba(3,22,36,.6),0 0 .5em rgba(255,255,255,.28)!important}
+#home .price small{opacity:1;-webkit-text-fill-color:#fff;color:#fff}
+
+/* ---- 1214a THE SHOP LABELS: white words with a soft ink lift (a white halo on white type blurred them); the picked one stays white, bolder ---- */
+#shops .sh-tag{color:#fff;text-shadow:0 1px 2px rgba(3,22,36,.55),0 0 8px rgba(3,22,36,.25)}
+#shops .sh-sel .sh-tag{color:#fff;font-weight:700}

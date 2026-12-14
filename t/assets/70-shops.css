@@ -31,22 +31,28 @@
 .sh-go .sh-geo{opacity:1}
 .sh-rib .sh-geo{display:none}
 
-/* the dots: a 40 px touch target, a 12 px orange dot, a soft ring that breathes */
+/* the dots (1214a, his words: «remove oronge, make them white, and keep the same system each one glow in order»): a 40 px touch target, a WHITE lamp -
+   white-hot core + soft white halo; the halo (::after) flares up one dot after another in --i order (Bakau first, Gunjur last), then rests and repeats */
 .sh-dot{position:absolute;left:var(--x);top:var(--y);width:40px;height:40px;margin:-20px 0 0 -20px;border-radius:50%;opacity:0;transform:scale(.2);transition:opacity .3s ease calc(.32s + var(--i) * 40ms),transform .42s cubic-bezier(.3,1.5,.5,1) calc(.32s + var(--i) * 40ms);-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 .sh-coast .sh-dot{transition-delay:calc(.28s + var(--i) * 38ms)}
 .sh-go .sh-dot{opacity:1;transform:none}
-.sh-dot::before{content:"";position:absolute;left:50%;top:50%;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#FFC06E,#FA8D25 55%,#F26529);box-shadow:0 0 0 2px #fff,0 2px 6px rgba(3,22,36,.3);transition:transform .35s var(--e-out)}
-.sh-dot::after{content:"";position:absolute;left:50%;top:50%;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;border:1px solid var(--orange-deep);opacity:0;animation:sh-pulse 3.4s var(--e-out) infinite;animation-delay:calc(var(--i) * -.41s)}
-@keyframes sh-pulse{0%{transform:scale(1);opacity:.75}60%,100%{transform:scale(2.6);opacity:0}}
-.sh-hq::before{width:12px;height:12px;margin:-6px 0 0 -6px;background:var(--navy);box-shadow:0 0 0 3px var(--orange),0 0 0 4.5px #fff,0 2px 8px rgba(3,22,36,.35)}
+.sh-dot::before{content:"";position:absolute;left:50%;top:50%;width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:50%;background:radial-gradient(circle,#fff 0 42%,#FFF9F0 66%,#FFEBD2 100%);box-shadow:0 0 0 1px rgba(255,255,255,.95),0 0 6px 1px rgba(255,255,255,.7),0 0 14px 3px rgba(255,250,240,.3);transition:transform .35s var(--e-out)}
+.sh-go .sh-dot::before{animation:sh-core var(--sh-cyc,5.4s) ease-in-out infinite;animation-delay:calc(1.1s + var(--i) * var(--sh-step,.34s))}
+.sh-dot::after{content:"";position:absolute;left:50%;top:50%;width:40px;height:40px;margin:-20px 0 0 -20px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.95) 0,rgba(255,255,255,.55) 16%,rgba(255,250,240,.22) 38%,rgba(255,250,240,0) 68%);opacity:0;transform:scale(.4);pointer-events:none}
+.sh-go .sh-dot::after{animation:sh-flare var(--sh-cyc,5.4s) ease-out infinite;animation-delay:calc(1.1s + var(--i) * var(--sh-step,.34s))}
+@keyframes sh-flare{0%{opacity:0;transform:scale(.4)}5%{opacity:1;transform:scale(1)}17%{opacity:0;transform:scale(1.3)}100%{opacity:0;transform:scale(1.3)}}
+@keyframes sh-core{0%,17%,100%{box-shadow:0 0 0 1px rgba(255,255,255,.95),0 0 6px 1px rgba(255,255,255,.7),0 0 14px 3px rgba(255,250,240,.3)}5%{box-shadow:0 0 0 1.5px #fff,0 0 10px 3px #fff,0 0 26px 8px rgba(255,250,240,.6)}}
+.sh-hq::before{width:12px;height:12px;margin:-6px 0 0 -6px;background:radial-gradient(circle at 40% 35%,#0B3552,#031624);box-shadow:0 0 0 2.5px #fff,0 0 8px 2px rgba(255,255,255,.8),0 0 20px 5px rgba(255,250,240,.38)}
+@keyframes sh-core-hq{0%,17%,100%{box-shadow:0 0 0 2.5px #fff,0 0 8px 2px rgba(255,255,255,.8),0 0 20px 5px rgba(255,250,240,.38)}5%{box-shadow:0 0 0 3px #fff,0 0 13px 4px #fff,0 0 30px 10px rgba(255,250,240,.62)}}
+.sh-go .sh-hq::before{animation-name:sh-core-hq}
 .sh-hq.sh-sel::before{transform:scale(1.2)}
 .sh-sel{z-index:3}
 .sh-sel::before{transform:scale(1.45)}
-.sh-sel::after{border-width:2px;animation-duration:1.9s}
+.sh-sel::before{box-shadow:0 0 0 1.5px #fff,0 0 10px 3px #fff,0 0 24px 7px rgba(255,250,240,.5)}
 .sh-rib .sh-dot{width:34px;height:34px;margin:-17px 0 0 -17px}
-.sh-rib .sh-dot::before{width:10px;height:10px;margin:-5px 0 0 -5px;box-shadow:0 0 0 1.5px #fff,0 1px 4px rgba(3,22,36,.3)}
-.sh-rib .sh-dot::after{width:10px;height:10px;margin:-5px 0 0 -5px}
-.sh-mini{position:absolute;left:var(--x);top:var(--y);width:4px;height:4px;margin:-2px 0 0 -2px;border-radius:50%;background:var(--orange-deep);opacity:0;transition:opacity .5s ease .5s}
+.sh-rib .sh-dot::before{width:9px;height:9px;margin:-4.5px 0 0 -4.5px}
+.sh-rib .sh-dot::after{width:32px;height:32px;margin:-16px 0 0 -16px}
+.sh-mini{position:absolute;left:var(--x);top:var(--y);width:4px;height:4px;margin:-2px 0 0 -2px;border-radius:50%;background:#fff;box-shadow:0 0 5px 1px rgba(255,255,255,.6);opacity:0;transition:opacity .5s ease .5s}
 .sh-go .sh-mini{opacity:.9}
 
 .sh-tag{position:absolute;white-space:nowrap;font:600 .82rem/1 var(--f-text);letter-spacing:.005em;color:var(--ink);pointer-events:none;text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 6px #fff,0 0 8px #fff;transition:opacity .3s}
@@ -147,7 +153,7 @@
 .sh-open-5g a{margin-left:auto;font-weight:600;color:var(--text-soft);text-decoration:underline;text-underline-offset:3px;padding:8px 0}
 
 .is-still .sh-map *,.is-still .sh-map *::before{transition:none!important}
-@media (prefers-reduced-motion:reduce){.sh-map *{transition-delay:0s!important}.sh-dot::after{animation:none}}
+@media (prefers-reduced-motion:reduce){.sh-map *{transition-delay:0s!important}.sh-dot::after,.sh-go .sh-dot::before{animation:none}}
 
 @media (min-width:860px){
   .sh-atlas{grid-template-columns:minmax(0,5fr) minmax(0,7fr);grid-template-areas:"rib rib" "coast card" "coast list" "door door";grid-template-rows:auto auto 1fr auto;gap:26px 56px}
@@ -157,7 +163,7 @@
   .sh-coast .sh-line{stroke-width:2}.sh-coast .sh-bank{stroke-width:2.2}
   .sh-rib .sh-geo{display:block}
   .sh-rib .sh-tag{opacity:1}
-  .sh-rib .sh-dot::before,.sh-rib .sh-dot::after{width:12px;height:12px;margin:-6px 0 0 -6px}
+  .sh-rib .sh-dot::before{width:10px;height:10px;margin:-5px 0 0 -5px}
   .sh-mini{width:5px;height:5px;margin:-2.5px 0 0 -2.5px}
   .sh-tag{font-size:.9rem}
   .sh-geo{font-size:.74rem}
