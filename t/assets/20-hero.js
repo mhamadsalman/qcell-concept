@@ -165,7 +165,7 @@
       var v = swapped ? lv : vid; if (!v) return; if (!vis && !v.paused) v.pause(); else if (vis && v.paused && (swapped || (!ended && vid.currentTime > 0))) { var p = v.play(); if (p && p.catch) p.catch(function () {}); } }).observe(sec);
     if (W.ResizeObserver) { try { new ResizeObserver(layout).observe(stage); } catch (e) { W.addEventListener('resize', layout); } } else W.addEventListener('resize', layout);
     W.addEventListener('load', layout); if (d.fonts && d.fonts.ready) d.fonts.ready.then(layout);
-    fetch(new URL('../img/20-hero/v1213p/film-' + (desk ? 'd' : 'p') + '.json?v=' + ((d.querySelector('meta[name="build"]') || {}).content || ''), me ? me.src : d.baseURI + 'assets/').href)
+    fetch(new URL('../img/20-hero/v1213q/film-' + (desk ? 'd' : 'p') + '.json?v=' + ((d.querySelector('meta[name="build"]') || {}).content || ''), me ? me.src : d.baseURI + 'assets/').href)
       .then(function (r) { return r.json(); }).then(function (j) {
         J = j; var t = j.t || {}; END = t.end || END; WORDS = t.words || WORDS; HIT = t.hit || HIT; LOOP0 = t.loop0 != null ? t.loop0 : LOOP0; if (t.loop === false) lv = null;
         mkNames(); layout(); loop(); }).catch(function () {});

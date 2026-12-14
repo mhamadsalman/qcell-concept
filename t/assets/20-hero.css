@@ -166,3 +166,10 @@
 
 /* 1213p: the film appears at once over its own frame-0 poster - never a dissolve of two frames */
 .hfm .hseq-vid{transition:none}
+
+/* 1213q THE FOOT SHOWS THE FILM (his words 12-13: «the contrast is so much that the animation below it does not appear anymore»): the fade is
+   only the last 12% (clear, then the plan night at the seam itself - the join into #bundles::before stays smooth), the scrim is a soft local
+   halo behind the words (max .35, no solid end); the lit ground and the mast read under and below the words, the words by their own halo. */
+.hfm .hero-fade{height:12%;background:linear-gradient(180deg,rgba(2,26,45,0) 0,rgba(2,26,45,.2) 45%,rgba(2,26,45,.62) 80%,#021A2D 100%)}
+.hfm .hero-scrim{top:-28px;bottom:28px;left:-6%;right:-6%;background:radial-gradient(62% 56% at 34% 50%,rgba(4,4,6,.35) 0,rgba(4,4,6,.2) 46%,rgba(4,4,6,0) 100%)}
+.hfm .hero-lead{text-shadow:0 0 8px rgba(4,4,6,.95),0 0 22px rgba(4,4,6,.8),0 1px 2px rgba(0,0,0,.9)}
