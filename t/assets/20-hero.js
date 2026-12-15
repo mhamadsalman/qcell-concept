@@ -1,13 +1,14 @@
-/* 20-hero.js - 1215b INTRO C «FIBRE TO 5G» (his go 2026-12-15: «go to your pick on intro»). A Cycles film (fibre16.py) played from
-   a WebP frame pack (img/20-hero/v1215b/<phone|desk>/pack.bin + meta.json) on one canvas. Law 22: no pin, no scroll scrub - a clock
-   plays frames 0-30 on load (1 s, the bundle), rests, then plays 30-149 by itself after a beat, or at once on the first swipe, wheel,
-   key or tap (tap = jump on); it rests on 149 = the phone showing the 5G page on navy, the words white. Off screen it waits; a page
-   opened lower down starts on the end. Reduced motion / save-data / ?rest=1 / ?still=1 = the end still (the poster <picture>).
+/* 20-hero.js - 1215c INTRO «THE OCULO REEL, QCELL'S MARK» (job-1215c). The proven Oculo Cycles scene re-bent (v1215c/src/scene_q.py):
+   thick white glossy cables with brass tips hang, fan into an arc, bloom into a radial ring, and their glowing tips develop the QCell
+   mark (assets/orb.svg) in its heart - all on the orange studio. Played from a WebP frame pack (img/20-hero/v1215c/<phone|desk>/) on
+   one canvas. Law 22: no pin, no scroll scrub - a clock plays the whole film 0-149 from load (~4.5 s, no hold, no touch needed) and
+   rests on the mark; a tap jumps on. The ground stays orange (no night); the seam below is the page's CSS melt. Off screen it waits;
+   a page opened lower down starts on the end. Reduced motion / save-data / ?rest=1 / ?still=1 = the end still (end.webp).
    Memory (iPhone): a small LRU of decoded bitmaps, closed on eviction; one decode in flight on a phone. */
 (function (W) {
   'use strict';
   var d = document, M = Math;
-  var REST1 = 30, END = 149, NIGHT = 118, HOLD = 1500, FPS = 30;
+  var REST1 = 30, END = 149, NIGHT = 1e9, HOLD = 1500, FPS = 30;   // 1215c: no rest at 30, no night
 
   function boot() {
     var sec = d.getElementById('top');
@@ -17,7 +18,7 @@
     var reduce = (mm && mm('(prefers-reduced-motion: reduce)').matches) || /[?&](rest|still)=1/.test(q);
     var save = c && (c.saveData || /(^|-)2g$/.test(c.effectiveType || ''));
     var desk = mm && mm('(min-width:760px) and (min-aspect-ratio:4/5)').matches;
-    var BASE = 'img/20-hero/v1215b/' + (desk ? 'desk/' : 'phone/');
+    var BASE = 'img/20-hero/v1215c/' + (desk ? 'desk/' : 'phone/');
 
     function night(on) {
       sec.classList.toggle('hx-night', on);
@@ -33,17 +34,17 @@
       }
     });
     if (reduce || save || !W.fetch || !W.createImageBitmap || !cv.getContext) {
-      if (!reduce && save) { var pic = img.parentNode; pic.querySelectorAll('source').forEach(function (s) { if (!/reduce/.test(s.media)) s.remove(); });
-        img.src = BASE + 'end.webp'; }
+      if ((!reduce && save) || /[?&](rest|still)=1/.test(q)) { var pic = img.parentNode; pic.querySelectorAll('source').forEach(function (s) { if (!/reduce/.test(s.media)) s.remove(); });
+        img.src = BASE + 'end.webp'; }   // the end still = the mark
       if (/[?&]still=1/.test(q)) sec.classList.add('hx-still');
-      night(true); toEnd();
+      night(false); toEnd();
       return;
     }
 
     var ctx = cv.getContext('2d', { alpha: false });
     var CAP = desk ? 24 : 12, INF = desk ? 2 : 1, DPR = M.min(W.devicePixelRatio || 1, desk ? 1.5 : 2);
     var meta = null, buf = null, ready = null, cache = new Map(), pend = new Set(), inflight = 0, shown = -1;
-    var f = 0, from = 0, to = REST1, el = 0, dur = 1000, mode = 'load', holdAt = 0, vis = true, raf = 0, lastT = 0;
+    var f = 0, from = 0, to = END, el = 0, dur = END / FPS * 1000 * 0.9, mode = 'load', holdAt = 0, vis = true, raf = 0, lastT = 0;
 
     var FILES = location.protocol === 'file:';          // opened from disk (shot.py, a host without .bin): one WebP per frame in f/
     if (FILES) { meta = { count: END + 1, w: 0, h: 0 }; ready = new Uint8Array(END + 1).fill(1); fit(); }
@@ -94,8 +95,8 @@
     function ease(u) { return u < 0.5 ? 4 * u * u * u : 1 - M.pow(-2 * u + 2, 3) / 2; }
     function go(a, b, ms, m) { from = a; to = b; dur = ms; el = 0; mode = m; sec.classList.add('hx-run'); }
     function playOn() {
-      if (mode === 'rest1' || mode === 'load' && f >= REST1 - 1) go(M.max(f, REST1), END, (END - REST1) / FPS * 1000 * 1.05, 'film');
-      else if (mode === 'film' || mode === 'load') go(f, END, 700, 'jump');                               // tap = jump on
+      if (mode === 'rest1') go(M.max(f, REST1), END, (END - REST1) / FPS * 1000 * 1.05, 'film');
+      else if ((mode === 'film' || mode === 'load') && f > 4) go(f, END, 700, 'jump');                     // tap = jump on                               // tap = jump on
     }
     ['wheel', 'touchmove', 'keydown'].forEach(function (ev) { W.addEventListener(ev, function () { if (mode === 'rest1') playOn(); }, { passive: true }); });
     sec.addEventListener('click', function (e) { if (e.target.closest('a')) return; if (e.target.closest('.hx-play') && sec.classList.contains('hx-end')) return; playOn(); });
