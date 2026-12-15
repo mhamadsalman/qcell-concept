@@ -1,175 +1,50 @@
-/* 20-hero.css - THE ORB, a lit 3D scene since 1206a (prefix: hero-). The first paint is this file alone: the night ground, nothing else.
-   The canvas, the words and the proof line come in over it; the scroll (20-hero.js) only ever sets transform and opacity. */
-.hero{background:#021E33}
-/* 1209 ONE PAGE: the hero is the normal top of the page, not a pinned stop. 88svh, so the 5G section peeks in under it on the first screen. */
-#top.hero{position:relative;height:88vh;height:88svh;min-height:520px}
-#top .pin-stage{position:relative;top:auto;height:100%}
-#top .pin-safe{height:100%}
-#top .dl-melt-b{display:none}
-/* THE SEAM: the hero's foot fades into 5G's own night (#02131F, its ground at 50vh in 30-fiveg.css). 30-fiveg.css still overlaps the old
-   pinned intro by -50svh; that would lay the 5G head over these words, so on this pair the overlap is cancelled and the 5G top is backed
-   by the same night (its ground starts clear). Move these two lines into 30-fiveg.css when that file is next touched. */
-#top.hero+#fiveg.fg-sec{margin-top:0;padding-top:clamp(22px,3vw,48px);background-color:#02131F}   /* + its head peeks in on the first screen */
-#top.hero+#fiveg .fg-head>.eyebrow,#top.hero+#fiveg .fg-title{opacity:1;transform:none}   /* 1209b: the peek is seen at once - the reveal's -10% bottom band held it at 0 on the first screen */
-.hero-fade{position:absolute;left:0;right:0;bottom:-1px;height:36%;background:linear-gradient(180deg,rgba(2,26,45,0) 0,rgba(2,26,45,.42) 40%,rgba(2,26,45,.86) 74%,#021A2D 100%);pointer-events:none}
-.hero-stage{background:radial-gradient(120% 70% at 50% 36%,rgba(11,79,134,.42) 0,rgba(11,79,134,0) 62%),linear-gradient(180deg,#021E33 0%,#032B49 58%,#053961 100%)}
-/* 1211b SECOND 0 IS NEVER EMPTY: the first paint already shows the lit orb - a CSS warm core + a crisp poster of the settled orb
-   (img/20-hero/orb-poster.webp, the WebGL orb at 375x812 DPR 3). 20-hero.js puts it exactly where the live orb lands; the canvas then
-   takes over mid-ignition (.hero-live, ~0.5 s) with a soft cross-fade and the poster lets go under it. */
-.hero-cv{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .7s cubic-bezier(.16,1,.3,1);pointer-events:none}
-.hero-cv.hero-live{opacity:1}
-.hero-fb{position:absolute;left:calc(50% - 54.05vw);top:calc(50px - 7.05vw);width:108.1vw;height:108.1vw;pointer-events:none;
-  background:url(../img/20-hero/orb-poster.webp) 50% 50%/100% 100% no-repeat}
-.hero-fb::before{content:"";position:absolute;inset:18%;border-radius:50%;background:radial-gradient(circle,rgba(255,236,206,.55) 0,rgba(255,178,92,.30) 22%,rgba(250,141,37,.12) 46%,rgba(250,141,37,0) 70%);
-  animation:hero-core 2.6s ease-in-out infinite alternate}
-@keyframes hero-core{from{opacity:.7}to{opacity:1}}
-.hero-on .hero-fb{visibility:hidden;transition:visibility 0s .9s}   /* under the opaque canvas once it has faded in: not composited */
-.hero-on .hero-fb::before{animation:none}
-.hero-nogl .hero-fb{visibility:visible}
-@media (min-width:700px) and (min-aspect-ratio:1/1){.hero-fb{left:calc(73.5% - 43.7vh);top:calc(52% - 43.7vh);width:87.4vh;height:87.4vh;background-image:url(../img/20-hero/orb-poster-d.webp)}}   /* the desk poster: 1760 px, sharp on 4K */
-/* 1211b THE SEAM to screen 2: the plan cards follow the hero now, so its foot (the fade + the scrim) ends in their night #021A2D, not 5G's */
-.hero-nogl .hero-cv{display:none}
-.hero-orbcv{display:block;width:100%;height:100%}
+/* 20-hero.css - 1215a INTRO C «FIBRE TO 5G» (prefix hx-). One rendered film as a frame pack on a canvas (20-hero.js), the poster is the
+   first paint. The ground starts as the orange studio and ends on the site's navy #021A2D; the words follow it (.hx-night). No pin. */
+#top.hx15{position:relative;height:100vh;height:100svh;min-height:560px;background:#F68C25;overflow:hidden;overflow:clip;color:#021A2D}
+#top.hx15.hx-night{background:#010C17}   /* the film's end ground (deep navy, a true dark); the seam below fades it into the plan cards' #021A2D */
+.hx-stage{position:absolute;inset:0}
+.hx-pic,.hx-poster,.hx-cv{position:absolute;inset:0;width:100%;height:100%;display:block}
+.hx-poster{object-fit:cover}
+.hx-cv{opacity:0;transition:opacity .35s cubic-bezier(.16,1,.3,1)}
+.hx-cv.on{opacity:1}
+.hx-stage::after{content:"";position:absolute;left:0;right:0;bottom:0;height:34%;pointer-events:none;
+  background:linear-gradient(180deg,rgba(1,12,23,0),rgba(1,12,23,.6) 62%,#010C17);opacity:0;transition:opacity .9s ease}
+.hx-night .hx-stage::after{opacity:1}
 
-/* ---- the words: phone = the bottom of the screen, under the orb ---- */
-.hero-safe{pointer-events:none}
-.hero-words{position:absolute;z-index:0;left:0;right:0;bottom:0;padding:0 var(--pad) calc(56px + var(--safe-b));display:grid;gap:16px}   /* 1211b: the button's glow clears the seam into the plan cards */
-.hero-scrim{position:absolute;z-index:-1;left:0;right:0;top:-64px;bottom:0;background:linear-gradient(180deg,rgba(3,40,68,0) 0,rgba(3,40,68,.74) 64px,rgba(3,34,58,.84) 62%,#021A2D 100%)}
-.hero-g1,.hero-g2{display:grid;justify-items:start;will-change:transform,opacity}
-.hero-g1{gap:14px}
-.hero-g2{gap:20px}
-.hero-title{font-size:clamp(2.7rem,14.3vw,6rem);white-space:nowrap;color:#fff;letter-spacing:-.055em;line-height:.9;font-weight:680}
-.hero-title .hero-w{display:inline-block}
-.hero-lead{color:rgba(255,255,255,.84);max-width:30em}
-.hero-cta{display:flex;align-items:center;gap:10px;width:100%;pointer-events:auto}
-.hero-cta .btn{min-height:54px;padding-inline:1.35em}
-.hero-cta2{display:none}
-.hero-cta .btn-ghost{border-color:rgba(255,255,255,.34);background:rgba(2,30,51,.35)}
-
-/* the entrance: pure CSS, so the words never wait for a script. 1209: the whole intro reads in ~1 s. */
-/* 1211b: timed with the ignition (20-hero.js T0+TIN = 1.72 s): the eyebrow as the beads close in, the title lines light as they lock,
-   the lead and the button just after. No blur, no hard cut; still pure CSS, so the words never wait for a script. */
-.hero-w{animation:hero-in .8s cubic-bezier(.16,1,.3,1) both}
-.hero-title .hero-w{animation-name:hero-lit;animation-duration:1s}
-.hero-w1{animation-delay:.9s}.hero-w2{animation-delay:1.08s}.hero-w3{animation-delay:1.2s}.hero-w4{animation-delay:1.4s}.hero-w5{animation-delay:1.52s}
-@keyframes hero-in{from{opacity:0;transform:translate3d(0,18px,0)}to{opacity:1;transform:none}}
-@keyframes hero-lit{from{opacity:0;transform:translate3d(0,22px,0);text-shadow:0 0 .32em rgba(255,214,160,.95),0 0 .9em rgba(250,141,37,.6)}
-  45%{opacity:1}}
-.is-still .hero-w{animation:none}
-
-/* THE SCROLL CUE (1206a): a column of dots with one lamp falling through it like a signal + "Scroll" in small caps. 1209: it arrives as
-   the intro settles (.hero-cue, ~1.1 s, set by 20-hero.js), fades while the page is scrolled (.hero-moved) and comes back at the top. */
-.hero-scroll{margin-left:auto;display:inline-flex;align-items:center;gap:11px;padding:2px 4px 2px 0;opacity:0;transform:translate3d(0,-8px,0);transition:opacity .8s var(--e-out),transform .8s var(--e-out);pointer-events:none}
-.hero-scroll b{font:600 .7rem/1 var(--f-text);letter-spacing:.34em;text-transform:uppercase;color:rgba(255,255,255,.82)}
-.hero-scroll i{position:relative;display:block;width:7px;height:45px;background:radial-gradient(circle,rgba(255,196,128,.55) 0 1.5px,rgba(255,196,128,0) 2.1px) 50% 0/7px 9px repeat-y}
-.hero-scroll i::after{content:"";position:absolute;left:0;top:0;width:7px;height:7px;border-radius:50%;background:var(--lamp);box-shadow:var(--lamp-glow);animation:hero-fall 1.7s cubic-bezier(.5,0,.6,1) infinite}
-@keyframes hero-fall{0%{transform:translate3d(0,-3px,0);opacity:0}16%{opacity:1}78%{opacity:1}100%{transform:translate3d(0,39px,0);opacity:0}}
-.hero-cue .hero-scroll{opacity:1;transform:none}
-.hero-cue.hero-moved .hero-scroll{opacity:0;transition-duration:.3s}
-.is-still .hero-scroll{opacity:1;transform:none;transition:none}
-
-
-/* ---- 1440: words left, the orb large on the right ---- */
-@media (min-width:700px) and (min-aspect-ratio:1/1){
-  .hero-scrim{display:none}
-  .hero-words{top:0;right:auto;width:min(60vw,900px);padding:var(--hdr-h) 0 0 clamp(40px,6.6vw,112px);align-content:center;gap:26px}
-  .hero-g1{gap:22px}
-  .hero-g2{gap:30px}
-  .hero-title{font-size:clamp(2.4rem,min(7.4vw,14.8vh),8.6rem)}
-  .hero-lead{max-width:min(23em,31vw);font-size:clamp(1.06rem,1.5vw,1.45rem)}
-  .hero-cta{gap:14px;width:auto}
-  .hero-cta .btn{min-height:58px;padding-inline:1.7em;font-size:1.08rem}
-  .hero-cta2{display:inline-flex}
-  .hero-scroll{margin-left:18px}
+/* the words: phone = the foot of the screen; colour follows the ground */
+.hx-words{position:absolute;z-index:1;left:0;right:0;bottom:0;padding:0 var(--pad) calc(34px + var(--safe-b));display:grid;gap:16px;justify-items:start}
+.hx-eye{margin:0;color:#021A2D;opacity:.8;transition:color .8s ease,opacity .8s ease}
+.hx-title{margin:0;font-size:clamp(2.9rem,14.2vw,6.6rem);line-height:.9;letter-spacing:-.05em;font-weight:700;color:#021A2D;white-space:nowrap;
+  transition:color .8s ease,text-shadow .8s ease}
+.hx-cta{display:flex;align-items:center;gap:12px;flex-wrap:nowrap}
+.hx-cta .btn{min-height:54px;padding-inline:1.4em;white-space:nowrap}
+.hx15.t-orange .hx-btn{background:#021A2D;color:#fff;box-shadow:0 14px 30px -14px rgba(60,16,0,.7);text-shadow:none}
+.hx-play{display:inline-flex;align-items:center;gap:9px;min-height:48px;min-width:48px;padding:0 16px 0 12px;border-radius:999px;cursor:pointer;
+  border:1.5px solid rgba(2,26,45,.4);background:rgba(255,255,255,.14);color:#021A2D;font:600 .95rem/1 var(--font-b,inherit);white-space:nowrap;
+  transition:opacity .4s ease,color .8s ease,border-color .8s ease}
+.hx-play i{width:0;height:0;border-left:9px solid currentColor;border-top:6px solid transparent;border-bottom:6px solid transparent}
+.hx-run .hx-play{opacity:0;pointer-events:none}
+.hx-end .hx-play i{border-left:6px solid transparent;border-right:6px solid transparent;border-top:9px solid currentColor;border-bottom:0}
+.hx-night .hx-eye{color:#FFB766;opacity:1}
+.hx-night .hx-title{color:#fff;text-shadow:0 0 .35em rgba(2,26,45,.8)}
+.hx-night .hx-play{color:#fff;border-color:rgba(255,255,255,.34);background:rgba(2,30,51,.4)}
+.hx-w{opacity:1}
+.hx-words>*{animation:hx-in .8s cubic-bezier(.16,1,.3,1) both}
+.hx-eye{animation-delay:.5s}.hx-title{animation-delay:.62s}.hx-cta{animation-delay:.85s}
+@keyframes hx-in{from{opacity:0;transform:translate3d(0,16px,0)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion: reduce){
+  #top.hx15{background:#010C17}
+  .hx-words>*{animation:none}
+  .hx-eye{color:#FFB766;opacity:1}.hx-title{color:#fff}.hx15.t-orange .hx-btn{background:var(--lit);color:var(--lit-ink)}
+  .hx-play{display:none}.hx-stage::after{opacity:1}
 }
-@media (max-height:560px) and (max-aspect-ratio:1/1){
-  .hero-lead{display:none}
+.hx-still .hx-play{display:none}
+
+/* desktop: the words on the left, the film's object sits right of centre (the camera is shifted) */
+@media (min-width:760px) and (min-aspect-ratio:4/5){
+  .hx-words{top:0;right:auto;width:min(48vw,760px);padding:var(--hdr-h,72px) 0 0 clamp(40px,6.6vw,112px);align-content:center;gap:24px}
+  .hx-title{font-size:clamp(3.4rem,6.6vw,7.4rem)}
+  .hx-stage::after{height:22%}
 }
-@media (max-height:520px) and (min-aspect-ratio:1/1){
-  .hero-words{gap:14px;padding-top:calc(var(--hdr-h) - 8px)}
-  .hero-g1{gap:10px}.hero-g2{gap:14px}
-  .hero-cta .btn{min-height:48px;font-size:1rem}
-}
-@media (prefers-reduced-motion:reduce){
-  .hero-scroll i::after{animation:none;opacity:1}
-  .hero-scroll{opacity:1;transform:none;transition:none}
-}
-
-/* ================= 1212f: THE STRIKE FILM FIRST, THEN THIS ORB (his words 12-12: «after the animation we come to the ball we have») =================
-   The 1211b first screen above is the REST; under it, until the hand-off, the 1211a/1212f strike film plays (a video, object-fit cover:
-   phone top-anchored, desk centred - 20-hero.js maps the film's orb track with the same fit). The live orb (21-orb.js) ignites over the
-   film's orb at the broadcast; the film melts into the 1211b night (.hfr-on) as the orb grows into its home. */
-.hfr .hseq-poster,.hfr .hseq-vid{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 0%;display:block;max-width:none;background:transparent;pointer-events:none}
-.hfr-pic{position:absolute;inset:0;transition:opacity 1.1s cubic-bezier(.4,0,.2,1)}
-.hfr .hseq-vid{opacity:0;transition:opacity .2s linear}
-.hfr .hseq-vid.on{opacity:1}
-.hfr .hseq-vid::-webkit-media-controls,.hfr .hseq-vid::-webkit-media-controls-start-playback-button{display:none!important;-webkit-appearance:none}
-.hfr.hfr-on .hseq-vid,.hfr.hfr-on .hfr-pic,.hfr-rest .hfr-pic{opacity:0;transition:opacity .75s cubic-bezier(.4,0,.2,1)}   /* faster than the orb's glide: the film's own orb is gone before the live one leaves it */
-.hfr-rest .hfr-pic{display:none}
-.hfr .hero-fb{opacity:0;transition:opacity .9s ease}
-.hfr-rest .hero-fb,.hfr-on.hero-nogl .hero-fb{opacity:1}
-.hfr-still .hero-cv,.hfr-still .hero-fb{display:none}
-/* the words: the button is there from second 1 (what to tap); the eyebrow, the title and the lead land with the orb at the rest */
-.hfr .hero-w5{animation-delay:.9s}
-.hfr:not(.hfr-on):not(.hfr-rest) .hero-w1,.hfr:not(.hfr-on):not(.hfr-rest) .hero-w2,.hfr:not(.hfr-on):not(.hfr-rest) .hero-w3,.hfr:not(.hfr-on):not(.hfr-rest) .hero-w4{animation:none;opacity:0}
-.hfr.hfr-on .hero-w1{animation-delay:.35s}.hfr.hfr-on .hero-w2{animation-delay:.5s}.hfr.hfr-on .hero-w3{animation-delay:.62s}.hfr.hfr-on .hero-w4{animation-delay:.8s}
-.hfr .hero-scrim{transition:opacity 1s ease}
-.hfr:not(.hfr-on):not(.hfr-rest) .hero-scrim{opacity:.55}
-.hfr-still .hero-w{animation:none;opacity:1}
-/* the struck places' names: crisp HTML type riding each strike, a hairline down to the hit (1210f) */
-.hseq-names{position:absolute;inset:0;pointer-events:none;transition:opacity .6s ease}
-.hfr-on .hseq-names{opacity:0}
-.hseq-nm{position:absolute;left:0;top:0;opacity:0;will-change:transform,opacity;white-space:nowrap;
-  font:700 13px/1 var(--f-display);letter-spacing:.22em;text-transform:uppercase;color:#FFF6E8;
-  translate:20px -50%;text-shadow:0 1px 2px rgba(0,0,0,.85)}
-.hseq-nm i{position:absolute;left:-15px;top:50%;width:11px;height:1px;background:linear-gradient(to left,rgba(255,246,232,.9),rgba(255,246,232,0))}
-@media (min-width:760px) and (min-aspect-ratio:4/5){.hfr .hseq-poster,.hfr .hseq-vid{object-position:50% 50%}.hseq-nm{font-size:15px;translate:26px -50%}.hseq-nm i{left:-19px;width:14px}}
-/* 1212f HEROEND: on a phone the film keeps its own phone shape (1080x2340) at full width, top-anchored; a short screen (Safari with its
-   toolbars, the 88svh hero) loses only the water at its foot, under the words - never the strikes, never a squeezed crop of the frame */
-@media not ((min-width:760px) and (min-aspect-ratio:4/5)){.hfr .hseq-poster,.hfr .hseq-vid{bottom:auto;height:auto;min-height:100%;aspect-ratio:1080/2340}}
-/* desk: the film keeps the full screen height it was framed for (1211a/1212f: 100vh), the 88svh hero lets only its foot go under the seam */
-@media (min-width:760px) and (min-aspect-ratio:4/5){.hfr .hseq-poster,.hfr .hseq-vid{bottom:auto;height:100vh;height:100svh}}
-
-/* ===== 1212g -> 1213p: the words wait for the film: the button from 0.9 s, the title, lead and the eyebrow with the rest (.hfr-on). ===== */
-.hdf:not(.hfr-on):not(.hfr-rest) .hero-w5{animation:none;opacity:0}
-.hdf.hfr-on .hero-w5{animation-delay:.95s}
-.hdf:not(.hfr-on):not(.hfr-rest) .hero-scrim{opacity:0}
-.hdf.hdf-who:not(.hfr-on):not(.hfr-rest) .hero-w1{animation:hero-in .9s cubic-bezier(.16,1,.3,1) .05s both;opacity:1}
-
-/* 1212g the seam: the plan cards' top starts as the hero's own night (the warm corner light of .t-night read as a brown band under the film) */
-#top.hdf+#bundles::before{content:"";position:absolute;left:0;right:0;top:0;height:220px;background:linear-gradient(180deg,#021A2D 0,#021A2D 60px,rgba(2,26,45,0) 100%);pointer-events:none;z-index:0}
-/* ===== 1212h THE MADE FILM (20-hero.js filmBoot): one film on one clock - the Cycles opening on the logo orb, the loved 1212f strike, the
-   rendered rest loop under it (.hseq-loop, the same fit) - the live orb and the Dot Light lamps over it. The film never melts away: the
-   land stays alive under the words. The words read by a halo in the film's own night, never a bar. ===== */
-.hfr .hseq-loop{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 0%;display:block;max-width:none;background:transparent;pointer-events:none}
-.hfr .hseq-loop::-webkit-media-controls,.hfr .hseq-loop::-webkit-media-controls-start-playback-button{display:none!important;-webkit-appearance:none}
-@media not ((min-width:760px) and (min-aspect-ratio:4/5)){.hfr .hseq-loop{bottom:auto;height:auto;min-height:100%;aspect-ratio:1080/2340}}
-@media (min-width:760px) and (min-aspect-ratio:4/5){.hfr .hseq-loop{object-position:50% 50%;bottom:auto;height:100vh;height:100svh}}
-.hfm.hfr-on .hseq-vid.on,.hfm.hfr-on .hfr-pic{opacity:1}
-.hfm.hdf:not(.hfr-on):not(.hfr-rest) .hero-w5{animation:hero-in .8s cubic-bezier(.16,1,.3,1) .9s both;opacity:1}   /* what to tap: from 0.9 s */
-.hfm .hero-title{text-shadow:0 0 .32em rgba(4,4,6,.8),0 0 .9em rgba(4,4,6,.5)}
-.hfm .hero-lead,.hfm .hero-w1{text-shadow:0 0 10px rgba(4,4,6,.95),0 0 26px rgba(4,4,6,.72)}
-.hfm .hero-scrim{background:linear-gradient(180deg,rgba(5,5,7,0) 0,rgba(5,5,7,.28) 34%,rgba(5,5,7,.66) 80%,#021A2D 100%)}   /* 1213p: the film's true black; the plan night only at the seam */
-.hfm .hseq-nm{z-index:1;text-shadow:0 0 8px rgba(4,4,6,.9),0 1px 2px rgba(0,0,0,.85)}
-/* 1212h r2 (the sealed eye: «nothing tells a stranger this is the Gambia's first 5G» / «Pick a bundle. cut off at the bottom edge»):
-   the first second says what this is in one crisp white-halo display line; it leaves as Banjul is struck (.hero-struck). The phone hero is the
-   whole screen (nothing of the next section is cut at its foot) and the film is clipped at the hero's own foot, melting into the plan night. */
-.hero-tag{position:absolute;z-index:1;left:var(--pad);right:var(--pad);top:57%;margin:0;pointer-events:none;color:#fff;
-  font:700 clamp(2.05rem,10vw,3.6rem)/1.02 var(--f-display);letter-spacing:-.04em;text-shadow:0 0 .28em rgba(4,4,6,.92),0 0 .8em rgba(4,4,6,.62);
-  animation:hero-in .7s cubic-bezier(.16,1,.3,1) .2s both}
-.hfm.hero-struck .hero-tag{animation:hero-tagout .5s ease both;opacity:0}   /* 1212h: opacity 0 also without the animation (a capture or a paused clock never shows two headlines) */
-@keyframes hero-tagout{from{opacity:1}to{opacity:0;transform:translate3d(0,-10px,0)}}
-.hfr-rest .hero-tag,.hfr-still .hero-tag,.hfr-on .hero-tag,#top:not(.hfm) .hero-tag{display:none}
-#top.hfm .hero-stage{overflow:hidden}
-@media not ((min-width:700px) and (min-aspect-ratio:1/1)){#top.hero.hfm{height:100vh;height:100svh}}
-@media (min-width:700px) and (min-aspect-ratio:1/1){.hero-tag{top:auto;bottom:16%;left:clamp(40px,6.6vw,112px);right:auto;font-size:clamp(2.6rem,4.6vw,4.6rem)}}
-
-/* 1213p: the film appears at once over its own frame-0 poster - never a dissolve of two frames */
-.hfm .hseq-vid{transition:none}
-
-/* 1213q THE FOOT SHOWS THE FILM (his words 12-13: «the contrast is so much that the animation below it does not appear anymore»): the fade is
-   only the last 12% (clear, then the plan night at the seam itself - the join into #bundles::before stays smooth), the scrim is a soft local
-   halo behind the words (max .35, no solid end); the lit ground and the mast read under and below the words, the words by their own halo. */
-.hfm .hero-fade{height:12%;background:linear-gradient(180deg,rgba(2,26,45,0) 0,rgba(2,26,45,.2) 45%,rgba(2,26,45,.62) 80%,#021A2D 100%)}
-.hfm .hero-scrim{top:-28px;bottom:28px;left:-6%;right:-6%;background:radial-gradient(62% 56% at 34% 50%,rgba(4,4,6,.35) 0,rgba(4,4,6,.2) 46%,rgba(4,4,6,0) 100%)}
-.hfm .hero-lead{text-shadow:0 0 8px rgba(4,4,6,.95),0 0 22px rgba(4,4,6,.8),0 1px 2px rgba(0,0,0,.9)}
+/* THE SEAM to screen 2: the hero ends on its deep navy, the plan cards start on #021A2D - one soft band at their top, never a line */
+#top.hx15+#bundles::before{content:"";position:absolute;left:0;right:0;top:0;height:200px;background:linear-gradient(180deg,#010C17 0,rgba(1,12,23,0) 100%);pointer-events:none;z-index:0}
