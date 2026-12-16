@@ -1,136 +1,162 @@
-/* 20-hero.js - 1215c INTRO «THE OCULO REEL, QCELL'S MARK» (job-1215c). The proven Oculo Cycles scene re-bent (v1215c/src/scene_q.py):
-   thick white glossy cables with brass tips hang, fan into an arc, bloom into a radial ring, and their glowing tips develop the QCell
-   mark (assets/orb.svg) in its heart - all on the orange studio. Played from a WebP frame pack (img/20-hero/v1215c/<phone|desk>/) on
-   one canvas. Law 22: no pin, no scroll scrub - a clock plays the whole film 0-149 from load (~4.5 s, no hold, no touch needed) and
-   rests on the mark; a tap jumps on. The ground stays orange (no night); the seam below is the page's CSS melt. Off screen it waits;
-   a page opened lower down starts on the end. Reduced motion / save-data / ?rest=1 / ?still=1 = the end still (end.webp).
-   Memory (iPhone): a small LRU of decoded bitmaps, closed on eviction; one decode in flight on a phone. */
+document.documentElement.classList.add('hdr-mist');   // 1216a: navy header ink over the reel's pale air (20-hero.css)
+/* 20-hero.js - 1216a INTRO «THE REEL ITSELF» (job-1216a). The MotionSites «intelligent-operations» hero film, streamed from its CloudFront
+   URL (crossorigin, the design's own production source), drawn by the design's own player: one canvas, DPR <= 2, object-cover math, the view
+   eased with lerp .12. Law 22: no pin, no scrub - a clock plays it from load (the film's own clock at RATE), then it rests on the sphere.
+   THE CAMERA: on a phone the 375 px crop follows the hanging cables and the fan, then eases out to frame the finished sphere in the upper
+   half (the reel's air fills the rest, feathered); on a desk the sphere settles right of the words.
+   THE LOGO OF LIGHT: as the reel's core warms (film 8.2 - 9.7 s) the QCell mark develops over it - the 97 dots of assets/orb.svg rendered in
+   Blender as orange-gold lamps (img/20-hero/v1216a/logo-sprite.webp: 16 frames, lighting from the centre out), placed on the core in the
+   film's own coordinates, so it moves with every crop. At rest the last frame is cached and the stream let go.
+   Reduced motion / save-data / ?still=1 / ?rest=1 / a page opened lower down / a refused or failed film = the end still (end.webp = the
+   reel's last frame + the lit mark, grabbed in this page by __hx.grab). A tap on the stage jumps to the end. */
 (function (W) {
   'use strict';
   var d = document, M = Math;
-  var REST1 = 30, END = 149, NIGHT = 1e9, HOLD = 1500, FPS = 30;   // 1215c: no rest at 30, no night
+  var REEL = 'https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20260729_102822_0e6c87e8-c141-4744-bf32-ad30db296371.mp4';
+  var DIR = 'img/20-hero/v1216a/';
+  var VW = 1920, VH = 1080;                  // the reel's frame
+  var RATE = 1.3;                            // MotionSites' own preview runs the film at 1.27x
+  var END = 9.96;                            // film s: the sphere at rest, its core fully warm
+  var CORE = [991, 535], SPH = 730;          // the sphere's core and its diameter on the end frame (film px, measured)
+  var LOGO = 450, L0 = 8.2, L1 = 9.7;        // the mark's diameter (film px) and the film seconds it develops over
+  var NF = 16, FS = 576, FM = 0.8;           // the sprite: 16 frames of 576 px, 4 per row; the mark spans 0.8 of a frame
+  var AIR = [172, 190, 205];                 // the reel's air (measured at its edges)
+  var PX = [[0, 1015], [0.9, 1000], [1.3, 905], [2.0, 895], [2.4, 965], [2.9, 1060], [3.4, 1000], [4.5, 995], [7, 991]];   // phone crop centre: the cables
+  function cl(x, a, b) { return x < a ? a : x > b ? b : x; }
+  function lerp(a, b, k) { return a + (b - a) * k; }
+  function ss(a, b, x) { x = cl((x - a) / (b - a), 0, 1); return x * x * (3 - 2 * x); }
+  function key(t) {
+    for (var i = 1; i < PX.length; i++) if (t < PX[i][0]) return lerp(PX[i - 1][1], PX[i][1], ss(PX[i - 1][0], PX[i][0], t));
+    return PX[PX.length - 1][1];
+  }
+  function rgba(a) { return 'rgba(' + AIR[0] + ',' + AIR[1] + ',' + AIR[2] + ',' + a + ')'; }
 
   function boot() {
     var sec = d.getElementById('top');
-    if (!sec || !sec.classList.contains('hx15')) return;
-    var cv = sec.querySelector('.hx-cv'), img = sec.querySelector('.hx-poster'), play = sec.querySelector('.hx-play');
+    if (!sec || !sec.classList.contains('hx16')) return;
+    var v = sec.querySelector('.hx-vid'), cv = sec.querySelector('.hx-cv'), g = cv && cv.getContext && cv.getContext('2d');
+    if (!g) return;
     var q = location.search, c = navigator.connection, mm = W.matchMedia;
     var reduce = (mm && mm('(prefers-reduced-motion: reduce)').matches) || /[?&](rest|still)=1/.test(q);
     var save = c && (c.saveData || /(^|-)2g$/.test(c.effectiveType || ''));
-    var desk = mm && mm('(min-width:760px) and (min-aspect-ratio:4/5)').matches;
-    var BASE = 'img/20-hero/v1215c/' + (desk ? 'desk/' : 'phone/');
+    var grabMode = /[?&]grab=1/.test(q);
+    var w = 0, h = 0, dpr = 1, phone = true, cam = null, src = null, done = false, raf = 0, last = 0, live = true, t = 0;
+    var spr = new Image(), sprite = null; spr.decoding = 'async';
+    spr.onload = function () {                                  // decoded off the main thread, long before the core warms (no sync decode mid-film)
+      if (W.createImageBitmap) W.createImageBitmap(spr).then(function (bm) { sprite = bm; }, function () { sprite = spr; });
+      else if (spr.decode) spr.decode().then(function () { sprite = spr; }, function () { sprite = spr; }); else sprite = spr;
+    };
+    spr.src = DIR + 'logo-sprite.webp';
 
-    function night(on) {
-      sec.classList.toggle('hx-night', on);
-      sec.classList.toggle('t-orange', !on);
-      sec.classList.toggle('t-night', on);
-    }
-    function toEnd() { sec.classList.add('hx-end'); }
-    if (play) play.addEventListener('click', function (e) {
-      if (sec.classList.contains('hx-end')) {
-        e.preventDefault();
-        var nx = d.getElementById('bundles') || sec.nextElementSibling;
-        if (nx) nx.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' });
+    function target(tt) {
+      var cov = M.max(w / VW, h / VH), z = ss(3.0, 7.0, tt), o = {};
+      if (phone) {
+        o.s = lerp(cov, M.min(cov, 0.86 * w / SPH, 0.52 * h / SPH), z); o.ax = 0.5; o.ay = lerp(0.5, 0.37, z);
+        o.cx = lerp(key(tt), CORE[0], z); o.cy = lerp(VH / 2, CORE[1], z);
+      } else {
+        o.s = lerp(cov, M.min(cov, 0.6 * h / SPH), z); o.ax = lerp(0.5, 0.68, z); o.ay = 0.5;
+        o.cx = lerp(VW / 2, CORE[0], z); o.cy = lerp(VH / 2, CORE[1], z);
       }
-    });
-    if (reduce || save || !W.fetch || !W.createImageBitmap || !cv.getContext) {
-      if ((!reduce && save) || /[?&](rest|still)=1/.test(q)) { var pic = img.parentNode; pic.querySelectorAll('source').forEach(function (s) { if (!/reduce/.test(s.media)) s.remove(); });
-        img.src = BASE + 'end.webp'; }   // the end still = the mark
-      if (/[?&]still=1/.test(q)) sec.classList.add('hx-still');
-      night(false); toEnd();
-      return;
+      if (VW * o.s >= w) o.cx = cl(o.cx, o.ax * w / o.s, VW - (1 - o.ax) * w / o.s);   // never show past the film's side while it covers
+      return o;
     }
-
-    var ctx = cv.getContext('2d', { alpha: false });
-    var CAP = desk ? 24 : 12, INF = desk ? 2 : 1, DPR = M.min(W.devicePixelRatio || 1, desk ? 1.5 : 2);
-    var meta = null, buf = null, ready = null, cache = new Map(), pend = new Set(), inflight = 0, shown = -1;
-    var f = 0, from = 0, to = END, el = 0, dur = END / FPS * 1000 * 0.9, mode = 'load', holdAt = 0, vis = true, raf = 0, lastT = 0;
-
-    var FILES = location.protocol === 'file:';          // opened from disk (shot.py, a host without .bin): one WebP per frame in f/
-    if (FILES) { meta = { count: END + 1, w: 0, h: 0 }; ready = new Uint8Array(END + 1).fill(1); fit(); }
-    else fetch(BASE + 'meta.json').then(function (r) { return r.json(); }).then(function (m) {
-      meta = m; buf = new Uint8Array(M.max.apply(M, m.frames.map(function (x) { return x[0] + x[1]; })));
-      ready = new Uint8Array(m.count);
-      var ends = m.frames.map(function (x, i) { return [x[0] + x[1], i]; }).sort(function (a, b) { return a[0] - b[0]; });
-      fit();
-      return fetch(BASE + 'pack.bin').then(function (r) {
-        var rd = r.body.getReader(), got = 0, k = 0;
-        function pump() {
-          return rd.read().then(function (o) {
-            if (o.done) return;
-            buf.set(o.value, got); got += o.value.length;
-            while (k < ends.length && ends[k][0] <= got) ready[ends[k++][1]] = 1;
-            return pump();
-          });
-        }
-        return pump();
-      });
-    }).catch(function (e) { console.warn('hero pack', e); night(false); });
-
-    function blob(i) { var x = meta.frames[i]; return new Blob([buf.subarray(x[0], x[0] + x[1])], { type: meta.type }); }
-    function want(i) {
-      if (!meta || i < 0 || i >= meta.count || cache.has(i) || pend.has(i) || !ready[i] || inflight >= INF) return;
-      pend.add(i); inflight++;
-      var src = FILES ? (function () { var im = new Image(); im.src = BASE + 'f/f' + ('00' + i).slice(-3) + '.webp';
-        return im.decode().then(function () { return im; }); })() : createImageBitmap(blob(i));   // file://: the <img> itself (a file bitmap can be refused)
-      src.then(function (b) {
-        cache.set(i, b); if (!meta.w) { meta.w = b.naturalWidth || b.width; meta.h = b.naturalHeight || b.height; }
-        cache.forEach(function (old, j) { if (cache.size > CAP && j !== shown && M.abs(j - f) > 2) { if (old.close) old.close(); cache.delete(j); } });
-      }, function () {}).then(function () { inflight--; pend.delete(i); });
+    function size() {
+      var r = sec.getBoundingClientRect();
+      w = M.max(1, r.width); h = M.max(1, r.height); dpr = M.min(2, W.devicePixelRatio || 1);
+      phone = !(mm && mm('(min-width:760px) and (min-aspect-ratio:4/5)').matches);
+      cv.width = M.round(w * dpr); cv.height = M.round(h * dpr);
+      cam = target(t);
     }
-    function nearestBelow(i) { for (var k = 0; k < 40; k++) { if (cache.has(i - k)) return i - k; if (k < 3 && cache.has(i + k)) return i + k; } return -1; }
-    var cw = 0, ch = 0;
-    function fit() {
-      var w = cv.clientWidth, h = cv.clientHeight; if (!w || !h) return;
-      if (w === cw && M.abs(h - ch) < ch * 0.15) return;
-      cw = w; ch = h; cv.width = M.round(w * DPR); cv.height = M.round(h * DPR);
-      ctx.imageSmoothingQuality = 'high'; shown = -1;
+    function feather(x0, y0, dw, dh) {
+      var Wd = cv.width, Hd = cv.height, f = M.round(0.09 * M.min(dw, dh)), gr;
+      function band(x, y, bw, bh, gx0, gy0, gx1, gy1) { gr = g.createLinearGradient(gx0, gy0, gx1, gy1); gr.addColorStop(0, rgba(1)); gr.addColorStop(0.5, rgba(0.45)); gr.addColorStop(1, rgba(0)); g.fillStyle = gr; g.fillRect(x, y, bw, bh); }
+      if (y0 > 0) band(0, y0 - 1, Wd, f, 0, y0 - 1, 0, y0 + f);
+      if (y0 + dh < Hd) band(0, y0 + dh - f, Wd, f + 1, 0, y0 + dh + 1, 0, y0 + dh - f);
+      if (x0 > 0) band(x0 - 1, 0, f, Hd, x0 - 1, 0, x0 + f, 0);
+      if (x0 + dw < Wd) band(x0 + dw - f, 0, f + 1, Hd, x0 + dw + 1, 0, x0 + dw - f, 0);
     }
-    function draw(i) {
-      var b = cache.get(i), W2 = cv.width, H2 = cv.height, s = M.max(W2 / meta.w, H2 / meta.h);
-      ctx.drawImage(b, (W2 - meta.w * s) / 2, (H2 - meta.h * s) / 2, meta.w * s, meta.h * s);
-      cache.delete(i); cache.set(i, b); shown = i;
-      if (!cv.classList.contains('on')) cv.classList.add('on');
+    function logo(ctx, tt, x0, y0, s, full) {
+      if (!sprite) return;
+      var p = full ? 1 : cl((tt - L0) / (L1 - L0), 0, 1); if (p <= 0) return;
+      var f = p * (NF - 1), i = M.floor(f), k = f - i, side = LOGO / FM * s, x = x0 + CORE[0] * s - side / 2, y = y0 + CORE[1] * s - side / 2;
+      function put(n, a) { ctx.globalAlpha = a; ctx.drawImage(sprite, (n % 4) * FS, (n >> 2) * FS, FS, FS, x, y, side, side); }
+      put(i, 1); if (k > 0.01 && i + 1 < NF) put(i + 1, k);
+      ctx.globalAlpha = 1;
     }
-    function ease(u) { return u < 0.5 ? 4 * u * u * u : 1 - M.pow(-2 * u + 2, 3) / 2; }
-    function go(a, b, ms, m) { from = a; to = b; dur = ms; el = 0; mode = m; sec.classList.add('hx-run'); }
-    function playOn() {
-      if (mode === 'rest1') go(M.max(f, REST1), END, (END - REST1) / FPS * 1000 * 1.05, 'film');
-      else if ((mode === 'film' || mode === 'load') && f > 4) go(f, END, 700, 'jump');                     // tap = jump on                               // tap = jump on
+    function draw(img, tt, withLogo) {
+      var s = cam.s * dpr, x0 = (cam.ax * w - cam.cx * cam.s) * dpr, y0 = (cam.ay * h - cam.cy * cam.s) * dpr, dw = VW * s, dh = VH * s;
+      g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
+      if (x0 > 0 || y0 > 0 || x0 + dw < cv.width || y0 + dh < cv.height) { g.fillStyle = rgba(1); g.fillRect(0, 0, cv.width, cv.height); }
+      g.drawImage(img, x0, y0, dw, dh);
+      feather(x0, y0, dw, dh);
+      if (withLogo) logo(g, tt, x0, y0, s);
     }
-    ['wheel', 'touchmove', 'keydown'].forEach(function (ev) { W.addEventListener(ev, function () { if (mode === 'rest1') playOn(); }, { passive: true }); });
-    sec.addEventListener('click', function (e) { if (e.target.closest('a')) return; if (e.target.closest('.hx-play') && sec.classList.contains('hx-end')) return; playOn(); });
-
+    function ease(dt) {                                         // the design's lerp .12 (per 60 Hz frame), on the view
+      var tg = target(t), k = 1 - M.pow(0.88, M.min(4, dt * 60)), moved = 0;
+      for (var n in tg) { var dl = tg[n] - cam[n]; cam[n] += dl * k; moved = M.max(moved, M.abs(dl) * (n === 's' ? 1000 : 1)); }
+      return moved;
+    }
+    function on() { cv.classList.add('on'); sec.classList.add('hx-run'); }
+    function finish() {
+      if (done) return; done = true; t = END;
+      try {                                                     // the rest frame cached, the stream let go
+        var oc = d.createElement('canvas'); oc.width = VW; oc.height = VH; oc.getContext('2d').drawImage(v, 0, 0, VW, VH); src = oc;
+        if (!grabMode) { v.pause(); setTimeout(function () { v.removeAttribute('src'); v.load(); }, 1500); }   // let the stream go once the rest is painted
+      } catch (e) { src = v; }
+      sec.classList.add('hx-end'); sec.classList.remove('hx-run'); loop();
+    }
     function tick(now) {
-      raf = 0;
-      var dt = M.min(50, M.max(0, now - (lastT || now))); lastT = now;
-      if (!meta || !ready) { raf = requestAnimationFrame(tick); return; }
-      fit();
-      if (mode === 'load' || mode === 'film' || mode === 'jump') {
-        var u = M.min(1, (el + dt) / dur), nf = from + (to - from) * (mode === 'load' ? u : ease(u)), ni = M.round(nf);
-        if (!ready[ni] || (!cache.has(ni) && nearestBelow(ni) < ni - 3)) u = el / dur;   // frames not here yet: the clock waits
-        else { el += dt; f = nf; }
-        if (u >= 1 && M.round(f) >= to) {
-          f = to;
-          if (to === REST1) { mode = 'rest1'; holdAt = now; sec.classList.remove('hx-run'); }
-          else { mode = 'end'; sec.classList.remove('hx-run'); toEnd(); }
-        }
-      } else if (mode === 'rest1' && now - holdAt > HOLD && vis) playOn();
-      var fi = M.round(f);
-      for (var k = 0; k < 8; k++) want(fi + k);
-      var n = nearestBelow(fi);
-      if (n >= 0 && n !== shown) draw(n);
-      night(fi >= NIGHT);
-      if (mode !== 'end' || shown !== END) { if (vis) raf = requestAnimationFrame(tick); }
+      raf = 0; var dt = last ? (now - last) / 1000 : 0.016; last = now;
+      if (!done) {
+        t = v.currentTime || 0;
+        if (v.readyState < 2) { if (live) raf = W.requestAnimationFrame(tick); return; }   // nothing decoded yet: the poster stays
+        if (!cv.classList.contains('on') && t > 0) on();                                     // the first real frame turns the canvas on
+        if (t >= END || v.ended) finish();
+      }
+      var moved = ease(dt);
+      draw(src || v, t, src !== still.img);
+      if (live && (!done || moved > 0.3)) raf = W.requestAnimationFrame(tick);
     }
+    function loop() { if (!raf && live) { last = 0; raf = W.requestAnimationFrame(tick); } }
+    function still() {
+      done = true; t = END; sec.classList.add('hx-end'); sec.classList.remove('hx-run');
+      if (/[?&]still=1/.test(q)) sec.classList.add('hx-still');
+      if (v && v.parentNode) { v.removeAttribute('src'); try { v.load(); } catch (e) {} v.parentNode.removeChild(v); }
+      var im = still.img = new Image(); im.decoding = 'async';
+      im.onload = function () { src = im; size(); cam = target(END); draw(im, END, false); on(); };
+      im.src = DIR + 'end.webp';
+    }
+    size();
+    W.addEventListener('resize', function () { size(); if (done || src) { cam = target(t); draw(src || v, t, src !== still.img); } });
+    W.__hx = {
+      state: function () { return { t: t, vt: v && v.currentTime, d: v && v.duration, paused: v && v.paused, rs: v && v.readyState, done: done, phone: phone, cam: cam, on: cv.classList.contains('on') }; },
+      geo: function () { var r = cv.getBoundingClientRect(); return { cx: r.left + cam.ax * w + (CORE[0] - cam.cx) * cam.s, cy: r.top + cam.ay * h + (CORE[1] - cam.cy) * cam.s, R: SPH / 2 * cam.s }; },
+      grab: function (tt, full) {                               // the film's frame at tt (+ the mark as it stands then) as a 1920x1080 webp data URL
+        return new Promise(function (res, rej) {
+          function go() { var oc = d.createElement('canvas'); oc.width = VW; oc.height = VH; var x = oc.getContext('2d'); x.drawImage(v, 0, 0, VW, VH); logo(x, tt, 0, 0, 1, full); res(oc.toDataURL('image/webp', 0.9)); }
+          v.pause(); if (M.abs(v.currentTime - tt) < 0.001 && v.readyState > 1) return go();
+          v.addEventListener('seeked', function f() { v.removeEventListener('seeked', f); setTimeout(go, 60); }); v.addEventListener('error', rej); v.currentTime = tt;
+        });
+      }
+    };
+    if (!grabMode && (reduce || save || !v || !v.canPlayType || !v.canPlayType('video/mp4') || sec.getBoundingClientRect().bottom < 0)) { still(); return; }
+    v.muted = true; v.defaultMuted = true; v.playsInline = true; v.defaultPlaybackRate = RATE;
+    v.addEventListener('loadedmetadata', function () { v.playbackRate = RATE; });
+    v.addEventListener('playing', function () { v.playbackRate = RATE; on(); loop(); });
+    v.addEventListener('error', function () { if (!done) still(); });
+    v.crossOrigin = 'anonymous'; v.src = REEL;
+    if (grabMode) { v.preload = 'auto'; return; }
+    var pr = v.play(); loop();
+    if (pr && pr.catch) pr.catch(function () { if (!cv.classList.contains('on')) still(); });
+    sec.addEventListener('click', function (e) {
+      if (e.target.closest('a') || done || !(v.readyState > 1)) return;
+      v.addEventListener('seeked', function f() { v.removeEventListener('seeked', f); finish(); }); v.pause(); v.currentTime = END;
+    });
     if ('IntersectionObserver' in W) new IntersectionObserver(function (es) {
-      vis = es[0].isIntersecting;
-      if (vis && !raf && !(mode === 'end' && shown === END)) { lastT = performance.now(); raf = requestAnimationFrame(tick); }
-    }, { threshold: 0.15 }).observe(sec);
-    if (sec.getBoundingClientRect().bottom < 0) { f = END; mode = 'jumpend'; go(END, END, 1, 'jump'); }   // opened lower down: the finished thing
-    raf = requestAnimationFrame(tick);
-    W.__hx = { state: function () { return { mode: mode, f: f, shown: shown, cached: cache.size, el: el }; }, playOn: playOn };
-    W.addEventListener('pagehide', function () { cache.forEach(function (b) { if (b.close) b.close(); }); cache.clear(); });
+      live = es[0].isIntersecting;
+      if (!live) { if (!done && !v.paused) v.pause(); }
+      else { if (!done && v.paused && v.readyState > 1) v.play().catch(function () {}); loop(); }
+    }, { threshold: 0.1 }).observe(sec);
   }
   if (d.readyState === 'loading') d.addEventListener('DOMContentLoaded', boot); else boot();
 })(window);
