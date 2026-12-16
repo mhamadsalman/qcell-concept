@@ -28,15 +28,6 @@
   linear-gradient(180deg,#02131F 0,#010D18 300px,#010A13 48%,#010C17 82%,#02131F 100%);background-repeat:repeat,no-repeat,no-repeat}
 #doors.t-night{background:var(--grain),linear-gradient(180deg,#02131F 0%,#021A2D 100%);background-repeat:repeat,no-repeat}
 
-/* ---- THE MELTS (law 18): every change of ground melts in 80-120 px ---- */
-:is(#bundles,#fiveg,#doors,#home,#prefix,#qmoney,#qpower,#devices,#tariffs,#firsts,#shops)>.dl-melt-b{height:110px}
-:is(#bundles,#fiveg,#doors,#home,#prefix,#qmoney,#qpower,#devices,#tariffs,#firsts,#shops)>.dl-melt-t,body>footer>.dl-melt-t{height:100px}
-/* the bundles open out of the hero's own night: 20-hero.css paints that join (#bundles::before, 60 px solid + 160 px fade = a dark band on the
-   orange panel); here it is the same night melting into orange in 120 px. The hero's file is not touched. */
-#top.hdf+#bundles::before{height:120px;background:linear-gradient(180deg,#021A2D 0,rgba(2,26,45,.84) 18px,rgba(2,26,45,.52) 46px,rgba(2,26,45,.2) 82px,rgba(2,26,45,0) 120px)}
-#bundles>.dl-melt-t{display:none}
-#bundles>.dl-melt-b{display:block}                     /* 30-fiveg.css hid it when both were night: orange now melts into the 5G night */
-
 /* ---- TEXT ON ORANGE (measured: white on #FA8D25 = 2.4:1 FAILS AA, ink #031624 on it = 7.9:1): the display titles and the big GB numbers keep his
    white 7 (the loved recipe); every word you READ on orange is ink. ---- */
 .g-orange.nx{--nx-dim:rgba(3,22,36,.8);--nx-soft:rgba(3,22,36,.88);--nx-lampg:radial-gradient(circle,#fff 0 22%,#FFF8EE 40%,rgba(255,255,255,.55) 62%,rgba(255,255,255,0) 76%)}
@@ -84,22 +75,13 @@
 #qmoney .am-acts i{background:linear-gradient(180deg,#0B2740 0%,#031624 100%)}
 #qmoney .am-stores,#qmoney .am-stores *:not(.btn-primary):not(.btn-primary *){text-shadow:none}
 
-/* ---- THE FOOT FEATHER ON TOP: core.js melts each upper section's foot into the lower one's head colour; that feather sat under the lamp
-   canvases and the cards, so the cut stayed. It now paints over them (paint only, no taps caught). ---- */
-:is(#bundles,#fiveg,#doors,#home,#prefix,#qmoney,#qpower,#devices,#tariffs,#firsts,#shops)>.dl-melt-b{z-index:3}
-
-/* ---- 1214a THE 83 MELTS (his words 2026-12-14: «fix the transition here»): 
-   the canvas ground is the pool's own navy and its edges are masked soft; the navy is one soft pool under the 83, the headline and the lead - it rises out of the orange over 120 px and sinks back into it behind the
-   number card over 130 px. No straight line anywhere, no orange band under the headline. ---- */
-#prefix .px-scene::before{content:"";position:absolute;left:0;right:0;top:-60px;bottom:-2px;pointer-events:none;
-  background:linear-gradient(180deg,rgba(4,26,46,0) 0,rgba(4,26,46,.28) 34px,rgba(4,26,46,.72) 78px,#041A2E 120px)}
+/* ---- 1214a THE 83 MELTS, 1216e: the 83's navy is no longer a painted pool. Phone: the pool IS the ground (15-ground.js stop 'pool', #041A2E),
+   so nothing is painted here and the canvas draws only its light (24-prefix.js clears to transparent). Desk: the 83 sits on the orange ground and
+   the number tool keeps its piece of night - one soft round pool, never a straight edge. ---- */
 #prefix .px-head{isolation:isolate}
 #prefix .px-cv{-webkit-mask-image:linear-gradient(180deg,transparent 0,#000 18px,#000 calc(100% - 18px),transparent 100%);mask-image:linear-gradient(180deg,transparent 0,#000 18px,#000 calc(100% - 18px),transparent 100%)}
-#prefix .px-head::before{content:"";position:absolute;z-index:-1;left:calc(var(--pad) * -1);right:calc(var(--pad) * -1);top:0;bottom:-150px;pointer-events:none;
-  background:linear-gradient(180deg,#041A2E 0,#041A2E calc(100% - 150px),rgba(4,26,46,.7) calc(100% - 96px),rgba(4,26,46,.28) calc(100% - 44px),rgba(4,26,46,0) 100%)}
 @media (min-width:900px){
-  #prefix .px-scene::before{left:-60px;right:-60px;top:-70px;bottom:-150px;background:radial-gradient(closest-side,#041A2E 0,#041A2E 58%,rgba(4,26,46,.6) 76%,rgba(4,26,46,0) 100%)}
-  #prefix .px-head::before{display:none}
+  #prefix .px-scene::before{content:"";position:absolute;pointer-events:none;left:-60px;right:-60px;top:-70px;bottom:-150px;background:radial-gradient(closest-side,#041A2E 0,#041A2E 58%,rgba(4,26,46,.6) 76%,rgba(4,26,46,0) 100%)}
   #prefix .px-cv{-webkit-mask-image:radial-gradient(closest-side,#000 72%,transparent 100%);mask-image:radial-gradient(closest-side,#000 72%,transparent 100%)}
 }
 
@@ -146,55 +128,9 @@
   #fiveg .fg-shot::after{background:linear-gradient(180deg,rgba(2,16,28,.3),rgba(2,16,28,0) 30%)}
 }
 
-/* ---- 1216b THE SEAM INTO THE 83 (his words 2026-12-16: «Then we arrive at the number 83. The transition from above is super low quality, fix it»).
-   It was white glacier -> a strip of orange -> the navy pool, three grounds in 200 px. Phone: ONE tall melt, glacier straight into the 83's own
-   navy (no orange between): the home foot cools under its card, the 83 opens 66 px lower in a 150 px ice-blue -> navy ramp, the pool is solid
-   navy behind the numeral; the orange returns under the number card as before. Desktop (the 83 is a navy pool ON the orange): the glacier ->
-   orange melt is twice as tall and sits under the home card, never over it. ---- */
-@media (max-width:899px){
-  #prefix.px-sec{padding-top:calc(var(--hdr-h,56px) + 66px)}
-  #prefix>.dl-melt-t{z-index:1;height:calc(var(--hdr-h,56px) + 88px);
-    background:var(--grain),linear-gradient(180deg,#CBDAEA 0,#BFD2E5 9%,#A4BFD8 19%,#829FBF 30%,#5C7EA1 42%,#3B5D80 54%,#213F60 66%,#112D49 78%,#08213A 89%,#041A2E 100%)!important}
-  #prefix .px-scene::before{top:0;bottom:-2px;background:#041A2E}
-  #home>.dl-melt-b{z-index:-1;height:150px;background:linear-gradient(180deg,rgba(235,243,250,0) 0,rgba(232,241,249,.35) 30%,rgba(214,226,239,.8) 62%,#CBDAEA 100%)!important}
-}
-@media (min-width:900px){
-  #home>.dl-melt-b{z-index:-1;height:220px}
-  #prefix>.dl-melt-t{height:200px}
-}
-
-/* ---- 1216d EVERY SEAM MELTS LIKE THE 83 (his words 2026-12-16: «Then we arrive at the number 83. The transition from above is super low quality,
-   fix it» - the rope: the same fault at every change of ground). The 1216b model on every seam: the upper section's foot leans toward the lower
-   one UNDER its content (150 px, mask-soft alpha), the lower one opens in ONE tall ramp (150 px phone / 200 desktop) from that colour into its own
-   ground - OKLab steps along the two colours' own path, no third ground, the last stops fade into the real ground (its lamps stay) - and on the
-   phone its words open 66 px lower (the 83's move), so no title or plate sits in the ramp. Paths: night -> glacier through ice blues (the 83's
-   ramp reversed), orange -> glacier through peach, glacier -> night = the 83's ramp, night <-> orange through ember (the night deepens, the dawn
-   rises; never the khaki of a straight blend). Every section keeps its own ground; only the edges change. ---- */
-/* the upper feet (under their content) */
-#doors>.dl-melt-b{z-index:-1;height:150px;background:linear-gradient(180deg,rgba(8,33,58,0) 0,rgba(8,33,58,.35) 30%,rgba(8,33,58,.8) 62%,#08213A 100%)!important}
-:is(#prefix,#devices)>.dl-melt-b{z-index:-1;height:150px;background:linear-gradient(180deg,rgba(247,149,90,0) 0,rgba(247,149,90,.35) 30%,rgba(247,149,90,.8) 62%,#F7955A 100%)!important}
-:is(#qmoney,#tariffs)>.dl-melt-b{z-index:-1;height:150px;background:linear-gradient(180deg,rgba(235,243,250,0) 0,rgba(232,241,249,.35) 30%,rgba(214,226,239,.8) 62%,#CBDAEA 100%)!important}
-#firsts>.dl-melt-b{z-index:-1}
-#qpower>.dl-melt-b{height:64px!important}   /* QPower is not isolated (its phone lifts over a fixed layer): its foot paints OVER its words, so it stays short, under the last row */
-:is(#qpower,#firsts)>.dl-melt-b{height:150px;background:linear-gradient(180deg,rgba(10,28,44,0) 0,rgba(10,28,44,.4) 30%,rgba(10,28,44,.85) 62%,#0A1C2C 100%)!important}
-#shops>.dl-melt-b{z-index:-1;height:150px;background:linear-gradient(180deg,rgba(224,102,31,0) 0,rgba(224,102,31,.35) 30%,rgba(224,102,31,.8) 62%,#E0661F 100%)!important}
-/* the lower heads (one tall ramp) */
-#top.hx16+#bundles::before{height:150px;z-index:0;background:linear-gradient(180deg,#ACBECD 0,#99B0C7 9%,#84A1C0 19%,#5E7D9F 30%,#37587A 42%,#1D3B59 54%,#0E2944 66%,#09223B 78%,rgba(5,30,52,.5) 89%,rgba(2,26,45,0) 100%)}
-:is(#home,#qmoney,#tariffs,#firsts,#devices,#shops)>.dl-melt-t,body>footer>.dl-melt-t{z-index:-1;height:150px}
-#qpower>.dl-melt-t{z-index:1;height:150px}
-#home>.dl-melt-t{background:linear-gradient(180deg,#08213A 0,#132E4B 9%,#203D5E 19%,#3E5E80 30%,#6384A6 42%,#8EABC7 54%,#B5CBE0 66%,#D6E3EF 78%,rgba(236,242,248,.5) 89%,rgba(255,255,255,0) 100%)!important}
-:is(#qmoney,#tariffs)>.dl-melt-t{background:linear-gradient(180deg,#F7955A 0,#F9A36F 9%,#FAB285 19%,#FBC39E 30%,#FCD4B9 42%,#FEE3D0 54%,#FEEEE2 66%,#FFF6EF 78%,rgba(255,251,247,.5) 89%,rgba(255,255,255,0) 100%)!important}
-:is(#qpower,#firsts)>.dl-melt-t{background:linear-gradient(180deg,#CBDAEA 0,#BFD2E5 9%,#A4BFD8 19%,#829FBF 30%,#5C7EA1 42%,#3B5D80 54%,#213F60 66%,#112D49 78%,rgba(8,33,58,.6) 89%,rgba(4,26,46,0) 100%)!important}
-:is(#devices,#shops)>.dl-melt-t{background:linear-gradient(180deg,#0A1C2C 0,#1A1E26 9%,#291F1F 19%,#4A281B 30%,#733313 42%,#A74918 54%,rgba(208,101,31,0.74) 66%,rgba(235,133,42,0.48) 78%,rgba(247,152,58,0.24) 89%,rgba(255,169,74,0) 100%)!important}
-body>footer>.dl-melt-t{background:linear-gradient(180deg,#E0661F 0,#C6591D 9%,#AB4B1A 19%,#803A1A 30%,#54291A 42%,#302324 54%,#181E29 66%,#0B1C2C 78%,rgba(5,27,45,.5) 89%,rgba(2,26,45,0) 100%)!important}
-@media (max-width:899px){
-  :is(#bundles,#home,#qmoney,#qpower,#devices,#tariffs,#firsts,#shops).sec,body>footer.ftr{padding-top:126px!important}
-}
-@media (min-width:900px){
-  :is(#doors,#prefix,#devices,#qmoney,#tariffs,#firsts,#shops)>.dl-melt-b{height:220px}
-  :is(#home,#qmoney,#tariffs,#qpower,#firsts,#devices,#shops)>.dl-melt-t,body>footer>.dl-melt-t,#top.hx16+#bundles::before{height:200px}
-  #tariffs.sec{padding-top:104px!important}          /* its price chips sat 136 px under the edge, inside the ramp: the words open 44 px lower */
-}
+/* ---- 1216e THE MELTS ARE GONE (his words 2026-12-16: «make it smooth and make it unnoticeable ... zoom out and restart»): every 1213-1216d melt,
+   ramp, foot feather and the 66 px / 44 px pushes they needed left this file. One fixed ground follows the scroll (15-ground.css / 15-ground.js);
+   the section grounds above stay as the no-script fallback. ---- */
 
 /* ---- 1216d SMALL LABELS STAY CRISP (law 16, site_check SMALLGLOW): the units and small numbers next to a lit number lose the white bloom;
    a tight ink lift keeps them readable. Display type (22 px+) keeps THE 7. ---- */

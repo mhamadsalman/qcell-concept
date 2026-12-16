@@ -1,7 +1,7 @@
 /* 20-hero.css - 1216a INTRO «THE REEL ITSELF» (prefix hx-). The MotionSites reel streams into a canvas (20-hero.js); the poster <img> is the
    first paint (the reel's own first frame) and the canvas fades in over it. The air is the reel's pale blue-grey (measured #ACBECD); the
    words are navy on it (white reads under 2:1 there). --hx-foot = that air, so the melt into the plan cards below starts from it. */
-#top.hx16{--hx-foot:#ACBECD;position:relative;height:100vh;height:100svh;min-height:560px;background:var(--hx-foot);overflow:hidden;overflow:clip;color:#021A2D}
+#top.hx16{--hx-foot:#E7C8B3;position:relative;height:100vh;height:100svh;min-height:560px;background:var(--hx-foot);overflow:hidden;overflow:clip;color:#021A2D}
 .hx-stage{position:absolute;inset:0}
 .hx-poster,.hx-vid,.hx-cv{position:absolute;inset:0;width:100%;height:100%;display:block}
 .hx-poster{object-fit:cover;object-position:53.9% 50%}
@@ -29,19 +29,23 @@
   .hx-poster{object-position:50% 50%}
   .hx-words{top:0;right:auto;width:min(46vw,740px);padding:var(--hdr-h,72px) 0 0 clamp(40px,6.6vw,112px);align-content:center;gap:24px}
   .hx-title{font-size:clamp(3.4rem,6.4vw,7.2rem)}
+  #top.hx16{--hx-foot:#D3AA9C}
 }
 /* THE SEAM to screen 2: the plan cards open in the reel's own blue-grey air and melt into their navy - an eased feather, never a line */
 #top.hx16>.dl-melt-b{display:none}
-#top.hx16+#bundles{--hx-melt:172,190,205}
+#top.hx16+#bundles{--hx-melt:231,200,179}
 #top.hx16+#bundles::before{content:"";position:absolute;left:0;right:0;top:0;height:200px;pointer-events:none;z-index:0;
   background:linear-gradient(180deg,rgb(var(--hx-melt)) 0%,rgba(var(--hx-melt),.6) 20%,rgba(var(--hx-melt),.27) 44%,rgba(var(--hx-melt),.08) 72%,rgba(var(--hx-melt),0) 100%)}
 
 /* 1216a THE HEADER ON THE MIST: the reel's pale blue-grey air needs the header in navy ink until the hero has gone
    (10-shell.js adds .hdr-solid after the hero; the class below is set on <html> by 20-hero.js) */
-.hdr-mist .hdr:not(.hdr-solid) .hdr-logo,.hdr-mist .hdr:not(.hdr-solid) .hdr-wm{color:#0B2A44}
-.hdr-mist .hdr:not(.hdr-solid) .hdr-nav a{color:rgba(11,42,68,.82)}
-.is-mouse.hdr-mist .hdr:not(.hdr-solid) .hdr-nav a:hover{color:#0B2A44;background:rgba(11,42,68,.08)}
-.hdr-mist .hdr:not(.hdr-solid) .snd,.hdr-mist .hdr:not(.hdr-solid) .hdr-menu{color:#0B2A44;background:rgba(255,255,255,.34);border-color:rgba(11,42,68,.16);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+/* 1216e their logo, as it is (his words 2026-12-16: «why you change the Q cell? ... We don't need to change their logo»): one colour, never a letter apart */
+/* 1216e-B3 on the Gambia map the header sits on its lavender sky: their logo in ONE colour, white (their «white on orange» use; measured
+   white 4.9:1 there, their orange 2.1:1), the nav and Menu in white ink on a soft glass - 15-ground.js sets html.gr-dk while the hero leads */
+.hdr-mist .hdr:not(.hdr-solid) .hdr-logo,.hdr-mist .hdr:not(.hdr-solid) .hdr-wm,.hdr-mist .hdr:not(.hdr-solid) .hdr-orb{color:#fff}
+.hdr-mist .hdr:not(.hdr-solid) .hdr-nav a{color:rgba(255,255,255,.88)}
+.is-mouse.hdr-mist .hdr:not(.hdr-solid) .hdr-nav a:hover{color:#fff;background:rgba(255,255,255,.12)}
+.hdr-mist .hdr:not(.hdr-solid) .snd,.hdr-mist .hdr:not(.hdr-solid) .hdr-menu{color:#fff;background:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,.06));border-color:rgba(255,255,255,.22);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
 
 /* 1216b BRAND ORANGE (his words 2026-12-16: «pick a bundle and the intro should be in the orange color»): «Pick a bundle» is the brand-orange
    pill (the bar's --grad-orange, ink text 7.9:1), lit from above; the small line over the headline is in the deep brand orange (on the pale air the
@@ -49,5 +53,5 @@
 #top.hx16 .hx-btn{background:var(--grad-orange);color:var(--ink);font-weight:800;text-shadow:none;
   box-shadow:inset 0 1px 0 rgba(255,236,205,.75),inset 0 -2px 0 rgba(120,30,0,.18),0 14px 30px -12px rgba(242,101,41,.65),0 0 26px -8px rgba(250,141,37,.55)}
 #top.hx16 .hx-eye{color:#96400A;opacity:1;font-weight:700;text-shadow:none}
-/* 1216b THE EYE (20-hero.js): the canvas turns toward the pointer; its transform is written per frame there */
-#top.hx16 .hx-cv{transform-origin:50% 50%;backface-visibility:hidden}
+/* 1216e THE EYE OF THE GAMBIA (20-hero.js): the canvas never moves - the map is painted under the sphere and only the eyeball's surface turns
+   inside its fixed outline (the 1216b whole-canvas turn is gone). Nothing here paints outside #top (overflow clip above). */

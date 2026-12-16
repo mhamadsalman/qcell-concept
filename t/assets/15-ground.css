@@ -1,0 +1,70 @@
+/* 15-ground.css (1216e) - THE GROUND FOLLOWS THE SCROLL (his words 2026-12-16: «make it smooth and make it unnoticeable ... zoom out and restart»).
+   ONE fixed ground behind the whole page (15-ground.js builds it); every section is see-through, so no slab, ramp or melt sits in space and each
+   screen shows one ground. Its colour follows the scroll (the next section's top edge from 85% to 35% of the screen); each ground's own picture
+   (the Dot Light texture, the orange light, the glacier breath) is a layer that shows while its ground leads. The layer recipes are the section
+   recipes, unchanged: base.css .t-night / .t-orange, 32-bundles.css #bundles (streams live = no static dots), 89-grounds.css #fiveg + .g-glacier,
+   89-finish.css .ftr + .fg-sec::after, 24-prefix.css + 89-grounds.css the 83's pool #041A2E, 20-hero.css the mist #ACBECD.
+   Without the script nothing here applies (every rule waits for html.gr-on) and the section grounds stay. */
+
+/* ---- the ground and its two windows (the header backing, the hero veil) ---- */
+html.gr-on body{background:transparent!important}
+.gr{position:fixed;left:0;top:0;right:0;bottom:0;z-index:-1;pointer-events:none;overflow:hidden;background-color:#ACBECD}
+.gr-c{position:absolute;left:0;top:0;width:100%;height:100vh;pointer-events:none;overflow:hidden}
+.gr>.gr-l,.gr-c>.gr-l{position:absolute;left:0;top:0;width:100%;height:100%;opacity:0;visibility:hidden}
+.hdr>.gr-hdr{position:absolute;left:0;right:0;top:0;bottom:-26px;overflow:hidden;pointer-events:none;opacity:0;transition:opacity .35s;
+  -webkit-mask-image:linear-gradient(180deg,#000 0,#000 calc(100% - 34px),rgba(0,0,0,.64) calc(100% - 16px),rgba(0,0,0,0) 100%);
+  mask-image:linear-gradient(180deg,#000 0,#000 calc(100% - 34px),rgba(0,0,0,.64) calc(100% - 16px),rgba(0,0,0,0) 100%)}
+.hdr.hdr-solid>.gr-hdr{opacity:1}
+html.menu-open .hdr>.gr-hdr{opacity:0}
+html.gr-on #hdr::before{display:none}               /* the old night backing (10-shell.css / 89-finish.css): the window of the ground replaces it */
+#top>.gr-veil{position:absolute;left:0;top:0;width:100%;height:100%;z-index:3;overflow:hidden;pointer-events:none;opacity:0;visibility:hidden}
+
+/* ---- every section see-through: its slab, its ramps, its feathers go; the ground is the fixed one ---- */
+html.gr-on #top,html.gr-on main>section,html.gr-on body>footer{background:none!important}
+html.gr-on #bundles::before,html.gr-on #fiveg::after,html.gr-on .dl-melt{display:none!important}
+html.gr-on #doors .mq{background:none}             /* the marquee's dark strip read as a band once the ground moved under it */
+@media (min-width:900px){html.gr-on #prefix .px-scene::before{opacity:var(--gr-pool,1)}}   /* the 83's pool fades with its orange (15-ground.js) */
+html.gr-on .doors::before{-webkit-mask-image:linear-gradient(180deg,transparent 0,#000 30%,#000 70%,transparent 100%);
+  mask-image:linear-gradient(180deg,transparent 0,#000 30%,#000 70%,transparent 100%)}   /* the doors' lamps fade at both edges, never a line */
+
+/* ---- the grounds (the same recipes, now on the screen instead of on a slab) ---- */
+.gr-mist{background:#E7C8B3}   /* 1216e-B3: the Gambia map's foot (finish16e.py foot.json) */
+@media (min-width:760px) and (min-aspect-ratio:4/5){.gr-mist{background:#D3AA9C}}
+.gr-night{background:var(--grain),url(dl-night.webp) center bottom/max(100%,760px) auto,radial-gradient(760px 560px at 96% -40px,rgba(250,141,37,.2),rgba(250,141,37,0) 64%),
+  radial-gradient(820px 760px at -160px 420px,rgba(27,117,187,.36),rgba(27,117,187,0) 66%),linear-gradient(180deg,#021A2D 0%,#032A47 48%,#053961 100%);
+  background-repeat:repeat,no-repeat,no-repeat,no-repeat,no-repeat}
+.gr-nightq{background:var(--grain),linear-gradient(180deg,rgba(5,57,97,0) 0,rgba(5,57,97,0) calc(100% - 170px),#053961 100%),
+  radial-gradient(760px 560px at 96% -40px,rgba(250,141,37,.2),rgba(250,141,37,0) 64%),radial-gradient(820px 760px at -160px 420px,rgba(27,117,187,.36),rgba(27,117,187,0) 66%),
+  linear-gradient(180deg,#021A2D 0%,#032A47 48%,#053961 100%);background-repeat:repeat,no-repeat,no-repeat,no-repeat,no-repeat}
+.gr-fiveg{background:var(--grain),radial-gradient(70% 96% at 108% 46%,rgba(255,138,40,.16),rgba(255,138,40,0) 70%),
+  linear-gradient(180deg,#02131F 0,#010D18 300px,#010A13 48%,#010C17 82%,#02131F 100%);background-repeat:repeat,no-repeat,no-repeat}
+.gr-fiveg::after{content:"";position:absolute;left:0;right:0;bottom:0;height:520px;background:url(dl-night.webp) center bottom/max(100%,760px) auto no-repeat;opacity:.55}
+.gr-glacier{background:var(--grain),url(dl-day.webp) center bottom/max(100%,760px) auto no-repeat,
+  radial-gradient(640px 480px at 104% -40px,rgba(250,141,37,.13),rgba(250,141,37,0) 64%),
+  radial-gradient(860px 720px at -200px 58%,rgba(126,184,236,.26),rgba(126,184,236,0) 66%),
+  radial-gradient(700px 520px at 110% 92%,rgba(166,208,242,.22),rgba(166,208,242,0) 66%),
+  linear-gradient(180deg,#FFFFFF 0%,#F5F9FD 46%,#EBF3FA 100%);background-repeat:repeat,no-repeat,no-repeat,no-repeat,no-repeat,no-repeat}
+.gr-orange{background:var(--grain),radial-gradient(560px 440px at 74% 0,rgba(255,243,220,.82),rgba(255,217,160,.4) 38%,rgba(255,203,0,0) 70%),
+  radial-gradient(860px 720px at -140px 52%,rgba(242,101,41,.34),rgba(242,101,41,0) 68%),radial-gradient(900px 760px at 108% 100%,rgba(242,101,41,.4),rgba(242,101,41,0) 66%),
+  linear-gradient(168deg,#FFB14E 0%,#FA8D25 46%,#F26F22 100%) center/100% 200%;background-repeat:repeat,no-repeat,no-repeat,no-repeat,no-repeat}
+/* the orange on ONE screen (site_check BAND: one ground stays one ground top to bottom): its 168deg gradient keeps the scale it had on a ~1600 px
+   panel (two screens tall, the middle one shows) and its cream light sits under the header instead of across the screen's first third */
+.gr-pool{background:var(--grain),#041A2E}
+.gr-foot{background:var(--grain),radial-gradient(760px 560px at 100% 0,rgba(250,141,37,.2),rgba(250,141,37,0) 64%),radial-gradient(760px 700px at -140px 60%,rgba(27,117,187,.3),rgba(27,117,187,0) 66%),
+  linear-gradient(180deg,#021A2D,#02131F);background-repeat:repeat,no-repeat,no-repeat,no-repeat}
+
+/* ---- THE HEADER INK FOLLOWS THE GROUND (his words 2026-12-16: «why you change the Q cell? ... We don't need to change their logo»): the logo is
+   theirs in ONE colour - on a light ground (mist, glacier) the whole logo, globe and QCELL, in their orange #F78F21 and the buttons in navy ink;
+   on a dark or orange ground the whole logo white. The live orb canvas rests (it painted the globe a second colour). ---- */
+html.gr-on #hdr .hdr-orb canvas{opacity:0}
+html.gr-on #hdr .hdr-orb .orb-svg{opacity:1}
+html.gr-on #hdr .hdr-logo,html.gr-on #hdr .hdr-wm,html.gr-on #hdr .hdr-orb{transition:color .3s}
+html.gr-on #hdr .snd,html.gr-on #hdr .hdr-menu{transition:color .3s,background-color .3s,border-color .3s}
+html.gr-lt:not(.menu-open) #hdr .hdr-logo,html.gr-lt:not(.menu-open) #hdr .hdr-wm,html.gr-lt:not(.menu-open) #hdr .hdr-orb{color:#F78F21}
+html.gr-dk #hdr .hdr-logo,html.gr-dk #hdr .hdr-wm,html.gr-dk #hdr .hdr-orb,html.gr-on.menu-open #hdr .hdr-logo,html.gr-on.menu-open #hdr .hdr-wm,html.gr-on.menu-open #hdr .hdr-orb{color:#fff}
+html.gr-lt:not(.menu-open) #hdr .snd,html.gr-lt:not(.menu-open) #hdr .hdr-menu{color:#0B2A44;background:rgba(255,255,255,.34);border-color:rgba(11,42,68,.16);box-shadow:none}
+html.gr-lt.snd-off:not(.menu-open) #hdr .snd{color:rgba(11,42,68,.55)}
+html.gr-dk #hdr .snd,html.gr-dk #hdr .hdr-menu,html.gr-on.menu-open #hdr .snd,html.gr-on.menu-open #hdr .hdr-menu{color:#fff;background:linear-gradient(180deg,rgba(255,255,255,.1),rgba(255,255,255,.04));border-color:rgba(255,255,255,.14)}
+html.gr-dk.snd-off #hdr .snd{color:rgba(255,255,255,.55)}
+html.gr-lt:not(.menu-open) #hdr .hdr-nav a{color:rgba(11,42,68,.82)}
+html.gr-dk #hdr .hdr-nav a{color:rgba(255,255,255,.86)}

@@ -39,7 +39,7 @@
 
 /* 1216a THE HEADER ON THE MIST: the reel's pale blue-grey air needs the header in navy ink until the hero has gone
    (10-shell.js adds .hdr-solid after the hero; the class below is set on <html> by 20-hero.js) */
-.hdr-mist .hdr:not(.hdr-solid) .hdr-logo,.hdr-mist .hdr:not(.hdr-solid) .hdr-wm{color:#0B2A44}
+.hdr-mist .hdr:not(.hdr-solid) .hdr-logo,.hdr-mist .hdr:not(.hdr-solid) .hdr-wm,.hdr-mist .hdr:not(.hdr-solid) .hdr-orb{color:#F78F21}   /* their logo, one colour: their orange-on-light (1216e) */
 .hdr-mist .hdr:not(.hdr-solid) .hdr-nav a{color:rgba(11,42,68,.82)}
 .is-mouse.hdr-mist .hdr:not(.hdr-solid) .hdr-nav a:hover{color:#0B2A44;background:rgba(11,42,68,.08)}
 .hdr-mist .hdr:not(.hdr-solid) .snd,.hdr-mist .hdr:not(.hdr-solid) .hdr-menu{color:#0B2A44;background:rgba(255,255,255,.34);border-color:rgba(11,42,68,.16);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}

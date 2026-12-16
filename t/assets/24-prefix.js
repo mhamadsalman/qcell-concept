@@ -50,7 +50,7 @@
   QC.ready(function () {
     var scene = $('.px-scene'), cv = $('.px-cv'), cx2 = null;
     if (!scene || !cv) return;
-    try { cx2 = cv.getContext('2d', { alpha: false }); } catch (e) { /* */ }
+    try { cx2 = cv.getContext('2d');   /* 1216e: a see-through canvas - the light lands on the fixed ground (15-ground.js), no black or navy slab */ } catch (e) { /* */ }
     if (!cx2) { sec.classList.add('px-nogl'); return; }
     var TEST = /[?&]pxt=([\d.]+)/.exec(location.search), calm = (QC.reduced || QC.still) && !TEST;
     var SP = sprites(), bloom = d.createElement('canvas'), bx = bloom.getContext('2d');
@@ -166,7 +166,7 @@
       var T = calm ? 6 : time;
       var lit = M.min(1, M.max(0, (el - .3) / (END - .3))); lit = lit * lit * (3 - 2 * lit);
       cx2.globalCompositeOperation = 'source-over'; cx2.globalAlpha = 1;
-      cx2.fillStyle = '#041A2E'; cx2.fillRect(0, 0, W2, H2);                          // 1214a: the same navy as the CSS pool under it (89-grounds.css); the canvas edges are masked soft
+      cx2.clearRect(0, 0, W2, H2);                                                    // 1216e: no navy slab - the ground under the canvas is the fixed ground (15-ground.js), the canvas draws only its light
       cx2.globalCompositeOperation = 'lighter';
       if (lit > .01) { cx2.globalAlpha = lit * (.9 + .1 * M.sin(T * .7)); cx2.drawImage(bloom, 0, 0); }
       /* depth: big out-of-focus lamps far behind and near the lens */
