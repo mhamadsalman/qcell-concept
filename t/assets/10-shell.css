@@ -81,3 +81,8 @@ html{scroll-padding-top:var(--hdr-h)}
    no hard bar, no hairline (law 18) */
 html .hdr::before{bottom:-26px;background:linear-gradient(180deg,rgba(2,26,45,.97) 0,rgba(2,26,45,.95) calc(100% - 34px),rgba(2,26,45,.62) calc(100% - 16px),rgba(2,26,45,0) 100%);box-shadow:none;border-bottom:0}
 html .hdr-solid::after{opacity:0}
+
+/* 1216b THE BRAND Q (his words 2026-12-16: «the Q in orange. What is the branding?»): the Q of the wordmark is brand orange on every ground -
+   the lit orange on night and orange, the deep brand orange on the pale mist of the intro (navy-ink mode), where the light orange would wash out */
+.hdr-wm .wm-q{fill:#FA8D25}
+.hdr-mist .hdr:not(.hdr-solid) .hdr-wm .wm-q{fill:#F26529}

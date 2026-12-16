@@ -128,6 +128,45 @@ document.documentElement.classList.add('hdr-mist');   // 1216a: navy header ink 
     }
     size();
     W.addEventListener('resize', function () { size(); if (done || src) { cam = target(t); draw(src || v, t, src !== still.img); } });
+    /* 1216b THE EYE (his words 2026-12-16: «The intro should move when the mouse move. It's like an eye that look at the mouse»): the film's canvas
+       (the logo of light is drawn in it, so it moves with it) turns toward the pointer - up to 2.5% across and 2deg of perspective turn, eased by
+       lerp .06, back to centre when the pointer leaves. It opens as the sphere forms (never while the cables fall: it never fights the film). On a
+       phone the same from the device tilt, only where the tilt comes without a prompt. Never under reduced motion. Centred = the 1216a frame exactly. */
+    (function () {
+      if (reduce || grabMode) return;
+      var fine = mm && mm('(hover:hover) and (pointer:fine)').matches;
+      var E = { x: 0, y: 0, tx: 0, ty: 0 }, er = 0, el = 0, g0 = null, b0 = null;
+      function amt() { return done ? 1 : ss(5.2, END - 0.6, t); }
+      function put() {
+        var a = amt(), x = E.x * a, y = E.y * a, m = M.max(M.abs(x), M.abs(y));
+        cv.style.transform = m < 1e-4 ? '' : 'perspective(1400px) translate3d(' + (x * 2.5).toFixed(3) + '%,' + (y * 2.5).toFixed(3) + '%,0) rotateY(' +
+          (x * 2).toFixed(3) + 'deg) rotateX(' + (-y * 2).toFixed(3) + 'deg) scale(' + (1 + m * 0.07).toFixed(4) + ')';
+      }
+      function step(now) {
+        er = 0; var dt = el ? M.min(0.1, (now - el) / 1000) : 0.016, k = 1 - M.pow(0.94, dt * 60); el = now;
+        E.x += (E.tx - E.x) * k; E.y += (E.ty - E.y) * k; put();
+        if (M.abs(E.tx - E.x) > 0.0008 || M.abs(E.ty - E.y) > 0.0008 || (!done && M.abs(E.tx) + M.abs(E.ty) > 0)) er = W.requestAnimationFrame(step); else el = 0;
+      }
+      function go() { if (!er) { el = 0; er = W.requestAnimationFrame(step); } }
+      function home() { E.tx = 0; E.ty = 0; go(); }
+      function seen() { return sec.getBoundingClientRect().bottom > 0; }
+      if (fine) {
+        W.addEventListener('pointermove', function (e) {
+          if (e.pointerType === 'touch' || !seen()) return;
+          var r = sec.getBoundingClientRect();
+          E.tx = cl((e.clientX - r.left - r.width / 2) / (r.width / 2), -1, 1); E.ty = cl((e.clientY - r.top - r.height / 2) / (r.height / 2), -1, 1); go();
+        }, { passive: true });
+        d.addEventListener('mouseout', function (e) { if (!e.relatedTarget) home(); });
+        W.addEventListener('blur', home);
+      } else if ('DeviceOrientationEvent' in W && typeof W.DeviceOrientationEvent.requestPermission !== 'function') {
+        W.addEventListener('deviceorientation', function (e) {
+          if (e.gamma == null || e.beta == null || !seen()) return;
+          if (g0 === null) { g0 = e.gamma; b0 = e.beta; }
+          g0 += (e.gamma - g0) * 0.004; b0 += (e.beta - b0) * 0.004;      // the rest pose follows, slowly, the way the phone is held
+          E.tx = cl((e.gamma - g0) / 18, -1, 1); E.ty = cl((e.beta - b0) / 18, -1, 1); go();
+        }, { passive: true });
+      }
+    })();
     W.__hx = {
       state: function () { return { t: t, vt: v && v.currentTime, d: v && v.duration, paused: v && v.paused, rs: v && v.readyState, done: done, phone: phone, cam: cam, on: cv.classList.contains('on') }; },
       geo: function () { var r = cv.getBoundingClientRect(); return { cx: r.left + cam.ax * w + (CORE[0] - cam.cx) * cam.s, cy: r.top + cam.ay * h + (CORE[1] - cam.cy) * cam.s, R: SPH / 2 * cam.s }; },
