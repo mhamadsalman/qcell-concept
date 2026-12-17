@@ -48,6 +48,7 @@ document.documentElement.classList.add('hdr-mist');   // 1216a: the header ink o
   var ARC = [1012, 1027], RIN = 366;         // the arch's centre and inner radius (film px, both cameras agree): the reveal runs out from it
   var FPS = 30, F_SLOW = 76, F_X = 88, F_MAX = 96, FPS_X = 14;     // Oculo's clock: 30 fps, easing to 14 fps by the join (frame 88), 96 at its end
   var TA = F_SLOW / FPS, TB = TA + 2 * (F_X - F_SLOW) / (FPS + FPS_X);   // 2.53 s, 3.08 s (wall)
+  var LBLUR = 2.4, LFLARE = 0.22;              // 1217e the lens at the join: the focus pull's softest (css px, phone; desk x1.25) and the flare's lift
   var TX0 = 3.12, TX1 = TX0 + (F_MAX - F_X) / FPS_X * RATE, LEAD = 0.85;   // film s: the join on the reel's crown (3.12 -> 3.86); the reel runs LEAD film s unseen before it
   var START_N = 30, LOOK = 12, DESK_AX = 0.62;
   /* 1216e THE EYE OF THE GAMBIA */
@@ -246,7 +247,7 @@ document.documentElement.classList.add('hdr-mist');   // 1216a: the header ink o
       lg.globalCompositeOperation = 'destination-in';
       for (var r0 = 0; r0 < 2; r0++) { var gr = lg.createRadialGradient(2, 2, r0, 2, 2, 4); gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(1, 'rgba(0,0,0,1)'); lg.fillStyle = gr; lg.fillRect(0, 0, 4, 4); }   // both shader paths (r0 = 0 and r0 > 0)
       lg.globalCompositeOperation = 'source-over';
-      if (!phone) { lg.save(); lg.translate(2, 2); lg.scale(1.3, 1); lg.fillStyle = vgr(lg, 1, 2); lg.fillRect(-2, -2, 4, 4); lg.restore(); lg.clearRect(0, 0, 6, 6); }   // the desk vignette's own shader (7 stops, r0 > 0, an ellipse), paid while the poster holds
+      if (!phone) { var hw = lay.width / 2, hh = lay.height / 2; lg.save(); lg.translate(hw, hh); lg.scale(1.3, 1); lg.fillStyle = vgr(lg, 0.6 * hh, hh); lg.fillRect(-hw / 1.3, -hh, lay.width / 1.3, lay.height); lg.restore(); lg.clearRect(0, 0, lay.width, lay.height); }   // the desk vignette's first full-size fill (~20 ms once) paid while the poster holds, not at frame 50
       if (dec[0]) { lg.globalAlpha = 0.5; lg.drawImage(dec[0], 0, 0, lay.width, lay.height); lg.globalAlpha = 1; lg.clearRect(0, 0, lay.width, lay.height); }   // the alpha-blended full draw (the two-frame dissolve)
       warmReel();
     }
@@ -304,10 +305,18 @@ document.documentElement.classList.add('hdr-mist');   // 1216a: the header ink o
       x.globalCompositeOperation = 'destination-in'; x.fillStyle = gr; x.fillRect(0, 0, aC.width, aC.height);
       x.globalCompositeOperation = 'source-over'; g.drawImage(aC, 0, 0);
     }
+    var lens0 = '';
+    function lens(tt) {                                         // 1217e THE JOIN AS ONE SHOT: the camera pulls focus through the hand-over (soft as the arch
+      if (mode === 'a' || grabMode) return;                     // closes, sharp again on the eye) and the light flares as the fibres meet - a lens on the
+      var bl = ss(2.92, 3.38, tt) * (1 - ss(3.52, 4.5, tt)), fl = ss(3.0, 3.42, tt) * (1 - ss(3.5, 4.1, tt)), s;   // rendered frames, never a drawn effect
+      s = bl > 0.004 || fl > 0.004 ? 'blur(' + ((phone ? LBLUR : 1.25 * LBLUR) * bl).toFixed(2) + 'px) brightness(' + (1 + LFLARE * fl).toFixed(3) + ')' : '';
+      if (s !== lens0) { lens0 = s; cv.style.filter = s; cv.style.transform = s ? 'scale(' + (1 + 0.016 * bl).toFixed(4) + ')' : ''; }   // the push hides the blur's edge
+    }
     function draw() {
       var V = view();
+      lens(phase >= 2 ? t : tv);
       if (mode === 'a' || phase >= 2) { film(src || v, t, src !== still.img, V); mapOver(t, V); return; }
-      if (k <= 0 && lift() <= 0.004) { ocLayer(g, V, f); return; }   // chapter 1: Oculo alone, straight onto the canvas
+      if (k <= 0 && lift() <= 0.004) { ocLayer(g, V, f, 1, 1, 0, 0); return; }   // chapter 1: Oculo alone, straight onto the canvas
       stitch(V);
     }
     /* the map, its light layer, and the lit ground (map + LREST x light) at this canvas size */
