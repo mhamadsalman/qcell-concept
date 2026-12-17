@@ -1,10 +1,11 @@
 /* 20-hero.css - 1216a INTRO «THE REEL ITSELF» (prefix hx-). The MotionSites reel streams into a canvas (20-hero.js); the poster <img> is the
    first paint (the reel's own first frame) and the canvas fades in over it. The air is the reel's pale blue-grey (measured #ACBECD); the
    words are navy on it (white reads under 2:1 there). --hx-foot = that air, so the melt into the plan cards below starts from it. */
+#top.hx16:not(.hx-end),#top.hx16:not(.hx-end) .hx-stage{background:#ACBECD}   /* 1217a: the first paint = Oculo's air (the poster's own colour, also where the desk poster sits 12 % right) until the eye rests on the map */
 #top.hx16{--hx-foot:#E7C8B3;position:relative;height:100vh;height:100svh;min-height:560px;background:var(--hx-foot);overflow:hidden;overflow:clip;color:#021A2D}
 .hx-stage{position:absolute;inset:0}
 .hx-poster,.hx-vid,.hx-cv{position:absolute;inset:0;width:100%;height:100%;display:block}
-.hx-poster{object-fit:cover;object-position:53.9% 50%}
+.hx-poster{object-fit:cover;object-position:50% 50%}   /* 1217a: Oculo frame 0 (1216c), exactly the canvas's first framing */
 .hx-vid{object-fit:cover;opacity:0;pointer-events:none}
 .hx-cv{opacity:0;transition:opacity .35s cubic-bezier(.16,1,.3,1)}
 .hx-cv.on{opacity:1}
@@ -26,7 +27,7 @@
 
 /* desktop: the words on the left; the player frames the sphere right of centre */
 @media (min-width:760px) and (min-aspect-ratio:4/5){
-  .hx-poster{object-position:50% 50%}
+  .hx-poster{object-position:50% 50%;transform:translateX(12%)}   /* = DESK_AX .62 */
   .hx-words{top:0;right:auto;width:min(46vw,740px);padding:var(--hdr-h,72px) 0 0 clamp(40px,6.6vw,112px);align-content:center;gap:24px}
   .hx-title{font-size:clamp(3.4rem,6.4vw,7.2rem)}
   #top.hx16{--hx-foot:#D3AA9C}
