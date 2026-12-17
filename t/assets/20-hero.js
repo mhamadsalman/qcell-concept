@@ -48,6 +48,7 @@ document.documentElement.classList.add('hdr-mist');   // 1216a: the header ink o
   var LOGO = 450, L0 = 8.2, L1 = 9.7;        // the mark's diameter (film px) and the film seconds it develops over
   var NF = 16, FS = 576, FM = 0.8;           // the sprite: 16 frames of 576 px, 4 per row; the mark spans 0.8 of a frame
   var AIR = [172, 190, 205];                 // the reel's air (measured at its edges); Oculo's studio is graded to it
+  var AIR2 = [180, 196, 209];               // 1217g the reel's own ground at its frame's edge (measured r02500-r04875): its frame melts into THIS, so no lighter box shows round the eye
   var PX = [[0, 1015], [0.9, 1000], [1.3, 905], [2.0, 895], [2.4, 965], [2.9, 1060], [3.4, 1000], [4.5, 995], [7, 991]];   // 1216a's phone crop (?a=1)
   /* 1217c CHAPTER 1 + THE STITCH: film = (bx, by) + a * oculo px (P0: the fit at mid-dissolve); W = the per-frame fit on the reel's clock
      [tv, mx, my, cx, cy]: Oculo's arch (film px via P0) -> the reel's arch, X' = m X + c (_look/h-intro/v1217c/src/fit17c.json) */
@@ -79,7 +80,7 @@ document.documentElement.classList.add('hdr-mist');   // 1216a: the header ink o
     for (var i = 1; i < PX.length; i++) if (t < PX[i][0]) return lerp(PX[i - 1][1], PX[i][1], ss(PX[i - 1][0], PX[i][0], t));
     return PX[PX.length - 1][1];
   }
-  function rgba(a) { return 'rgba(' + AIR[0] + ',' + AIR[1] + ',' + AIR[2] + ',' + a + ')'; }
+  function rgba(a, c) { c = c || AIR; return 'rgba(' + c[0] + ',' + c[1] + ',' + c[2] + ',' + a + ')'; }
   function cvs(a, b) { var c = document.createElement('canvas'); c.width = M.max(1, M.round(a)); c.height = M.max(1, M.round(b)); return c; }
   function blit(x, s, sx, sy, sw, sh, dx, dy) {            // a 1:1 copy of a box of s into x at (dx, dy), clipped to s
     var x0 = M.max(0, sx), y0 = M.max(0, sy), x1 = M.min(s.width, sx + sw), y1 = M.min(s.height, sy + sh);
@@ -199,9 +200,9 @@ document.documentElement.classList.add('hdr-mist');   // 1216a: the header ink o
     function view() { return { s: cam.s, x0: cam.ax * w - cam.cx * cam.s, y0: cam.ay * h - cam.cy * cam.s }; }   // css px: screen = x0 + X * s
 
     /* ---------- drawing ---------- */
-    function feather(ctx, x0, y0, dw, dh) {
+    function feather(ctx, x0, y0, dw, dh, c) {
       var Wd = cv.width, Hd = cv.height, fz = M.round(0.09 * M.min(dw, dh)), gr;
-      function band(x, y, bw, bh, gx0, gy0, gx1, gy1) { gr = ctx.createLinearGradient(gx0, gy0, gx1, gy1); gr.addColorStop(0, rgba(1)); gr.addColorStop(0.5, rgba(0.45)); gr.addColorStop(1, rgba(0)); ctx.fillStyle = gr; ctx.fillRect(x, y, bw, bh); }
+      function band(x, y, bw, bh, gx0, gy0, gx1, gy1) { gr = ctx.createLinearGradient(gx0, gy0, gx1, gy1); gr.addColorStop(0, rgba(1, c)); gr.addColorStop(0.5, rgba(0.45, c)); gr.addColorStop(1, rgba(0, c)); ctx.fillStyle = gr; ctx.fillRect(x, y, bw, bh); }
       if (y0 > 0) band(0, y0 - 1, Wd, fz, 0, y0 - 1, 0, y0 + fz);
       if (y0 + dh < Hd) band(0, y0 + dh - fz, Wd, fz + 1, 0, y0 + dh + 1, 0, y0 + dh - fz);
       if (x0 > 0) band(x0 - 1, 0, fz, Hd, x0 - 1, 0, x0 + fz, 0);
@@ -219,9 +220,10 @@ document.documentElement.classList.add('hdr-mist');   // 1216a: the header ink o
       var s = V.s * dpr, x0 = V.x0 * dpr, y0 = V.y0 * dpr, dw = VW * s, dh = VH * s;
       if (wp) { x0 += wp[2] * s; y0 += wp[3] * s; dw *= wp[0]; dh *= wp[1]; }
       g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
-      if (x0 > 0 || y0 > 0 || x0 + dw < cv.width || y0 + dh < cv.height) { g.fillStyle = rgba(1); g.fillRect(0, 0, cv.width, cv.height); }
+      if (x0 > 0 || y0 > 0 || x0 + dw < cv.width || y0 + dh < cv.height) { g.fillStyle = rgba(1, AIR2); g.fillRect(0, 0, cv.width, cv.height); }
       g.drawImage(img, x0, y0, dw, dh);
-      feather(g, x0, y0, dw, dh);
+      feather(g, x0, y0, dw, dh, AIR2);
+      if (x0 > 0 || y0 > 0 || x0 + dw < cv.width || y0 + dh < cv.height) g.drawImage(airV(), x0, y0, dw, dh);   // 1217g: the reel's frame melts into the air on an ellipse - never a lighter box with a hard edge
       if (withLogo) logo(g, tt, x0, y0, s);
     }
     function have(ff) { var i = M.floor(ff); while (i > 0 && !dec[i]) i--; return dec[i] ? i : -1; }
@@ -245,9 +247,15 @@ document.documentElement.classList.add('hdr-mist');   // 1216a: the header ink o
       q = rx / ry; ctx.save(); ctx.translate(ox, oy); ctx.scale(q, 1);
       ctx.fillStyle = vgr(ctx, ry * lerp(1.2, 0.8, e), ry * lerp(1.25, 1.0, e)); ctx.fillRect(-ox / q, -oy, cv.width / q, cv.height); ctx.restore();
     }
-    function vgr(ctx, r0, r1) {                                 // the vignette's ramp: clear inside r0 -> the air outside r1 (smoothstep, 7 stops)
+    var airC = null;
+    function airV() {                                           // 1217g the reel frame's own vignette: clear inside 0.75 of its ellipse -> the air at its edge (one small canvas, stretched)
+      if (airC) return airC;
+      airC = cvs(480, 270); var x = airC.getContext('2d'); x.save(); x.translate(240, 135); x.scale(480 / 270, 1);
+      x.fillStyle = vgr(x, 0.6 * 135, 135, AIR2); x.fillRect(-135, -135, 270, 270); x.restore(); return airC;
+    }
+    function vgr(ctx, r0, r1, c) {                                 // the vignette's ramp: clear inside r0 -> the air outside r1 (smoothstep, 7 stops)
       var gr = ctx.createRadialGradient(0, 0, r0, 0, 0, r1), i, u;
-      for (i = 0; i <= 6; i++) { u = i / 6; gr.addColorStop(u, rgba((u * u * (3 - 2 * u)).toFixed(4))); }
+      for (i = 0; i <= 6; i++) { u = i / 6; gr.addColorStop(u, rgba((u * u * (3 - 2 * u)).toFixed(4), c)); }
       return gr;
     }
     function warm() {                                           // one-time costs paid while the poster holds: the layer and its mask path, then the reel's first draw
@@ -256,6 +264,7 @@ document.documentElement.classList.add('hdr-mist');   // 1216a: the header ink o
       for (var r0 = 0; r0 < 2; r0++) { var gr = lg.createRadialGradient(2, 2, r0, 2, 2, 4); gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(1, 'rgba(0,0,0,1)'); lg.fillStyle = gr; lg.fillRect(0, 0, 4, 4); }   // both shader paths (r0 = 0 and r0 > 0)
       lg.globalCompositeOperation = 'source-over';
       if (!phone) { var hw = lay.width / 2, hh = lay.height / 2; lg.save(); lg.translate(hw, hh); lg.scale(1.3, 1); lg.fillStyle = vgr(lg, 0.6 * hh, hh); lg.fillRect(-hw / 1.3, -hh, lay.width / 1.3, lay.height); lg.restore(); lg.clearRect(0, 0, lay.width, lay.height); }   // the desk vignette's first full-size fill (~20 ms once) paid while the poster holds, not at frame 50
+      lg.drawImage(airV(), 0, 0, lay.width, lay.height); lg.clearRect(0, 0, lay.width, lay.height);   // the reel's vignette made and drawn once, unseen
       if (dec[0]) { lg.globalAlpha = 0.5; lg.drawImage(dec[0], 0, 0, lay.width, lay.height); lg.globalAlpha = 1; lg.clearRect(0, 0, lay.width, lay.height); }   // the alpha-blended full draw (the two-frame dissolve)
       warmReel();
     }
