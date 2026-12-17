@@ -77,6 +77,8 @@ document.documentElement.classList.add('hdr-mist', 'hx-gray');   // 1216a: the h
   var EYE = [980, 558], ER = 372;            // the eyeball's outline circle on the end frame (film px)
   var FE0 = 0.965, FE1 = 1.03;               // its soft edge (x ER)
   var PUP = 0.28;                            // the pupil travels up to 28% of the radius
+  var IROT = 0.035, IROTT = 23, PDIL = 0.04, PDILT = 7.4, LEAN = 0.26;   // 1217n THE WHOLE EYE (touch phones): the iris turns +-2 deg over 23 s, the pupil widens and narrows
+                                             // +-4 % over 7.4 s, its light leans up to 26 % of R toward where it looks - the eye never sliced into rings on a phone
   var MAP0 = 6, MAP1 = 9.5;                  // film s: the Gambia clears in around the forming sphere
   var BREATH = 5.6, BAMP = 0.06;             // the pupil breathes: the core's glow +-6 percent over 5.6 s
   /* 1217a THE WAVE */
@@ -393,6 +395,11 @@ document.documentElement.classList.add('hdr-mist', 'hx-gray');   // 1216a: the h
       rings.push([a, r + 1]);
       for (j = 0; j < rings.length; j++) { m = M.min(1, (rings[j][0] + rings[j][1]) / 2 / R); rings[j].push(M.sqrt(1 - m * m), W.Path2D ? ringPath(cx, cy, rings[j][0], rings[j][1]) : null); }
       E = { bx: bx, by: by, bw: bw, bh: bh, cx: cx, cy: cy, R: R, dC: dC, rC: cvs(bw, bh), rg: null, pat: PM ? g.createPattern(dC, 'no-repeat') : null, rings: rings };
+      if (AUTO) {                                               // 1217n: the pupil = the core of the film's own end, cut out once with a soft edge (it widens and narrows whole)
+        var pC = cvs(bw, bh), px = pC.getContext('2d'), kx = cx - bx + (CORE[0] - EYE[0]) * s, ky = cy - by + (CORE[1] - EYE[1]) * s;
+        px.drawImage(dC, 0, 0); px.globalCompositeOperation = 'destination-in'; px.fillStyle = soft(px, kx, ky, 0.34 * R, 0.64 * R, true); px.fillRect(0, 0, bw, bh); px.globalCompositeOperation = 'source-over';
+        E.pC = pC; E.kx = bx + kx; E.ky = by + ky;
+      }
       var gx = Gz.x, gy = Gz.y; Gz.x = 9; Gz.y = 6; disc(); Gz.x = gx; Gz.y = gy;   // the turned eyeball's first draw (pattern set-up) here, never inside the wave
       if (!wC || wC.width !== cv.width || wC.height !== cv.height) { wC = cvs(cv.width, cv.height); var wx = wC.getContext('2d'); wx.fillStyle = wx.createRadialGradient(2, 2, 0, 2, 2, 2); wx.globalCompositeOperation = 'destination-in'; wx.fillRect(0, 0, 4, 4); wx.globalCompositeOperation = 'source-over'; }   // the wave's canvas, before the wave
     }
@@ -439,7 +446,22 @@ document.documentElement.classList.add('hdr-mist', 'hx-gray');   // 1216a: the h
       var kk = 0.4 * M.min(w, h), D = M.sqrt(Gz.x * Gz.x + Gz.y * Gz.y); if (D < 0.01) return [0, 0];
       var e2 = M.exp(-2 * D / kk), ff = PUP * (1 - e2) / (1 + e2) / D; return [Gz.x * ff, Gz.y * ff];
     }
+    function whole() {                                          // 1217n THE WHOLE EYE (touch phones): the film's own end pixel for pixel, never sliced into rings (a
+      var ra = ss(0, 3.2, ge), rot = ra * IROT * M.sin(6.2832 * ge / IROTT), sp = 1 + ra * PDIL * M.sin(6.2832 * ge / PDILT - 1.2);   // sliced turn breaks its
+      g.save(); g.beginPath(); g.arc(E.cx, E.cy, E.R * FE1 + 2, 0, 6.2832); g.clip();   // fibres on a phone-sized eye): it turns whole, round as it is, and its pupil
+      if (rot) { g.translate(E.cx, E.cy); g.rotate(rot); g.translate(-E.cx, -E.cy); }   // widens and narrows (radial, along the fibres) - eased in from the film's end
+      g.drawImage(E.dC, E.bx, E.by);
+      if (sp !== 1) { g.translate(E.kx, E.ky); g.scale(sp, sp); g.translate(-E.kx, -E.ky); g.drawImage(E.pC, E.bx, E.by); }
+      g.restore();
+    }
+    function lean() {                                           // 1217n: where the phone eye looks is told by its light - the pupil's glow leans toward the Gambia it
+      var D = M.sqrt(Gz.x * Gz.x + Gz.y * Gz.y), ra = ss(0, 3.2, ge); if (D < 1 || ra <= 0) return;   // watches (selfGaze), never by sliding the iris
+      var u = M.min(1, D / (0.4 * M.min(w, h))) * LEAN * E.R, x = E.kx + Gz.x / D * u, y = E.ky + Gz.y / D * u, r = 0.4 * E.R, gr = g.createRadialGradient(x, y, 0, x, y, r);
+      gr.addColorStop(0, 'rgba(255,200,128,' + (0.15 * ra).toFixed(3) + ')'); gr.addColorStop(0.45, 'rgba(255,170,90,' + (0.07 * ra).toFixed(3) + ')'); gr.addColorStop(1, 'rgba(255,160,80,0)');
+      g.globalCompositeOperation = 'lighter'; g.fillStyle = gr; g.fillRect(x - r, y - r, 2 * r, 2 * r); g.globalCompositeOperation = 'source-over';
+    }
     function disc() {
+      if (auto && E.pC) { whole(); return; }
       var p = pupil(), sn = M.sqrt(p[0] * p[0] + p[1] * p[1]);
       if (sn * E.R < 0.3 || !W.Path2D) { g.drawImage(E.dC, E.bx, E.by); return; }
       var ux = p[0] / sn, uy = p[1] / sn, co = M.sqrt(1 - sn * sn), kk = 1 / co - 1, a = 1 + kk * ux * ux, b = kk * ux * uy, e = 1 + kk * uy * uy;
@@ -456,7 +478,7 @@ document.documentElement.classList.add('hdr-mist', 'hx-gray');   // 1216a: the h
     function breathe() {
       if (reduce || grabMode) return;
       var b = BAMP * M.sin(now() / 1000 * 6.2832 / BREATH); if (M.abs(b) < 0.003) return;
-      var p = pupil(), sn = M.min(0.99, M.sqrt(p[0] * p[0] + p[1] * p[1])), co = M.sqrt(1 - sn * sn), s = cam.s * dpr;
+      var p = auto && E.pC ? [0, 0] : pupil(), sn = M.min(0.99, M.sqrt(p[0] * p[0] + p[1] * p[1])), co = M.sqrt(1 - sn * sn), s = cam.s * dpr;
       var cx = E.cx + (CORE[0] - EYE[0]) * s + p[0] / co * E.R, cy = E.cy + (CORE[1] - EYE[1]) * s + p[1] / co * E.R, r = LOGO * 0.58 * s;
       var gr = g.createRadialGradient(cx, cy, 0, cx, cy, r), cc = b > 0 ? '255,192,116,' : '0,0,0,', a = M.abs(b);
       gr.addColorStop(0, 'rgba(' + cc + a.toFixed(4) + ')'); gr.addColorStop(0.45, 'rgba(' + cc + (a * 0.85).toFixed(4) + ')'); gr.addColorStop(1, 'rgba(' + cc + '0)');
@@ -495,7 +517,7 @@ document.documentElement.classList.add('hdr-mist', 'hx-gray');   // 1216a: the h
       if (b && (full || mv)) addSpot(g, b, 0, 0);
       SB = b; WV.was = !!wv;
       if (wv) rimNow(); else rim(gr, b);
-      disc(); breathe(); g.drawImage(E.rC, E.bx, E.by);
+      disc(); breathe(); if (auto && E.pC) lean(); g.drawImage(E.rC, E.bx, E.by);
       if (gray && gC && mapIn() > 0.5) ink(false);
     }
     function rest(moved) { if (!E || moved > 0.05) { restBuild(); paint(true); kick(); } else paint(true); }
