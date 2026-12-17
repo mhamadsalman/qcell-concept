@@ -1,7 +1,7 @@
 /* 20-hero.css - 1216a INTRO «THE REEL ITSELF» (prefix hx-). The MotionSites reel streams into a canvas (20-hero.js); the poster <img> is the
    first paint (the reel's own first frame) and the canvas fades in over it. The air is the reel's pale blue-grey (measured #ACBECD); the
    words are navy on it (white reads under 2:1 there). --hx-foot = that air, so the melt into the plan cards below starts from it. */
-#top.hx16:not(.hx-end),#top.hx16:not(.hx-end) .hx-stage{background:#ACBECD}   /* 1217a: the first paint = Oculo's air (the poster's own colour, also where the desk poster sits 12 % right) until the eye rests on the map */
+#top.hx16:not(.hx-end),#top.hx16:not(.hx-end) .hx-stage{background:#C4BFBA}   /* 1217a: the first paint = Oculo's air (the poster's own colour, also where the desk poster sits 12 % right) until the eye rests on the map; 1217i: the warm pearl gray (was the light blue #ACBECD) */
 #top.hx16{--hx-foot:#E7C8B3;position:relative;height:100vh;height:100svh;min-height:560px;background:var(--hx-foot);overflow:hidden;overflow:clip;color:#021A2D}
 .hx-stage{position:absolute;inset:0}
 .hx-poster,.hx-vid,.hx-cv{position:absolute;inset:0;width:100%;height:100%;display:block}
@@ -47,6 +47,17 @@
 .hdr-mist .hdr:not(.hdr-solid) .hdr-nav a{color:rgba(255,255,255,.88)}
 .is-mouse.hdr-mist .hdr:not(.hdr-solid) .hdr-nav a:hover{color:#fff;background:rgba(255,255,255,.12)}
 .hdr-mist .hdr:not(.hdr-solid) .snd,.hdr-mist .hdr:not(.hdr-solid) .hdr-menu{color:#fff;background:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,.06));border-color:rgba(255,255,255,.22);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+
+/* 1217i THE HEADER ON THE GRAY (job-1217i): while the pearl gray is under it (html.hx-gray:not(.gr-hv), set by 20-hero.js until the map's top is in) their
+   logo in its published colourway for a light ground - orange #F78F21, one colour - and the nav / Menu / sound in navy ink (8:1 on the gray);
+   once the map is in: as today (white on the map's sky, 15-ground.js). Beats html.gr-dk #hdr (more classes, same id). */
+html.hx-gray:not(.gr-hv):not(.menu-open) #hdr:not(.hdr-solid) .hdr-logo,html.hx-gray:not(.gr-hv):not(.menu-open) #hdr:not(.hdr-solid) .hdr-wm,html.hx-gray:not(.gr-hv):not(.menu-open) #hdr:not(.hdr-solid) .hdr-orb{color:#F78F21}
+html.hx-gray:not(.gr-hv):not(.menu-open) #hdr:not(.hdr-solid) .hdr-nav a{color:#0B2A44}
+html.hx-gray:not(.gr-hv).is-mouse:not(.menu-open) #hdr:not(.hdr-solid) .hdr-nav a:hover{color:#021A2D;background:rgba(11,42,68,.08)}
+html.hx-gray:not(.gr-hv):not(.menu-open) #hdr:not(.hdr-solid) .snd,html.hx-gray:not(.gr-hv):not(.menu-open) #hdr:not(.hdr-solid) .hdr-menu{color:#0B2A44;background:rgba(255,255,255,.34);border-color:rgba(11,42,68,.16);box-shadow:none}
+html.hx-gray:not(.gr-hv).snd-off:not(.menu-open) #hdr:not(.hdr-solid) .snd{color:rgba(11,42,68,.55)}
+html.hx-gray:not(.gr-hv) #hdr:not(.hdr-solid) .hdr-orb canvas{opacity:0}
+html.hx-gray:not(.gr-hv) #hdr:not(.hdr-solid) .hdr-orb .orb-svg{opacity:1}
 
 /* 1216b BRAND ORANGE (his words 2026-12-16: «pick a bundle and the intro should be in the orange color»): «Pick a bundle» is the brand-orange
    pill (the bar's --grad-orange, ink text 7.9:1), lit from above; the small line over the headline is in the deep brand orange (on the pale air the

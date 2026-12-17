@@ -1,4 +1,13 @@
-document.documentElement.classList.add('hdr-mist');   // 1216a: the header ink over the hero (20-hero.css)
+document.documentElement.classList.add('hdr-mist', 'hx-gray');   // 1216a: the header ink over the hero (20-hero.css); 1217i: hx-gray = the gray under it (their orange logo, navy ink) until the map's top is in
+/* 1217i THE LUXURY GRAY + THE PHONE'S OWN GAZE (job-1217i, his words 2026-12-17: «The background color is light blue ... change the background
+   color to something like luxury AI, maybe a gray, light gray ... on monitor it move by the mouse and on phone it move by itself»):
+   1. the intro's light blue is now a warm pearl gray (#C9C5BF family, picked from neutral / warm pearl / cool silver on the ring: the white cables
+      keep a contrast of hue on it and it leads into the brown chapter) - graded OFFLINE with one OKLab grade for every asset (the reel through a
+      .cube, the Oculo packs, the posters, the end still: _look/h-intro/v1217i/src/grade17i.py), the reel hosted here (img/20-hero/v1217i/reel.mp4,
+      6.9 MB vs 10.3 MB streamed); AIR / AIR2 = the new grounds, measured. The map, its light layer, the wave and the logo of light: untouched.
+   2. on a touch phone (no hover / coarse pointer) the eye never follows the finger (a finger is a scroll) nor the tilt: it looks by itself - DOWN
+      over the Gambia under it, travelling along the country west -> east -> back (15 s), breathing, eased in from the film's own end, never a jump
+      (selfGaze, drawn at the breath's ~30 fps). The desk keeps the mouse follow and its idle look-around, 1:1. */
 /* 1217f THE JOIN IN 3D (job-1217f; his words 2026-12-17: «just make the transition so smoothly that they won't notice we just have stitch the
    two up together» · «it need also to be phone optimized first»): chapter 1 is our own Oculo render carried on to the ring in the proven scene
    (_look/h-intro/v1217f/src: scene.py + choreo.py 1:1, bent by scene17f.py/choreo17f.py from frame 60): the ring turns to the reel's own view (a
@@ -39,16 +48,19 @@ document.documentElement.classList.add('hdr-mist');   // 1216a: the header ink o
 (function (W) {
   'use strict';
   var d = document, M = Math;
-  var REEL = 'https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20260729_102822_0e6c87e8-c141-4744-bf32-ad30db296371.mp4';
-  var DIR = 'img/20-hero/v1216a/', DIRC = 'img/20-hero/v1217a/', EDIR = 'img/20-hero/v1216e/', DIRP = 'img/20-hero/v1217f/';   // DIRP: 1217f's pack (chapter 1 rendered on to the ring)
+  /* 1217i: the reel graded to the gray and hosted here (the MotionSites original: https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/
+     hf_20260729_102822_0e6c87e8-c141-4744-bf32-ad30db296371.mp4); a keyframe at 3.25 s, just before the park at TX0 - LEAD */
+  var REEL = 'img/20-hero/v1217i/reel.mp4';
+  var DIR = 'img/20-hero/v1216a/', DIRC = 'img/20-hero/v1217a/', EDIR = 'img/20-hero/v1216e/', DIRP = 'img/20-hero/v1217i/';   // DIRP: 1217f's pack graded to the gray (+ the end still)
   var VW = 1920, VH = 1080;                  // the reel's frame = the camera's world
   var RATE = 1.3;                            // MotionSites' own preview runs the film at 1.27x
   var END = 9.96;                            // film s: the sphere at rest, its core fully warm
   var CORE = [991, 535], SPH = 730;          // the sphere's core and its diameter on the end frame (film px, measured)
   var LOGO = 450, L0 = 8.2, L1 = 9.7;        // the mark's diameter (film px) and the film seconds it develops over
   var NF = 16, FS = 576, FM = 0.8;           // the sprite: 16 frames of 576 px, 4 per row; the mark spans 0.8 of a frame
-  var AIR = [172, 190, 205];                 // the reel's air (measured at its edges); Oculo's studio is graded to it
-  var AIR2 = [180, 196, 209];               // 1217g the reel's own ground at its frame's edge (measured r02500-r04875): its frame melts into THIS, so no lighter box shows round the eye
+  var AIR = [196, 191, 186];                 // 1217i the gray: Oculo's ground (the graded pack's edge, measured; was [172, 190, 205])
+  var AIR2 = [200, 195, 190];               // 1217g the reel's own ground at its frame's edge: its frame melts into THIS, so no lighter box shows round the eye (1217i graded, measured in Chrome 4.15-9.96 s; was [180, 196, 209])
+  var MAPTOP = 7.7;                          // 1217i film s: the map's front has passed the header (mapOver on the phone) -> the header ink as today
   var PX = [[0, 1015], [0.9, 1000], [1.3, 905], [2.0, 895], [2.4, 965], [2.9, 1060], [3.4, 1000], [4.5, 995], [7, 991]];   // 1216a's phone crop (?a=1)
   /* 1217c CHAPTER 1 + THE STITCH: film = (bx, by) + a * oculo px (P0: the fit at mid-dissolve); W = the per-frame fit on the reel's clock
      [tv, mx, my, cx, cy]: Oculo's arch (film px via P0) -> the reel's arch, X' = m X + c (_look/h-intro/v1217c/src/fit17c.json) */
@@ -329,10 +341,12 @@ document.documentElement.classList.add('hdr-mist');   // 1216a: the header ink o
       s = bl > 0.004 || fl > 0.004 ? 'blur(' + ((phone ? LBLUR : 1.25 * LBLUR) * bl).toFixed(2) + 'px) brightness(' + (1 + LFLARE * fl).toFixed(3) + ')' : '';
       if (s !== lens0) { lens0 = s; cv.style.filter = s; cv.style.transform = s ? 'scale(' + (1 + 0.016 * bl).toFixed(4) + ')' : ''; }   // the push hides the blur's edge
     }
+    var gray = true;                                            // 1217i: html.hx-gray while the gray is under the header (20-hero.css: their orange logo, navy ink)
+    function ink(on) { if (on !== gray) { gray = on; d.documentElement.classList.toggle('hx-gray', on); } }
     function draw() {
       var V = view();
       lens(phase >= 2 ? t : tv);
-      if (mode === 'a' || phase >= 2) { film(src || v, t, src !== still.img, V); mapOver(t, V); return; }
+      if (mode === 'a' || phase >= 2) { film(src || v, t, src !== still.img, V); mapOver(t, V); if (gray && gC && t >= MAPTOP && mapIn() > 0.5) ink(false); return; }
       if (k <= 0 && lift() <= 0.004) { ocLayer(g, V, f, 1, 1, 0, 0); return; }   // chapter 1: Oculo alone, straight onto the canvas
       stitch(V);
     }
@@ -482,12 +496,28 @@ document.documentElement.classList.add('hdr-mist');   // 1216a: the header ink o
       SB = b; WV.was = !!wv;
       if (wv) rimNow(); else rim(gr, b);
       disc(); breathe(); g.drawImage(E.rC, E.bx, E.by);
+      if (gray && gC && mapIn() > 0.5) ink(false);
     }
     function rest(moved) { if (!E || moved > 0.05) { restBuild(); paint(true); kick(); } else paint(true); }
     /* 1216e THE GAZE: a critically damped spring on the point the eye looks at */
     var gRaf = 0, gl = 0, base = [0, 0], tilt = [0, 0], touching = false, inside = false, idleT = 0, seed = 11, ang = 0, nth = 0, bt = 0, lastPtr = 0, lastSpot = -1;
+    /* 1217i THE PHONE'S OWN GAZE (AUTO = a touch phone: no hover, no fine pointer): the eye looks DOWN over the Gambia under it and travels along
+       the country, west -> east -> back (T 15 s), with a slow living drift; its clock only runs while it is drawn (no jump after a scroll away);
+       eased in from the film's own end (the pupil centred) over 3.2 s. The gaze is set, not sprung: drawn at the breath's ~30 fps. */
+    var AUTO = !fine || /[?&]gaze=auto\b/.test(q), auto = false, ge = 0, GT = 15;   // ?gaze=auto: the phone gaze on a desk browser (films, tests)
+    function band() {                                           // the country under the eye, css px from the eye: [x west, x east, y] (the SPOT places, cover-fitted)
+      var ff = phone ? SPOT.phone : SPOT.desk, iw = phone ? 1080 : 1920, ih = phone ? 2340 : 1080, kk = M.max(w / iw, h / ih), o = eyeAt(), x0 = 1e9, x1 = -1e9, sy = 0, i, x;
+      for (i = 0; i < ff.length; i++) { x = (w - iw * kk) / 2 + ff[i][0] * iw * kk - o[0]; x0 = M.min(x0, x); x1 = M.max(x1, x); sy += (h - ih * kk) / 2 + ff[i][1] * ih * kk - o[1]; }
+      return [M.max(x0, 18 - o[0]), M.min(x1, w - 18 - o[0]), M.max(sy / ff.length, 0.24 * M.min(w, h))];
+    }
+    function selfGaze(dt) {
+      ge += dt; var b = band(), cx = (b[0] + b[1]) / 2, ax = 0.46 * (b[1] - b[0]), ra = ss(0, 3.2, ge), P2 = 6.2832;
+      var x = cx - ax * M.sin(P2 * ge / GT) + 0.05 * ax * M.sin(P2 * ge / 3.7 + 1.3), y = b[2] * (1 + 0.07 * M.sin(P2 * ge / 6.3 + 0.6));
+      Gz.x = Gz.tx = x * ra; Gz.y = Gz.ty = y * ra; Gz.vx = Gz.vy = 0;
+    }
     function gstep(tm) {
       gRaf = 0; var dt = gl ? M.min(0.05, (tm - gl) / 1000) : 1 / 60; gl = tm;
+      if (auto) selfGaze(dt);
       var om = Gz.w, ex = M.exp(-om * dt), yx = Gz.x - Gz.tx, yy = Gz.y - Gz.ty, kx = Gz.vx + om * yx, ky = Gz.vy + om * yy;
       Gz.x = Gz.tx + (yx + kx * dt) * ex; Gz.y = Gz.ty + (yy + ky * dt) * ex; Gz.vx = (Gz.vx - om * kx * dt) * ex; Gz.vy = (Gz.vy - om * ky * dt) * ex;
       var moving2 = M.abs(Gz.x - Gz.tx) + M.abs(Gz.y - Gz.ty) > 0.2 || M.abs(Gz.vx) + M.abs(Gz.vy) > 3, fading = !!gC && mapIn() < 1, wv = !!waveNow() || WV.was;
@@ -520,7 +550,7 @@ document.documentElement.classList.add('hdr-mist');   // 1216a: the header ink o
       }
       idleT = setTimeout(idle, 2600 + rnd() * 1600);
     }
-    function startEye() { if (reduce || grabMode) return; if (!WV.t0) WV.t0 = now() + WDELAY * 1000; kick(); if (!idleT) idleT = setTimeout(idle, fine ? 4000 : 1600); }
+    function startEye() { if (reduce || grabMode) return; if (!WV.t0) WV.t0 = now() + WDELAY * 1000; if (AUTO) auto = true; kick(); if (!AUTO && !idleT) idleT = setTimeout(idle, 4000); }
     function watch() {
       if ('IntersectionObserver' in W) new IntersectionObserver(function (es) { live = es[0].isIntersecting; if (live) kick(); }, { threshold: 0.1 }).observe(sec);
     }
@@ -540,18 +570,11 @@ document.documentElement.classList.add('hdr-mist');   // 1216a: the header ink o
         var r = sec.getBoundingClientRect(), o = eyeAt(); aimAt(p.clientX - r.left - o[0], p.clientY - r.top - o[1], 18);
       };
       var untouch = function () { touching = false; clearTimeout(idleT); idleT = 0; if (done) idleT = setTimeout(idle, 1400); };
-      sec.addEventListener('touchstart', touchAt, { passive: true }); sec.addEventListener('touchmove', touchAt, { passive: true });
-      sec.addEventListener('touchend', untouch, { passive: true }); sec.addEventListener('touchcancel', untouch, { passive: true });
-      if (!fine && 'DeviceOrientationEvent' in W && typeof W.DeviceOrientationEvent.requestPermission !== 'function') {
-        var g0 = null, b0 = null;
-        W.addEventListener('deviceorientation', function (e) {
-          if (e.gamma == null || e.beta == null) return;
-          if (g0 === null) { g0 = e.gamma; b0 = e.beta; }
-          g0 += (e.gamma - g0) * 0.004; b0 += (e.beta - b0) * 0.004;
-          var tx = cl((e.gamma - g0) / 18, -1, 1) * 1.2, ty = cl((e.beta - b0) / 18, -1, 1) * 1.2;
-          if (M.abs(tx - tilt[0]) + M.abs(ty - tilt[1]) > 0.01) { tilt = [tx, ty]; if (done && !touching) retarget(); }
-        }, { passive: true });
+      if (!AUTO) {                                              // 1217i: a touch on a desk (a touch laptop) still aims the eye as before; a phone's finger is a scroll
+        sec.addEventListener('touchstart', touchAt, { passive: true }); sec.addEventListener('touchmove', touchAt, { passive: true });
+        sec.addEventListener('touchend', untouch, { passive: true }); sec.addEventListener('touchcancel', untouch, { passive: true });
       }
+      /* 1217i: the phone's tilt look (1216e, Android only) is gone - on the phone the eye looks by itself (selfGaze) */
     }
 
     /* ---------- the clock ---------- */
@@ -578,7 +601,7 @@ document.documentElement.classList.add('hdr-mist');   // 1216a: the header ink o
       if (done || xImg || mode === 'a') { if (mode === 'a' && !cv.classList.contains('on')) still(); return; }
       var im = new Image(); im.decoding = 'async';
       im.onload = function () { xImg = im; xT0 = 0; loop(); };
-      im.src = DIR + 'end.webp';
+      im.src = DIRP + 'end.webp';
     }
     function tick(tm) {
       raf = 0; var dt = last ? M.min(0.05, (tm - last) / 1000) : 0.016; last = tm;
@@ -629,7 +652,7 @@ document.documentElement.classList.add('hdr-mist');   // 1216a: the header ink o
       if (v && v.parentNode) { v.removeAttribute('src'); try { v.load(); } catch (e) {} v.parentNode.removeChild(v); }
       var im = still.img = new Image(); im.decoding = 'async';
       im.onload = function () { src = im; size(); loadMap(); cam = target(END); restBuild(); paint(true); on(); watch(); startEye(); };
-      im.src = DIR + 'end.webp';
+      im.src = DIRP + 'end.webp';
     }
     function toA() {                                            // the pack failed before it played: 1216e's reel from 0
       mode = 'a'; phase = 2; freeOc(); t = tv = 0; cam = target(0);
@@ -645,7 +668,7 @@ document.documentElement.classList.add('hdr-mist');   // 1216a: the header ink o
     W.__hx = {
       state: function () { return { mode: mode, phase: phase, f: +f.toFixed(2), k: +k.toFixed(3), tau: +tau.toFixed(3), tv: +tv.toFixed(3), lift: +(mode === 'c' && phase === 1 ? lift() : 0).toFixed(3), have: nHave, decoded: Object.keys(dec).length, t: t, vt: v && v.currentTime, d: v && v.duration, paused: v && v.paused, rs: v && v.readyState, done: done, phone: phone, kind: kind, cam: cam, on: cv.classList.contains('on') }; },
       geo: function () { var r = cv.getBoundingClientRect(), V = view(); return { cx: r.left + V.x0 + CORE[0] * V.s, cy: r.top + V.y0 + CORE[1] * V.s, R: SPH / 2 * V.s }; },
-      eye: function () { var p = pupil(), o = eyeAt(); return { done: done, ready: !!E, map: MAP, ground: gC ? (mapI && mapI.src.split('/').pop()) : 'film', lit: !!(liC && gL), cx: o[0], cy: o[1], R: E ? E.R / dpr : 0, gaze: [Gz.x, Gz.y], target: [Gz.tx, Gz.ty], pupil: p, rings: E ? E.rings.length : 0, pattern: !!PM, breath: !reduce && !grabMode, spot: SB, spots: E ? spotsNow().length : 0 }; },
+      eye: function () { var p = pupil(), o = eyeAt(); return { done: done, ready: !!E, map: MAP, ground: gC ? (mapI && mapI.src.split('/').pop()) : 'film', lit: !!(liC && gL), cx: o[0], cy: o[1], R: E ? E.R / dpr : 0, gaze: [Gz.x, Gz.y], target: [Gz.tx, Gz.ty], pupil: p, rings: E ? E.rings.length : 0, pattern: !!PM, breath: !reduce && !grabMode, auto: auto, ge: +ge.toFixed(2), gray: gray, spot: SB, spots: E ? spotsNow().length : 0 }; },
       wave: function () { var e = WV.t0 ? (now() - WV.t0) / 1000 : null, wv = waveNow(); return { e: e, on: !!wv, p: wv ? wv.p : null, first: wv ? wv.first : null, lit: WV.lit, light: !!liC }; },
       same: function () {
         if (!E || !fC) return null;

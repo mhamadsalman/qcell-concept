@@ -128,14 +128,10 @@
 /* every place is a tap to Google Maps (his note 1207b: «add a map icon so they click and it takes them to Google Maps») - the shops section's link pattern */
 .fg-pl{display:flex;align-items:center;gap:9px;width:100%;min-height:44px;color:#fff;text-decoration:none;-webkit-tap-highlight-color:transparent;transition:opacity .2s}
 .fg-pl:active{opacity:.6}
-.fg-pl svg{flex:none;width:18px;height:18px;color:#FFA94D}
 .fg-pl span{border-bottom:1px solid rgba(255,217,160,.3);padding-bottom:2px}
-.fg-where.rv-in .fg-pl svg{animation:fg-live 2.6s var(--e-io) infinite}
-.fg-places li:nth-child(3n) svg{animation-delay:-.9s!important}.fg-places li:nth-child(3n+1) svg{animation-delay:-1.7s!important}
 .fg-maps-tip{display:flex;align-items:center;gap:8px;margin-top:6px;font:700 .75rem/1.2 var(--f-text);letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.86)}
 .fg-maps-tip svg{width:17px;height:17px;flex:none;color:#FFA94D}
 .fg-maps-tip span{font-weight:500;letter-spacing:.01em;text-transform:none;font-size:.9375rem;color:rgba(214,230,246,.7);margin-left:4px}
-@keyframes fg-live{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.18);opacity:.7}}
 #fiveg .fg-note{margin-top:0;padding-top:14px;font-size:1.0625rem;line-height:1.5;color:var(--text-soft)}
 
 @media (min-width:700px){
@@ -160,7 +156,7 @@
   .fg-where-p{padding:14px 28px 22px}
   .fg-places{grid-template-columns:1fr 1fr}
 }
-@media (prefers-reduced-motion:reduce){.fg-where.rv-in .fg-pl svg{animation:none}.fg-chip,.fg-pool{transition:none}}
+@media (prefers-reduced-motion:reduce){.fg-chip,.fg-pool{transition:none}}
 
 /* THE UPGRADE BURST (1207c, his «when we switch from lower to higher, there should be some effect ... the audience will SEE that»): added layers only,
    driven by 30-fiveg.js with the Web Animations API (transform + opacity). The sweep crosses the picked tab, the price rolls inside a reserved width,
@@ -211,3 +207,92 @@
 #bundles>.dl-melt-b{display:none}
 .fg-field{top:calc(-110px - clamp(70px,9vw,120px));height:calc(100% + 190px + clamp(70px,9vw,120px));
   -webkit-mask-image:linear-gradient(180deg,transparent 0,#000 110px,#000 84%,transparent 100%);mask-image:linear-gradient(180deg,transparent 0,#000 110px,#000 84%,transparent 100%)}
+
+
+/* MAP GLASS 1217k - round 2 of the piece (the sealed eye's lowest line, NOT BASIC: «a new asset: the 14 places on real ground ... each
+   place lighting up where it stands as the wave runs down the list»). B's best kept: the photo whole, the white headline on its dark foot,
+   the light frosted sheet with the 14 names. NEW: THE WEST COAST OF THE GAMBIA AT DUSK behind the sheet, Banjul -> Brikama from orbit
+   (Copernicus Sentinel-2 through the intro's map pipeline 1:1 - his warm grade, then dusk; the 14 places = Blender's lamps at their real
+   positions, the main roads faint gold threads; _look/map-glass-1217k/src). The map sharp around the sheet, blurred through it (one real
+   backdrop blur). As the list's wave reaches a name, its lamp lights where it stands: lamp.webp = the light one lamp adds when it lights
+   (the LIT render minus the ember - rendered, never drawn), added by plus-lighter at its place, the beads' own 4.2 s period and 0.3 s
+   step; opacity + transform only. No dot grid, no loose discs: the card's back is one plain night gradient.
+   1217k2 (his words 12-16 «white background ... to not make the website depressing ... white glacier», 12-17 «I need that contrast,
+   but to make the white appear as a glass»): the coast in the intro's own LIGHT daylight grade (peach land, lavender sea, gold road threads),
+   the lamps x1.5 and brand orange on it (rendered, normal blend), the map drifting a few px (transform only), the sheet white glass over it. */
+#fiveg .fg-where{background:linear-gradient(180deg,#021626 0%,#010C17 42%,#050B1A 100%);color:#fff;
+  box-shadow:0 0 0 1px rgba(255,255,255,.14),0 48px 80px -38px rgba(0,0,0,.95)}
+#fiveg .fg-shot{-webkit-mask-image:linear-gradient(180deg,#000 0,#000 52%,transparent 96%);mask-image:linear-gradient(180deg,#000 0,#000 52%,transparent 96%)}
+#fiveg .fg-shot::after{background:linear-gradient(180deg,rgba(2,16,28,.25) 0%,rgba(2,16,28,0) 28%,rgba(2,16,28,.35) 80%)}
+#fiveg .fg-quote{color:#FFB463}
+#fiveg .fg-where-in{gap:12px}
+
+/* the stage: the map bleeds to the card's edges, the lamp zone (the top 46.6 % of the frame = all 14 lamps) stays clear, the sheet floats below */
+#fiveg .mg-stage{--mg-pad:12px;container-type:inline-size;position:relative;isolation:isolate;overflow:hidden;margin:-12px -10px 0;padding:0 var(--mg-pad) 14px}
+#fiveg .mg-stage::before{content:"";display:block;margin:0 calc(-1 * var(--mg-pad));aspect-ratio:1080/1090}
+#fiveg .mg-stage::after{content:"";position:absolute;z-index:-1;left:0;right:0;bottom:0;height:72px;pointer-events:none;background:linear-gradient(0deg,#050B1A,rgba(5,11,26,0))}
+#fiveg .mg-map{position:absolute;z-index:-1;left:0;right:0;top:0;aspect-ratio:1080/2340;background:#E3B9A2;transform-origin:52% 26%;animation:mg-drift 28s ease-in-out infinite alternate;   /* the light map drifts a few px */
+  -webkit-mask-image:linear-gradient(180deg,transparent 0,rgba(0,0,0,.6) 2.4%,#000 4.6%);mask-image:linear-gradient(180deg,transparent 0,rgba(0,0,0,.6) 2.4%,#000 4.6%)}   /* the sea melts into the photo's dark foot */
+#fiveg .mg-img{display:block;width:100%;height:100%;max-width:none}
+#fiveg .mg-lamps{position:absolute;inset:0}
+#fiveg .mg-lamp{position:absolute;left:var(--x);top:var(--y);width:34.26%;height:auto;aspect-ratio:1;margin:-17.13% 0 0 -17.13%;max-width:none;
+  pointer-events:none;opacity:0;animation:mg-lamp 4.2s linear var(--mg-d,0s) infinite both}
+@keyframes mg-lamp{0%{opacity:0;transform:scale(.7)}4%{opacity:1;transform:scale(1.12)}12%{opacity:1;transform:scale(1)}30%{opacity:.45;transform:scale(.98)}44%,100%{opacity:0;transform:scale(.9)}}
+@keyframes mg-drift{0%{transform:translate3d(0,0,0) scale(1.03)}100%{transform:translate3d(-6px,-4px,0) scale(1.05)}}
+
+/* the light frosted sheet: the real blur of the map behind it - PAINTED (base.css: no live blur on a phone): glass.webp = this map through
+   blur(16px) saturate(1.8) brightness(1.1), done once by finish17k.py, laid in the sheet at the map's own offset (100cqw = the stage);
+   a bright rim where the light hits, a sheen, a deep shadow and a warm spill from the lamps above */
+#fiveg .mg-stage .fg-where-p.glass{position:relative;margin:0;border:0;border-radius:24px;padding:8px 16px 12px;color:#031624;--text:#031624;--text-soft:rgba(3,22,36,.74);
+  background:linear-gradient(118deg,rgba(255,255,255,.52) 0%,rgba(255,255,255,0) 32%),
+    linear-gradient(180deg,rgba(251,252,255,.36) 0%,rgba(246,249,253,.3) 50%,rgba(241,246,252,.42) 100%),
+    url(../img/30-fiveg/v1217k/glass.webp) calc(-1 * var(--mg-pad)) calc(-100cqw * 1090 / 1080)/100cqw auto no-repeat,#17162E;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.95),inset 0 0 0 1px rgba(255,255,255,.4),inset 0 -14px 28px -18px rgba(60,40,90,.28),0 0 0 1px rgba(46,30,70,.12),0 26px 50px -22px rgba(34,18,52,.6),0 -10px 44px -18px rgba(255,166,84,.32);
+  -webkit-backdrop-filter:none;backdrop-filter:none}
+#fiveg .mg-stage .fg-where-p.glass::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1.25px;pointer-events:none;
+  background:linear-gradient(160deg,rgba(255,255,255,.98),rgba(255,255,255,.3) 26%,rgba(255,255,255,.08) 52%,rgba(255,226,190,.42) 82%,rgba(255,214,170,.9));
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
+#fiveg .fg-pl{color:#031624}
+#fiveg .fg-pl span{border-bottom-color:rgba(3,22,36,.22)}
+#fiveg .fg-places li{background:none}
+#fiveg .fg-maps-tip svg{color:#E35F12}
+#fiveg .fg-maps-tip{color:rgba(3,22,36,.9)}
+#fiveg .fg-maps-tip span{color:rgba(3,22,36,.8)}
+#fiveg .fg-where-in>.fg-note{padding:4px 12px 4px;color:rgba(226,236,246,.8);background:none}
+#fiveg .fg-where-in>.fg-note .fg-lnk{color:#fff;text-decoration-color:rgba(255,169,77,.8)}
+
+/* MAP GLASS 1217j - THE LIVE DOTS (his words 2026-12-17: «I see the orange dot also playing there. I like that ... Add them to the appear»):
+   each of the 14 places is a lamp bead (white-hot core, brand orange, a halo) and one ring opens from it; they light in reading order,
+   0.3 s apart (a 4.2 s wave) - the map's lamp lights with its bead (1217k). transform + opacity only (compositor), no paint per frame. */
+#fiveg .fg-pl{position:relative;gap:12px}
+#fiveg .fg-pl::before{content:"";flex:none;width:14px;height:14px;margin-left:2px;border-radius:50%;
+  background:radial-gradient(circle at 36% 32%,#FFF9F0 0 14%,#FFC680 30%,#FB8F2A 58%,#E8590F 100%);
+  box-shadow:0 0 0 3.5px rgba(247,143,33,.22),0 0 10px 1px rgba(250,130,30,.9),0 0 26px 2px rgba(242,101,41,.42);
+  animation:mg-bead 4.2s linear var(--mg-d,0s) infinite both}
+#fiveg .fg-pl::after{content:"";position:absolute;left:2px;top:50%;width:14px;height:14px;margin-top:-7px;border-radius:50%;
+  border:2px solid #F47216;box-shadow:0 0 12px rgba(250,141,37,.55),inset 0 0 6px rgba(250,141,37,.35);opacity:0;pointer-events:none;
+  animation:mg-ring 4.2s linear var(--mg-d,0s) infinite both}
+@keyframes mg-bead{0%{transform:scale(1)}5%{transform:scale(1.36)}16%,100%{transform:scale(1)}}
+@keyframes mg-ring{0%{transform:scale(1);opacity:0}4%{transform:scale(1.3);opacity:1}18%{transform:scale(2.1);opacity:.88}30%{transform:scale(2.7);opacity:.5}42%,100%{transform:scale(3);opacity:0}}
+#fiveg .fg-places li:nth-child(2){--mg-d:0.3s}#fiveg .fg-places li:nth-child(3){--mg-d:0.6s}#fiveg .fg-places li:nth-child(4){--mg-d:0.9s}#fiveg .fg-places li:nth-child(5){--mg-d:1.2s}
+#fiveg .fg-places li:nth-child(6){--mg-d:1.5s}#fiveg .fg-places li:nth-child(7){--mg-d:1.8s}#fiveg .fg-places li:nth-child(8){--mg-d:2.1s}#fiveg .fg-places li:nth-child(9){--mg-d:2.4s}#fiveg .fg-places li:nth-child(10){--mg-d:2.7s}
+#fiveg .fg-places li:nth-child(11){--mg-d:3.0s}#fiveg .fg-places li:nth-child(12){--mg-d:3.3s}#fiveg .fg-places li:nth-child(13){--mg-d:3.6s}#fiveg .fg-places li:nth-child(14){--mg-d:3.9s}
+@media (prefers-reduced-motion:reduce){#fiveg .fg-pl::before,#fiveg .fg-pl::after,#fiveg .mg-lamp,#fiveg .mg-map{animation:none}}
+.is-still #fiveg .fg-pl::before,.is-still #fiveg .fg-pl::after,.is-still #fiveg .mg-lamp,.is-still #fiveg .mg-map{animation:none}
+
+@media (min-width:700px) and (max-width:959px){       /* the tablet: the stage a window of its own, not 768 px of map */
+  #fiveg .mg-stage{--mg-pad:16px;width:min(100%,600px);margin:4px auto 0;padding:0 var(--mg-pad) 18px;border-radius:28px}
+  #fiveg .mg-stage .fg-places{grid-template-columns:1fr 1fr}
+}
+@media (min-width:960px){
+  /* the desk: the photo the left column's full height (the masts lit), the headline on its dark foot, the note under it; the map window right */
+  #fiveg .fg-where{container-type:inline-size;min-height:0}
+  #fiveg .fg-shot{right:auto;bottom:0;width:50%;height:auto;
+    -webkit-mask-image:linear-gradient(180deg,#000 0,#000 46%,transparent 84%),linear-gradient(90deg,#000 0,#000 70%,transparent 100%);-webkit-mask-composite:source-in;
+    mask-image:linear-gradient(180deg,#000 0,#000 46%,transparent 84%),linear-gradient(90deg,#000 0,#000 70%,transparent 100%);mask-composite:intersect}
+  #fiveg .fg-where-in{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:1fr auto;align-items:start;column-gap:44px;row-gap:14px;padding:40px}
+  #fiveg .fg-where-h{grid-column:1;grid-row:1;align-self:end;padding:0}
+  #fiveg .fg-where-in>.fg-note{grid-column:1;grid-row:2;padding:0;max-width:34em}
+  #fiveg .mg-stage{--mg-pad:18px;grid-column:2;grid-row:1/span 2;margin:0;-webkit-mask-image:none;padding:0 var(--mg-pad) 20px;border-radius:30px;box-shadow:0 0 0 1px rgba(255,255,255,.1)}
+  #fiveg .mg-stage .fg-where-p.glass{padding:10px 20px 14px}
+}

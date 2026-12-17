@@ -95,38 +95,7 @@
 #shops .sh-tag{color:#fff;text-shadow:0 1px 2px rgba(3,22,36,.55),0 0 8px rgba(3,22,36,.25)}
 #shops .sh-sel .sh-tag{color:#fff;font-weight:700}
 
-/* ---- 1216b «WHERE 5G IS ON, BY NAME» ON WHITE GLACIER (his words 2026-12-16: «Because 5G network chapter is dark, where 5G is on by name chapter
-   should be white background, not the blue background, to make contrast ... Make it like a glacier background, white glacier. Keep the same,
-   don't change anything, just change the color. And anything that need contrast, change it»). The 5G opening, the dial and the plans card stay
-   on their night; the where-card is the site's glacier (the .g-glacier recipe: cold white, ice-blue breath, one warm lamp corner, the day dot
-   horizon at its foot). QGroup House keeps its light and melts down into the white (a mask, never a fog over the lamps). Ink words, orange
-   lamps; the title keeps the site's night plate for a title on a light ground (core.js .tg-plate). Same layout, same content, same motion. ---- */
-#fiveg .fg-where{background:var(--grain),url(dl-day.webp) center bottom/max(100%,760px) auto no-repeat,
-  radial-gradient(520px 420px at 108% 100%,rgba(250,141,37,.12),rgba(250,141,37,0) 64%),
-  radial-gradient(620px 520px at -160px 62%,rgba(126,184,236,.26),rgba(126,184,236,0) 66%),
-  radial-gradient(560px 440px at 110% 52%,rgba(166,208,242,.22),rgba(166,208,242,0) 66%),
-  linear-gradient(180deg,#FFFFFF 0%,#F5F9FD 46%,#EBF3FA 100%);
-  background-repeat:repeat,no-repeat,no-repeat,no-repeat,no-repeat,no-repeat;
-  color:var(--ink);--text:#031624;--text-soft:rgba(3,22,36,.74);--line:rgba(3,22,36,.12);
-  box-shadow:0 0 0 1px rgba(255,255,255,.55),0 40px 60px -34px rgba(0,6,14,.9),0 0 70px -24px rgba(156,200,234,.45)}
-#fiveg .fg-shot{-webkit-mask-image:linear-gradient(180deg,#000 0,#000 44%,rgba(0,0,0,.42) 62%,rgba(0,0,0,.1) 77%,transparent 88%);
-  mask-image:linear-gradient(180deg,#000 0,#000 44%,rgba(0,0,0,.42) 62%,rgba(0,0,0,.1) 77%,transparent 88%)}
-#fiveg .fg-shot::after{background:linear-gradient(180deg,rgba(2,16,28,.25) 0%,rgba(2,16,28,0) 28%)}
-#fiveg .fg-quote{color:#A9480B}
-#fiveg .fg-where-p.glass{background:linear-gradient(172deg,rgba(255,255,255,.92),rgba(255,255,255,.62) 52%,rgba(255,255,255,.8));border-color:rgba(3,22,36,.08);
-  box-shadow:inset 0 1px 0 #fff,0 24px 50px -30px rgba(9,52,92,.35),0 2px 6px -2px rgba(9,52,92,.08)}
-#fiveg .fg-pl{color:#031624}
-#fiveg .fg-pl span{border-bottom-color:rgba(3,22,36,.2)}
-#fiveg .fg-pl svg,#fiveg .fg-maps-tip svg{color:#E35F12}
-#fiveg .fg-maps-tip{color:rgba(3,22,36,.86)}
-#fiveg .fg-maps-tip span{color:rgba(3,22,36,.64)}
-#fiveg .fg-note{color:rgba(3,22,36,.76)}
-#fiveg .fg-note .fg-lnk{color:#031624;text-decoration-color:rgba(242,101,41,.75)}
-@media (min-width:960px){
-  #fiveg .fg-shot{-webkit-mask-image:linear-gradient(90deg,#000 55%,transparent 100%),linear-gradient(180deg,#000 0,#000 46%,rgba(0,0,0,.4) 66%,transparent 90%);
-    -webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,#000 55%,transparent 100%),linear-gradient(180deg,#000 0,#000 46%,rgba(0,0,0,.4) 66%,transparent 90%);mask-composite:intersect}
-  #fiveg .fg-shot::after{background:linear-gradient(180deg,rgba(2,16,28,.3),rgba(2,16,28,0) 30%)}
-}
+/* ---- 1216b «WHERE 5G IS ON, BY NAME» ON WHITE GLACIER -> replaced 1217j by the light glass in 30-fiveg.css (MAP GLASS 1217j, his words: «make the white appear as a glass»). The old block: clients\qcell-concept\_look\map-glass-1217j\89-grounds.css.pre1217j ---- */
 
 /* ---- 1216e THE MELTS ARE GONE (his words 2026-12-16: «make it smooth and make it unnoticeable ... zoom out and restart»): every 1213-1216d melt,
    ramp, foot feather and the 66 px / 44 px pushes they needed left this file. One fixed ground follows the scroll (15-ground.css / 15-ground.js);

@@ -1,14 +1,14 @@
-/* 15-ground.css (1216e) - THE GROUND FOLLOWS THE SCROLL (his words 2026-12-16: «make it smooth and make it unnoticeable ... zoom out and restart»).
+/* 15-ground.css (1216e, 1217h his brown + the words wait) - THE GROUND FOLLOWS THE SCROLL (his words 2026-12-16: «make it smooth and make it unnoticeable ... zoom out and restart»).
    ONE fixed ground behind the whole page (15-ground.js builds it); every section is see-through, so no slab, ramp or melt sits in space and each
    screen shows one ground. Its colour follows the scroll (the next section's top edge from 85% to 35% of the screen); each ground's own picture
    (the Dot Light texture, the orange light, the glacier breath) is a layer that shows while its ground leads. The layer recipes are the section
    recipes, unchanged: base.css .t-night / .t-orange, 32-bundles.css #bundles (streams live = no static dots), 89-grounds.css #fiveg + .g-glacier,
-   89-finish.css .ftr + .fg-sec::after, 24-prefix.css + 89-grounds.css the 83's pool #041A2E, 20-hero.css the mist #ACBECD.
+   89-finish.css .ftr + .fg-sec::after, 24-prefix.css + 89-grounds.css the 83's pool #041A2E, the mist = the hero's foot (#E7C8B3 phone / #D3AA9C desk, 15-ground.js).
    Without the script nothing here applies (every rule waits for html.gr-on) and the section grounds stay. */
 
 /* ---- the ground and its two windows (the header backing, the hero veil) ---- */
 html.gr-on body{background:transparent!important}
-.gr{position:fixed;left:0;top:0;right:0;bottom:0;z-index:-1;pointer-events:none;overflow:hidden;background-color:#ACBECD}
+.gr{position:fixed;left:0;top:0;right:0;bottom:0;z-index:-1;pointer-events:none;overflow:hidden;background-color:#C4BFBA}   /* the first paint = the intro's (20-hero.css 1217a: Oculo's air) until 15-ground.js paints */
 .gr-c{position:absolute;left:0;top:0;width:100%;height:100vh;pointer-events:none;overflow:hidden}
 .gr>.gr-l,.gr-c>.gr-l{position:absolute;left:0;top:0;width:100%;height:100%;opacity:0;visibility:hidden}
 .hdr>.gr-hdr{position:absolute;left:0;right:0;top:0;bottom:-26px;overflow:hidden;pointer-events:none;opacity:0;transition:opacity .35s;
@@ -33,9 +33,9 @@ html.gr-on .doors::before{-webkit-mask-image:linear-gradient(180deg,transparent 
 .gr-night{background:var(--grain),url(dl-night.webp) center bottom/max(100%,760px) auto,radial-gradient(760px 560px at 96% -40px,rgba(250,141,37,.2),rgba(250,141,37,0) 64%),
   radial-gradient(820px 760px at -160px 420px,rgba(27,117,187,.36),rgba(27,117,187,0) 66%),linear-gradient(180deg,#021A2D 0%,#032A47 48%,#053961 100%);
   background-repeat:repeat,no-repeat,no-repeat,no-repeat,no-repeat}
-.gr-nightq{background:var(--grain),linear-gradient(180deg,rgba(5,57,97,0) 0,rgba(5,57,97,0) calc(100% - 170px),#053961 100%),
-  radial-gradient(760px 560px at 96% -40px,rgba(250,141,37,.2),rgba(250,141,37,0) 64%),radial-gradient(820px 760px at -160px 420px,rgba(27,117,187,.36),rgba(27,117,187,0) 66%),
-  linear-gradient(180deg,#021A2D 0%,#032A47 48%,#053961 100%);background-repeat:repeat,no-repeat,no-repeat,no-repeat,no-repeat}
+.gr-brown{background:var(--grain),radial-gradient(760px 560px at 96% -40px,rgba(250,141,37,.12),rgba(250,141,37,0) 64%),#4A2D20;background-repeat:repeat,no-repeat}
+/* 1217h HIS BROWN (his iPhone screenshot of «Pick a bundle. Dial it.», 2026-12-17: «it's so beautiful ... This should be the color from it»): the
+   median of his frame, #4A2D20, flat as he caught it, the ember's light in the top corner; the bundles' streams canvas draws the dots */
 .gr-fiveg{background:var(--grain),radial-gradient(70% 96% at 108% 46%,rgba(255,138,40,.16),rgba(255,138,40,0) 70%),
   linear-gradient(180deg,#02131F 0,#010D18 300px,#010A13 48%,#010C17 82%,#02131F 100%);background-repeat:repeat,no-repeat,no-repeat}
 .gr-fiveg::after{content:"";position:absolute;left:0;right:0;bottom:0;height:520px;background:url(dl-night.webp) center bottom/max(100%,760px) auto no-repeat;opacity:.55}
@@ -68,3 +68,15 @@ html.gr-dk #hdr .snd,html.gr-dk #hdr .hdr-menu,html.gr-on.menu-open #hdr .snd,ht
 html.gr-dk.snd-off #hdr .snd{color:rgba(255,255,255,.55)}
 html.gr-lt:not(.menu-open) #hdr .hdr-nav a{color:rgba(11,42,68,.82)}
 html.gr-dk #hdr .hdr-nav a{color:rgba(255,255,255,.86)}
+
+/* ---- 1217h THE WORDS WAIT FOR THEIR GROUND (phone first: on a touch screen the ground eases in time, so it can arrive after the words): going
+   down, the next section's content holds (.gr-wait, 15-ground.js) until the shown ground suits its ink, then fades in (.3s; reveals keep their .9s).
+   The white display title on an orange section reads on the ember already (his white 7), so it never waits. ---- */
+html.gr-on main>section>.wrap,html.gr-on body>footer .wrap{transition:opacity .3s}
+html.gr-on .gr-wait:not(.gr-s-or)>.wrap,html.gr-on body>footer.gr-wait .wrap,html.gr-on .gr-wait:not(.gr-s-or) [data-rv],
+html.gr-on .gr-wait.gr-s-or [data-rv]:not(.h1){opacity:0!important}   /* a dark or white section's whole content waits; on orange, its reveals */
+/* the 4 tabs and the offer ticker sit on the ground while it walks to the white below them: their words follow it (white on dark, ink on light) */
+html.gr-on #doors .dr,html.gr-on #doors .dr span,html.gr-on #doors .mq-row li{transition:color .35s}
+html.gr-on.gr-lite #doors .dr{color:#031624}
+html.gr-on.gr-lite #doors .dr span,html.gr-on.gr-lite #doors .mq-row li{color:rgba(3,22,36,.78)}
+html.gr-on.gr-lite #doors .mq-row b{color:#A9480B}
