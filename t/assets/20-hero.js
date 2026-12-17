@@ -1,5 +1,13 @@
 document.documentElement.classList.add('hdr-mist');   // 1216a: the header ink over the hero (20-hero.css)
-/* 1217c THE STITCH r2 (job-1217c; his words 2026-12-17: «make the transition so smoothly that they won't notice we just have stitch the two
+/* 1217f THE JOIN IN 3D (job-1217f; his words 2026-12-17: «just make the transition so smoothly that they won't notice we just have stitch the
+   two up together» · «it need also to be phone optimized first»): chapter 1 is our own Oculo render carried on to the ring in the proven scene
+   (_look/h-intro/v1217f/src: scene.py + choreo.py 1:1, bent by scene17f.py/choreo17f.py from frame 60): the ring turns to the reel's own view (a
+   crown seen from above), the fine gold straws become a few thick white cables with copper caps, short bits fly out like the reel's specks, the
+   glass circle, petals and shadow fade, the reel's own ground is laid in (img/20-hero/v1217f/oc-p|d, frames 54-126). The hand-over is RING ON
+   RING at our f114 <-> the reel's 4.25 s (same core/disc proportion, P = same size + place; W = the per-frame residual, fit17f.json), our clock
+   speeding to 38 fps to the reel's contraction, the reel revealed from the core out across the ring (wd 0.5 R), then the specks' field through a widening soft front (0.42 s in all). Desk: no
+   pull-back (the reel fills the screen at the hand-over). The 1217e lens only on ?lens=1.
+   1217c THE STITCH r2 (job-1217c; his words 2026-12-17: «make the transition so smoothly that they won't notice we just have stitch the two
    up together ... it need also to be phone optimized first»): ONE WORLD - Oculo's last frames are baked into the reel's world (img/20-hero/
    v1217c/oc-p|d, _look/h-intro/v1217c/src/bake17c.py: from frame 60 to 88 the gold straws cool to white-silver, the hottest straw pixels and
    their inner ends keep a copper glow like the reel's core, the floor's shadow lifts, the reel's own ground and speckle laid in through the fit);
@@ -32,7 +40,7 @@ document.documentElement.classList.add('hdr-mist');   // 1216a: the header ink o
   'use strict';
   var d = document, M = Math;
   var REEL = 'https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20260729_102822_0e6c87e8-c141-4744-bf32-ad30db296371.mp4';
-  var DIR = 'img/20-hero/v1216a/', DIRC = 'img/20-hero/v1217a/', EDIR = 'img/20-hero/v1216e/', DIRP = 'img/20-hero/v1217c/';   // DIRP: 1217c's pack
+  var DIR = 'img/20-hero/v1216a/', DIRC = 'img/20-hero/v1217a/', EDIR = 'img/20-hero/v1216e/', DIRP = 'img/20-hero/v1217f/';   // DIRP: 1217f's pack (chapter 1 rendered on to the ring)
   var VW = 1920, VH = 1080;                  // the reel's frame = the camera's world
   var RATE = 1.3;                            // MotionSites' own preview runs the film at 1.27x
   var END = 9.96;                            // film s: the sphere at rest, its core fully warm
@@ -43,13 +51,13 @@ document.documentElement.classList.add('hdr-mist');   // 1216a: the header ink o
   var PX = [[0, 1015], [0.9, 1000], [1.3, 905], [2.0, 895], [2.4, 965], [2.9, 1060], [3.4, 1000], [4.5, 995], [7, 991]];   // 1216a's phone crop (?a=1)
   /* 1217c CHAPTER 1 + THE STITCH: film = (bx, by) + a * oculo px (P0: the fit at mid-dissolve); W = the per-frame fit on the reel's clock
      [tv, mx, my, cx, cy]: Oculo's arch (film px via P0) -> the reel's arch, X' = m X + c (_look/h-intro/v1217c/src/fit17c.json) */
-  var OC = { p: { a: 1.0123, bx: 662.0, by: 259.6, fw: 750, fh: 1624, f: 'oc-p', W: [[3.078,1.04,1.102,4,-66],[3.12,1.028,1.089,10,-55],[3.162,1.017,1.078,16,-44],[3.203,1.008,1.068,21,-36],[3.245,0.999,1.059,24,-29],[3.287,0.992,1.051,27,-23],[3.328,0.986,1.045,29,-19],[3.37,0.98,1.039,31,-17],[3.412,0.976,1.035,31,-16],[3.453,0.973,1.032,30,-17],[3.495,0.971,1.03,29,-20],[3.537,0.971,1.029,26,-24],[3.578,0.971,1.029,23,-29],[3.62,0.972,1.03,19,-37],[3.662,0.975,1.033,14,-45],[3.703,0.978,1.037,8,-56],[3.745,0.983,1.042,2,-68],[3.787,0.989,1.048,-6,-82],[3.828,0.995,1.055,-15,-97],[3.87,1.003,1.064,-24,-114],[3.912,1.012,1.073,-34,-132]] },
-    d: { a: 0.5884, bx: 575.6, by: 488.8, fw: 1600, fh: 1000, f: 'oc-d', W: [[3.078,1.019,1.08,26,-35],[3.12,1.007,1.067,32,-26],[3.162,0.997,1.056,38,-19],[3.203,0.988,1.047,42,-13],[3.245,0.981,1.039,44,-9],[3.287,0.975,1.034,46,-7],[3.328,0.971,1.029,45,-6],[3.37,0.969,1.027,43,-7],[3.412,0.968,1.026,40,-10],[3.453,0.969,1.027,35,-14],[3.495,0.971,1.03,29,-20],[3.537,0.975,1.034,21,-27],[3.578,0.981,1.04,12,-36],[3.62,0.988,1.048,1,-47],[3.662,0.997,1.057,-11,-60],[3.703,1.007,1.068,-24,-74],[3.745,1.019,1.081,-39,-90],[3.787,1.033,1.095,-56,-108],[3.828,1.048,1.111,-74,-127],[3.87,1.065,1.129,-93,-148],[3.912,1.083,1.148,-114,-170]] } };
-  var ARC = [1012, 1027], RIN = 366;         // the arch's centre and inner radius (film px, both cameras agree): the reveal runs out from it
-  var FPS = 30, F_SLOW = 76, F_X = 88, F_MAX = 96, FPS_X = 14;     // Oculo's clock: 30 fps, easing to 14 fps by the join (frame 88), 96 at its end
+  var OC = { p: { a: 1.42, bx: 407.5, by: -154.0, fw: 750, fh: 1624, f: 'oc-p', W: [[4.076,1.1092,1.1092,-86.1,-64.4],[4.11,1.0881,1.0881,-69.2,-51.8],[4.145,1.0683,1.0683,-53.4,-40.0],[4.179,1.0497,1.0497,-38.6,-29.0],[4.213,1.0321,1.0321,-24.8,-18.7],[4.247,1.0156,1.0156,-12.0,-9.0],[4.282,1.0,1.0,0.0,0.0],[4.316,0.9853,0.9853,11.1,8.5],[4.35,0.9715,0.9715,21.5,16.4],[4.384,0.9585,0.9585,31.2,23.8],[4.418,0.9463,0.9463,40.1,30.7],[4.453,0.9347,0.9347,48.4,37.1],[4.487,0.9239,0.9239,56.1,43.1],[4.521,0.9138,0.9138,63.1,48.6],[4.555,0.9042,0.9042,69.6,53.8],[4.589,0.8953,0.8953,75.5,58.6],[4.624,0.887,0.887,80.9,63.0],[4.658,0.8792,0.8792,85.8,67.1],[4.692,0.872,0.872,90.2,70.8],[4.726,0.8653,0.8653,94.1,74.1],[4.76,0.8592,0.8592,97.5,77.2]] },
+    d: { a: 1.2039, bx: -24.8, by: -63.9, fw: 1600, fh: 1000, f: 'oc-d', W: [[4.084,1.0034,1.0034,15.5,2.3],[4.118,1.0047,1.0047,11.0,0.8],[4.153,1.0053,1.0053,7.3,-0.3],[4.187,1.0051,1.0051,4.3,-0.9],[4.221,1.0042,1.0042,2.1,-1.0],[4.255,1.0025,1.0025,0.6,-0.7],[4.289,1.0,1.0,0.0,0.0],[4.324,0.9968,0.9968,0.1,1.2],[4.358,0.9927,0.9927,1.1,2.8],[4.392,0.988,0.988,2.8,4.9],[4.426,0.9824,0.9824,5.3,7.4],[4.46,0.9761,0.9761,8.6,10.4],[4.495,0.9691,0.9691,12.6,13.7],[4.529,0.9614,0.9614,17.4,17.5],[4.563,0.9529,0.9529,22.9,21.7],[4.597,0.9438,0.9438,29.0,26.2],[4.632,0.9341,0.9341,35.8,31.2],[4.666,0.9238,0.9238,43.3,36.4],[4.7,0.9129,0.9129,51.3,42.0],[4.734,0.9014,0.9014,59.9,47.9],[4.768,0.8894,0.8894,69.1,54.1]] } };
+  var ARC = [942, 624], RIN = 129;           // 1217f: the ring's core (its inner edge's centre) and inner radius at the hand-over (film px): the reveal runs out from it
+  var FPS = 30, F_SLOW = 100, F_X = 110, F_MAX = 126, FPS_X = 38;     // Oculo's clock: 30 fps, easing to 14 fps by the join (frame 88), 96 at its end
   var TA = F_SLOW / FPS, TB = TA + 2 * (F_X - F_SLOW) / (FPS + FPS_X);   // 2.53 s, 3.08 s (wall)
-  var LBLUR = 2.4, LFLARE = 0.22;              // 1217e the lens at the join: the focus pull's softest (css px, phone; desk x1.25) and the flare's lift
-  var TX0 = 3.12, TX1 = TX0 + (F_MAX - F_X) / FPS_X * RATE, LEAD = 0.85;   // film s: the join on the reel's crown (3.12 -> 3.86); the reel runs LEAD film s unseen before it
+  var LBLUR = 2.4, LFLARE = 0.22, LENS = /[?&]lens=1/.test(location.search);              // 1217e the lens at the join: the focus pull's softest (css px, phone; desk x1.25) and the flare's lift
+  var TX0 = 4.149, TX1 = TX0 + (F_MAX - F_X) / FPS_X * RATE, LEAD = 0.85;   // film s: the join on the reel's crown (3.12 -> 3.86); the reel runs LEAD film s unseen before it
   var START_N = 30, LOOK = 12, DESK_AX = 0.62;
   /* 1216e THE EYE OF THE GAMBIA */
   var MAP = 'v3', LIT = true;                // the map (img/20-hero/v1216e/map-<MAP>-<phone|desk>.webp; missing = 'ph'); LIT = the light layer + the wave
@@ -159,7 +167,7 @@ document.documentElement.classList.add('hdr-mist');   // 1216a: the header ink o
       return { s: M.min(cov, 0.6 * h / SPH), ax: 0.68, ay: 0.5, cx: CORE[0], cy: CORE[1] };
     }
     function ocCam(ff) {
-      var cov = M.max(w / P.fw, h / P.fh), so = phone ? cov : lerp(cov, 0.64 * cov, ss(50, 84, ff));   // desk: pulls back as the cables burst
+      var cov = M.max(w / P.fw, h / P.fh), so = cov;   // 1217f: no desk pull-back - our ring lands on the reel's, the reel fills the screen
       return { s: so / P.a, ax: phone ? 0.5 : DESK_AX, ay: 0.5, cx: P.bx + P.a * P.fw / 2, cy: P.by + P.a * P.fh / 2 };
     }
     function targetA(tt) {                                      // 1216a/e's camera, verbatim (?a=1)
@@ -225,7 +233,7 @@ document.documentElement.classList.add('hdr-mist');   // 1216a: the header ink o
       ctx.drawImage(dec[i], x0, y0, dw, dh);
       if (kk > 0.02 && dec[i + 1]) { ctx.globalAlpha = kk; ctx.drawImage(dec[i + 1], x0, y0, dw, dh); ctx.globalAlpha = 1; }
       feather(ctx, x0, y0, dw, dh);
-      if (!phone) vig(ctx, V, x0, y0, dw, dh, mx, my, cx, cy, ss(50, 84, ff)); return true;
+      return true;   // 1217f: no desk vignette (no pull-back)
     }
     function vig(ctx, V, x0, y0, dw, dh, mx, my, cx, cy, e) {   // 1217c desk: Oculo's frame sits inside the air (the pull-back), so its straws met the frame's straight
       if (e <= 0.01) return;                                     // edges (a rectangle at the stitch) - they fade out on an ellipse round the arch's centre instead
@@ -273,9 +281,9 @@ document.documentElement.classList.add('hdr-mist');   // 1216a: the header ink o
       film(xImg || v, xImg ? END : t, false, V, [mx / w[1], my / w[2], cx - mx * w[3] / w[1], cy - my * w[4] / w[2]]);   // the reel, its arch on Oculo's
       if (!lay) { lay = cvs(cv.width, cv.height); lg = lay.getContext('2d'); }
       if (!ocLayer(lg, V, f, mx, my, cx, cy)) return;
-      var s = V.s * dpr, ox = (V.x0 + (mx * ARC[0] + cx) * V.s) * dpr, oy = (V.y0 + (my * ARC[1] + cy) * V.s) * dpr, R = RIN * mx * s, wd = 0.36 * R,
+      var s = V.s * dpr, ox = (V.x0 + (mx * ARC[0] + cx) * V.s) * dpr, oy = (V.y0 + (my * ARC[1] + cy) * V.s) * dpr, R = RIN * mx * s, uo = cl((a - 0.55) / 0.45, 0, 1), wd = (0.5 + 2.5 * uo * uo) * R,
         far = M.max(M.sqrt(ox * ox + oy * oy), M.sqrt((cv.width - ox) * (cv.width - ox) + oy * oy), M.sqrt(ox * ox + (cv.height - oy) * (cv.height - oy)), M.sqrt((cv.width - ox) * (cv.width - ox) + (cv.height - oy) * (cv.height - oy))),
-        rf = lerp(0.55 * R - wd, far + wd, a), op = 1 - ss(0.8, 1, k), r1 = M.max(1, rf + wd), f0 = M.max(0, rf - wd) / r1, gr = lg.createRadialGradient(ox, oy, 0, ox, oy, r1), i, q;
+        rf = a < 0.55 ? lerp(0.5 * R - wd, 2.6 * R + wd, a / 0.55) : lerp(2.6 * R + 0.5 * R, far + wd, uo), op = 1 - ss(0.8, 1, k), r1 = M.max(1, rf + wd), f0 = M.max(0, rf - wd) / r1, gr = lg.createRadialGradient(ox, oy, 0, ox, oy, r1), i, q;
       gr.addColorStop(0, 'rgba(0,0,0,0)');                       // one radial shader all through (r0 = 0; the clear core = the stops)
       for (i = 0; i <= 6; i++) { q = i / 6; gr.addColorStop(f0 + (1 - f0) * q, 'rgba(0,0,0,' + (op * q * q * (3 - 2 * q)).toFixed(4) + ')'); }
       lg.globalCompositeOperation = 'destination-in'; lg.fillStyle = gr; lg.fillRect(0, 0, lay.width, lay.height); lg.globalCompositeOperation = 'source-over';
@@ -307,8 +315,8 @@ document.documentElement.classList.add('hdr-mist');   // 1216a: the header ink o
     }
     var lens0 = '';
     function lens(tt) {                                         // 1217e THE JOIN AS ONE SHOT: the camera pulls focus through the hand-over (soft as the arch
-      if (mode === 'a' || grabMode) return;                     // closes, sharp again on the eye) and the light flares as the fibres meet - a lens on the
-      var bl = ss(2.92, 3.38, tt) * (1 - ss(3.52, 4.5, tt)), fl = ss(3.0, 3.42, tt) * (1 - ss(3.5, 4.1, tt)), s;   // rendered frames, never a drawn effect
+      if (mode === 'a' || grabMode || !LENS) return;           // closes, sharp again on the eye) and the light flares as the fibres meet - a lens on the
+      var bl = ss(TX0 - 0.2, TX0 + 0.26, tt) * (1 - ss(TX0 + 0.4, TX0 + 1.38, tt)), fl = ss(TX0 - 0.12, TX0 + 0.3, tt) * (1 - ss(TX0 + 0.38, TX0 + 0.98, tt)), s;   // rendered frames, never a drawn effect
       s = bl > 0.004 || fl > 0.004 ? 'blur(' + ((phone ? LBLUR : 1.25 * LBLUR) * bl).toFixed(2) + 'px) brightness(' + (1 + LFLARE * fl).toFixed(3) + ')' : '';
       if (s !== lens0) { lens0 = s; cv.style.filter = s; cv.style.transform = s ? 'scale(' + (1 + 0.016 * bl).toFixed(4) + ')' : ''; }   // the push hides the blur's edge
     }
