@@ -22,9 +22,9 @@
   var main = d.querySelector('main');
   if (!main || !d.body || d.querySelector('.gr')) return;
 
-  var KEYS = ['mist', 'brown', 'night', 'fiveg', 'glacier', 'orange', 'pool', 'foot', 'esp'];
-  var HEX = { mist: '#E7C8B3', brown: '#4A2D20', night: '#032A47', fiveg: '#010C17', glacier: '#F5F9FD', orange: '#FA8D25', pool: '#041A2E', foot: '#02182A', esp: '#17100B' };
-  var DARK = { brown: 1, night: 1, fiveg: 1, pool: 1, foot: 1, esp: 1 };
+  var KEYS = ['mist', 'brown', 'night', 'fiveg', 'glacier', 'orange', 'pool', 'foot'];
+  var HEX = { mist: '#E7C8B3', brown: '#4A2D20', night: '#032A47', fiveg: '#010C17', glacier: '#F5F9FD', orange: '#FA8D25', pool: '#041A2E', foot: '#02182A' };
+  var DARK = { brown: 1, night: 1, fiveg: 1, pool: 1, foot: 1 };
   /* 1216e-B3 the first screen is the Gambia from orbit (20-hero.js, map-v3): its ground = the map's own colour at the hero's foot, measured
      (finish16e.py foot.json: phone / desk) */
   var MIST = { phone: '#E7C8B3', desk: '#D3AA9C' }, HERO_DESK = '(min-width:760px) and (min-aspect-ratio:4/5)';   // the hero's own desk query
@@ -38,9 +38,9 @@
       ['doors', 'fiveg'],
       ['home', 'glacier', { a: 0.9, b: 0.3, dur: 0.5 }],                  // 1217h the 4 tabs -> white: a longer walk, a slower ease
       ['prefix', phone ? 'pool' : 'orange'],     // the 83: the phone's screen is its navy pool, the desk's is the orange with the pool on it
-      ['qmoney', 'glacier'], ['qpower', 'esp'],                          // 1218b «Lights out?» on ESPRESSO BLACK (his brown taken to night), not navy
+      ['qmoney', 'glacier'], ['qpower', 'night'],                        // 1218c the navy is back (his words: «we want to bring back the navy, its the brand color, but lets make it premium»)
       ['devices', 'orange', { a: 1.15, b: 0.28, dur: 0.8 }],             // 1217h «Lights out?» -> «Take QCell with you.»: the long ember walk
-      ['tariffs', 'glacier'], ['firsts', 'night'], ['shops', 'orange'], ['footer', 'foot']];
+      ['tariffs', 'glacier'], ['firsts', 'brown'],   /* 1218c «First in The Gambia» on his Espresso (his words: «keep it, do not put Navy in it») */ ['shops', 'orange'], ['footer', 'foot']];
   }
 
   /* ---- OKLab ---- */

@@ -1,0 +1,37 @@
+/* navy-sapphire.css - 1218c THE PREMIUM NAVY «QCell Midnight Sapphire» (his words 2026-12-18: «we want to rbing back the navy its the brand color ,
+   but lets make it premeuim ... the navy color not super low quality, but to make it quality ... on the Internet at Home chapter, the navy is like
+   bullshit ... like the screenshot»). Loads after 89-grounds.css; html-prefixed where glow-a.css (loaded after) would win.
+   Why the old navy read cheap: one flat fill (#0B2740 -> #031624, 9 % of lightness between top and foot), no light on it, so on white it reads
+   as a dark hole. The premium recipe = the brand navy lit like a jewel:
+     1) a real lift: Sapphire #15497A at the top -> QCell Navy #0A2C4E -> Midnight #041A2F at the foot (3x the old range);
+     2) white light: a soft white sheen from the top-left corner + a 1 px white hairline on the top edge + a faint white rim;
+     3) depth: a navy shadow under it, never grey.
+   Every navy surface wears it: the title plates, the price chips, the cards, the USSD pills, the home scene and its tier card. */
+:root{--sap-lift:#15497A;--sap:#0A2C4E;--sap-deep:#041A2F;
+  --sap-face:radial-gradient(120% 85% at 18% 0,rgba(255,255,255,.2),rgba(255,255,255,0) 55%),linear-gradient(180deg,#15497A 0%,#0A2C4E 48%,#041A2F 100%);
+  --sap-edge:inset 0 1px 0 rgba(255,255,255,.34),inset 0 0 0 1px rgba(255,255,255,.1)}
+
+/* the title plate (a white title on a light ground) and the price chip */
+html .tg-plate{background:var(--sap-face);box-shadow:var(--sap-edge),0 .35em 1em -.35em rgba(4,26,47,.55)}
+html .tg-chip{background:var(--sap-face);border-color:transparent;box-shadow:var(--sap-edge),0 .3em .8em -.3em rgba(4,26,47,.55)}
+
+/* the cards */
+#prefix .px-card.glass,#shops .sh-card,#qmoney .am-code,#qmoney a.am-code{background:var(--sap-face);border-color:rgba(255,255,255,.16);
+  box-shadow:var(--sap-edge),0 22px 44px -22px rgba(4,26,47,.6)}
+#qmoney .am-code,#qmoney a.am-code{background:radial-gradient(90% 80% at 50% 0,rgba(250,141,37,.26),rgba(250,141,37,0) 70%),var(--sap-face)}
+#qmoney .am-acts i{background:var(--sap-face);box-shadow:var(--sap-edge),0 8px 18px -8px rgba(4,26,47,.55)}
+#shops .sh-open{background:var(--sap-face);border-color:rgba(255,255,255,.16);box-shadow:var(--sap-edge)}
+.ussd{background:var(--sap-face);box-shadow:var(--sap-edge)}
+.t-night .ussd,.t-ink .ussd,.t-blue .ussd{background:#fff;box-shadow:none}
+
+/* INTERNET AT HOME (his «super low quality there»): the photo's frame is a lit sapphire, not a dark hole; the tier card is clear sapphire glass
+   with a white sheen and hairline instead of the muddy dotted navy */
+#home .hm-scene{background:radial-gradient(110% 60% at 50% 0,rgba(255,255,255,.16),rgba(255,255,255,0) 60%),linear-gradient(180deg,#0A2C4E 0%,#0D3A63 55%,#15497A 100%);
+  box-shadow:0 2px 0 rgba(255,255,255,.75) inset,0 40px 60px -34px rgba(4,26,47,.7),0 18px 30px -18px rgba(150,70,10,.4)}
+#home .hm-pick{background:linear-gradient(115deg,rgba(255,255,255,0) 36%,rgba(255,255,255,.1) 45%,rgba(255,255,255,.02) 51%,rgba(255,255,255,0) 60%),
+  radial-gradient(120% 80% at 18% 0,rgba(255,255,255,.2),rgba(255,255,255,0) 55%),
+  linear-gradient(180deg,rgba(21,73,122,.92) 0%,rgba(10,44,78,.94) 50%,rgba(4,26,47,.96) 100%);
+  box-shadow:var(--sap-edge),0 24px 48px -24px rgba(4,26,47,.7)}
+
+/* «First in The Gambia» stands on his Espresso now: its glass takes a warm light, not the blue one */
+#firsts .glass{background:radial-gradient(120% 70% at 18% 0,rgba(255,236,205,.16),rgba(255,236,205,0) 58%),linear-gradient(172deg,rgba(255,255,255,.12),rgba(255,255,255,.035) 52%,rgba(255,255,255,.07))}

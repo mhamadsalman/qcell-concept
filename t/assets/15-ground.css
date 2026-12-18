@@ -30,15 +30,12 @@ html.gr-on .doors::before{-webkit-mask-image:linear-gradient(180deg,transparent 
 /* ---- the grounds (the same recipes, now on the screen instead of on a slab) ---- */
 .gr-mist{background:#E7C8B3}   /* 1216e-B3: the Gambia map's foot (finish16e.py foot.json) */
 @media (min-width:760px) and (min-aspect-ratio:4/5){.gr-mist{background:#D3AA9C}}
-.gr-night{background:var(--grain),url(dl-night.webp) center bottom/max(100%,760px) auto,radial-gradient(760px 560px at 96% -40px,rgba(250,141,37,.2),rgba(250,141,37,0) 64%),
-  radial-gradient(820px 760px at -160px 420px,rgba(27,117,187,.36),rgba(27,117,187,0) 66%),linear-gradient(180deg,#021A2D 0%,#032A47 48%,#053961 100%);
-  background-repeat:repeat,no-repeat,no-repeat,no-repeat,no-repeat}
-/* 1218b ESPRESSO BLACK (his words 2026-12-18: «switch the color fo navy to black - or somethign darker but premeuim rather than basic balck like we
-   have thatcolor in chapter 1»): «Lights out?» on his chapter-1 brown taken to night - the lamps' field, the orange glow, a cognac glow where the
-   night had its blue one */
-.gr-esp{background:var(--grain),url(dl-night.webp) center bottom/max(100%,760px) auto,radial-gradient(760px 560px at 96% -40px,rgba(250,141,37,.18),rgba(250,141,37,0) 64%),
-  radial-gradient(820px 760px at -160px 420px,rgba(150,92,52,.24),rgba(150,92,52,0) 66%),linear-gradient(180deg,#120C08 0%,#17100B 48%,#21160F 100%);
-  background-repeat:repeat,no-repeat,no-repeat,no-repeat,no-repeat}
+/* 1218c THE PREMIUM NAVY (his words 2026-12-18: «the Navy with the white coloring in the background ... like the screenshot»): QCell's navy lit
+   from above by a soft white moon-light, a sapphire lift at the foot, the lamps' field; never a flat fill */
+.gr-night{background:var(--grain),url(dl-night.webp) center bottom/max(100%,760px) auto,radial-gradient(900px 560px at 50% -160px,rgba(255,255,255,.13),rgba(255,255,255,0) 70%),
+  radial-gradient(760px 560px at 96% -40px,rgba(250,141,37,.2),rgba(250,141,37,0) 64%),
+  radial-gradient(820px 760px at -160px 420px,rgba(27,117,187,.36),rgba(27,117,187,0) 66%),linear-gradient(180deg,#021A2D 0%,#032A47 48%,#0A4A78 100%);
+  background-repeat:repeat,no-repeat,no-repeat,no-repeat,no-repeat,no-repeat}
 .gr-brown{background:var(--grain),radial-gradient(760px 560px at 96% -40px,rgba(250,141,37,.12),rgba(250,141,37,0) 64%),#4A2D20;background-repeat:repeat,no-repeat}
 /* 1217h HIS BROWN (his iPhone screenshot of «Pick a bundle. Dial it.», 2026-12-17: «it's so beautiful ... This should be the color from it»): the
    median of his frame, #4A2D20, flat as he caught it, the ember's light in the top corner; the bundles' streams canvas draws the dots */
@@ -56,8 +53,8 @@ html.gr-on .doors::before{-webkit-mask-image:linear-gradient(180deg,transparent 
 /* the orange on ONE screen (site_check BAND: one ground stays one ground top to bottom): its 168deg gradient keeps the scale it had on a ~1600 px
    panel (two screens tall, the middle one shows) and its cream light sits under the header instead of across the screen's first third */
 .gr-pool{background:var(--grain),#041A2E}
-.gr-foot{background:var(--grain),radial-gradient(760px 560px at 100% 0,rgba(250,141,37,.2),rgba(250,141,37,0) 64%),radial-gradient(760px 700px at -140px 60%,rgba(27,117,187,.3),rgba(27,117,187,0) 66%),
-  linear-gradient(180deg,#021A2D,#02131F);background-repeat:repeat,no-repeat,no-repeat,no-repeat}
+.gr-foot{background:var(--grain),radial-gradient(900px 520px at 50% -140px,rgba(255,255,255,.11),rgba(255,255,255,0) 70%),radial-gradient(760px 560px at 100% 0,rgba(250,141,37,.2),rgba(250,141,37,0) 64%),radial-gradient(760px 700px at -140px 60%,rgba(27,117,187,.3),rgba(27,117,187,0) 66%),
+  linear-gradient(180deg,#05345A,#021A2D 55%,#02131F);background-repeat:repeat,no-repeat,no-repeat,no-repeat,no-repeat}
 
 /* ---- THE HEADER INK FOLLOWS THE GROUND (his words 2026-12-16: «why you change the Q cell? ... We don't need to change their logo»): the logo is
    theirs in ONE colour - on a light ground (mist, glacier) the whole logo, globe and QCELL, in their orange #F78F21 and the buttons in navy ink;
