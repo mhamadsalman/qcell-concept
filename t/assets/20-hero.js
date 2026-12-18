@@ -78,6 +78,14 @@ document.documentElement.classList.add('hdr-mist', 'hx-gray');   // 1216a: the h
   var FE0 = 0.965, FE1 = 1.03;               // its soft edge (x ER)
   var PUP = 0.28;                            // the pupil travels up to 28% of the radius
   var IROT = 0.035, IROTT = 23, PDIL = 0.04, PDILT = 7.4, LEAN = 0.26;   // 1217n THE WHOLE EYE (touch phones): the iris turns +-2 deg over 23 s, the pupil widens and narrows
+  var TURN = 2.1, TMAX = 0.56;               // 1218a THE TURN (touch phones): the ball looks through a point TURN x its radius in front of the page; the turn's limit (rad, 32 deg)
+  var EYE_FS = '#ifdef GL_FRAGMENT_PRECISION_HIGH\nprecision highp float;\n#else\nprecision mediump float;\n#endif\n' +
+    'varying vec2 v;uniform sampler2D T;uniform vec2 S;uniform vec3 C;uniform mat3 Q;uniform vec4 K;' +
+    'void main(){vec2 n=(v*S-C.xy)/C.z;float r2=dot(n,n);if(r2>=1.){gl_FragColor=texture2D(T,v);return;}' +
+    'vec3 P=Q*vec3(n,sqrt(1.-r2));vec2 q=P.xy;float a=acos(clamp(P.z,-1.,1.));' +
+    'if(a>K.w){float sp=K.w-.7854,u=mod(a-K.w,2.*sp);a=K.w-(u<sp?u:2.*sp-u);float l=length(q);q=l>1e-5?q/l*sin(a):vec2(0.);}' +
+    'vec2 k=q-K.xy;float w=1.-smoothstep(.34,.64,length(k));q=K.xy+k/mix(1.,K.z,w);' +
+    'gl_FragColor=texture2D(T,(C.xy+q*C.z)/S);}';   // 1218a the ball: the picture = its front half; past its clean edge (72 deg, sin .95) the fibres carry on over the back, mirrored between 45 and 72 deg (the core never shows twice)
                                              // +-4 % over 7.4 s, its light leans up to 26 % of R toward where it looks - the eye never sliced into rings on a phone
   var MAP0 = 6, MAP1 = 9.5;                  // film s: the Gambia clears in around the forming sphere
   var BREATH = 5.6, BAMP = 0.06;             // the pupil breathes: the core's glow +-6 percent over 5.6 s
@@ -120,6 +128,7 @@ document.documentElement.classList.add('hdr-mist', 'hx-gray');   // 1216a: the h
     if (!g) return;
     var q = location.search, c = navigator.connection, mm = W.matchMedia;
     var reduce = (mm && mm('(prefers-reduced-motion: reduce)').matches) || /[?&](rest|still)=1/.test(q);
+    var skip = /[?&]skip=1/.test(q), GE0 = +((/[?&]ge=([\d.]+)/.exec(q) || [0, 0])[1]);   // 1218a films of the look: straight to the rest, the eye alive (skip=1), its look already on (ge=s)
     var save = c && (c.saveData || /(^|-)2g$/.test(c.effectiveType || ''));
     var grabMode = /[?&]grab=1/.test(q);
     var w = 0, h = 0, dpr = 1, phone = true, cam = null, src = null, done = false, raf = 0, last = 0, live = true, t = 0;
@@ -395,12 +404,8 @@ document.documentElement.classList.add('hdr-mist', 'hx-gray');   // 1216a: the h
       rings.push([a, r + 1]);
       for (j = 0; j < rings.length; j++) { m = M.min(1, (rings[j][0] + rings[j][1]) / 2 / R); rings[j].push(M.sqrt(1 - m * m), W.Path2D ? ringPath(cx, cy, rings[j][0], rings[j][1]) : null); }
       E = { bx: bx, by: by, bw: bw, bh: bh, cx: cx, cy: cy, R: R, dC: dC, rC: cvs(bw, bh), rg: null, pat: PM ? g.createPattern(dC, 'no-repeat') : null, rings: rings };
-      if (AUTO) {                                               // 1217n: the pupil = the core of the film's own end, cut out once with a soft edge (it widens and narrows whole)
-        var pC = cvs(bw, bh), px = pC.getContext('2d'), kx = cx - bx + (CORE[0] - EYE[0]) * s, ky = cy - by + (CORE[1] - EYE[1]) * s;
-        px.drawImage(dC, 0, 0); px.globalCompositeOperation = 'destination-in'; px.fillStyle = soft(px, kx, ky, 0.34 * R, 0.64 * R, true); px.fillRect(0, 0, bw, bh); px.globalCompositeOperation = 'source-over';
-        E.pC = pC; E.kx = bx + kx; E.ky = by + ky;
-      }
-      var gx = Gz.x, gy = Gz.y; Gz.x = 9; Gz.y = 6; disc(); Gz.x = gx; Gz.y = gy;   // the turned eyeball's first draw (pattern set-up) here, never inside the wave
+      if (AUTO) { E.kx = cx + (CORE[0] - EYE[0]) * s; E.ky = cy + (CORE[1] - EYE[1]) * s; E.gt = tgLoad(); if (!E.gt) pupilCut(); }   // 1218a the ball turns whole (WebGL); else 1217n's whole eye
+      var gx = Gz.x, gy = Gz.y; Gz.x = 9; Gz.y = 6; disc(); if (E.gt) turnDraw(); Gz.x = gx; Gz.y = gy;   // the turned eyeball's first draw (pattern set-up / the ball's first pass) here, never inside the wave
       if (!wC || wC.width !== cv.width || wC.height !== cv.height) { wC = cvs(cv.width, cv.height); var wx = wC.getContext('2d'); wx.fillStyle = wx.createRadialGradient(2, 2, 0, 2, 2, 2); wx.globalCompositeOperation = 'destination-in'; wx.fillRect(0, 0, 4, 4); wx.globalCompositeOperation = 'source-over'; }   // the wave's canvas, before the wave
     }
     function ringPath(cx, cy, a, b) {
@@ -446,6 +451,73 @@ document.documentElement.classList.add('hdr-mist', 'hx-gray');   // 1216a: the h
       var kk = 0.4 * M.min(w, h), D = M.sqrt(Gz.x * Gz.x + Gz.y * Gz.y); if (D < 0.01) return [0, 0];
       var e2 = M.exp(-2 * D / kk), ff = PUP * (1 - e2) / (1 + e2) / D; return [Gz.x * ff, Gz.y * ff];
     }
+    /* 1218a THE TURN (job-1218a; his words 2026-12-18: «now lets work on makign it look like the eyes lookin at the gambia - fully phone first
+       optimized»): on a touch phone the eyeball TURNS WHOLE toward the Gambia under it - one small WebGL pass (EYE_FS) lays the film's own end
+       (the disc box dC) on an orthographic ball whose front half IS that picture: the core and its lamps roll down toward the country and squash
+       as they turn, the fibres wrap over the ball, nothing is sliced (1217n). Drawn into the hero's own canvas (drawImage), never a layer of its
+       own; one texture upload per rest build; no WebGL = 1217n's whole eye + its lean. What it looks at = 1217i's scan (selfGaze: the country
+       under it, west -> east -> back, 15 s) - the sealed eye's pick of three looks (scan / glances + light strike / signal; _look/pieces/eye-looks).
+       LIBRARY «the whole-ball turn». ?skip=1 = straight to the rest with the eye alive, ?ge=s = its look already on (films and tests). */
+    var TG = null;                                              // { c, gl, u, t } | false
+    function tgMake() {
+      if (TG !== null) return TG;
+      TG = false;
+      try {
+        var c = cvs(2, 2), gl = c.getContext('webgl', { alpha: false, antialias: false, depth: false, stencil: false, preserveDrawingBuffer: false, powerPreference: 'low-power' });
+        if (!gl) return TG;
+        var sh = function (ty, s) { var o = gl.createShader(ty); gl.shaderSource(o, s); gl.compileShader(o); return gl.getShaderParameter(o, gl.COMPILE_STATUS) ? o : null; };
+        var vs = sh(gl.VERTEX_SHADER, 'attribute vec2 p;varying vec2 v;void main(){v=vec2(p.x*.5+.5,.5-p.y*.5);gl_Position=vec4(p,0.,1.);}'), fs = sh(gl.FRAGMENT_SHADER, EYE_FS);
+        if (!vs || !fs) return TG;
+        var pr = gl.createProgram(); gl.attachShader(pr, vs); gl.attachShader(pr, fs); gl.linkProgram(pr);
+        if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) return TG;
+        gl.useProgram(pr);
+        gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+        var lp = gl.getAttribLocation(pr, 'p'); gl.enableVertexAttribArray(lp); gl.vertexAttribPointer(lp, 2, gl.FLOAT, false, 0, 0);
+        var tx = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tx);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+        c.addEventListener('webglcontextlost', function (e) { e.preventDefault(); TG = false; if (E) { E.gt = false; if (!E.pC) pupilCut(); } });
+        TG = { c: c, gl: gl, t: tx, u: { S: gl.getUniformLocation(pr, 'S'), C: gl.getUniformLocation(pr, 'C'), Q: gl.getUniformLocation(pr, 'Q'), K: gl.getUniformLocation(pr, 'K') }, q: new Float32Array(9) };
+      } catch (e) { TG = false; }
+      return TG;
+    }
+    function tgLoad() {                                         // the rest build's picture onto the ball (once per build)
+      var T = tgMake(); if (!T) return false;
+      try {
+        var gl = T.gl; T.c.width = E.bw; T.c.height = E.bh; gl.viewport(0, 0, E.bw, E.bh);
+        gl.bindTexture(gl.TEXTURE_2D, T.t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, E.dC);
+        gl.uniform2f(T.u.S, E.bw, E.bh); gl.uniform3f(T.u.C, E.cx - E.bx, E.cy - E.by, E.R);
+        return !gl.getError();
+      } catch (e) { return false; }
+    }
+    function turnAt() {                                         // the turn now: [dir x, dir y, sin, cos] of the ball's front toward the gaze (eased in by ge)
+      var gz = TURN * E.R / dpr, l = M.sqrt(Gz.x * Gz.x + Gz.y * Gz.y); if (l < 1e-3) return [1, 0, 0, 1];
+      var th = M.min(TMAX, M.atan2(l, gz)); return [Gz.x / l, Gz.y / l, M.sin(th), M.cos(th)];
+    }
+    function turnDraw() {
+      var T = TG, gl = T && T.gl; if (!gl || !E.gt) return false;
+      var ra = ss(0, 3.2, ge), rot = ra * IROT * M.sin(6.2832 * ge / IROTT), sp = 1 + ra * PDIL * M.sin(6.2832 * ge / PDILT - 1.2);
+      var tr = turnAt(), s = tr[2], c = tr[3], kx = -tr[1], ky = tr[0], cr = M.cos(rot), sr = M.sin(rot), q = T.q;
+      var r00 = c + (1 - c) * kx * kx, r01 = (1 - c) * kx * ky, r02 = s * ky, r11 = c + (1 - c) * ky * ky, r12 = -s * kx;   // the turn: Rodrigues, front (0,0,1) -> the gaze
+      // Q = Rz(-rot) . turn^T  (view -> picture), column-major
+      var a0 = r00, a1 = r01, a2 = -r02, b0 = r01, b1 = r11, b2 = -r12, c0 = r02, c1 = r12, c2 = c;   // rows of turn^T
+      q[0] = cr * a0 + sr * b0; q[1] = -sr * a0 + cr * b0; q[2] = c0;
+      q[3] = cr * a1 + sr * b1; q[4] = -sr * a1 + cr * b1; q[5] = c1;
+      q[6] = cr * a2 + sr * b2; q[7] = -sr * a2 + cr * b2; q[8] = c2;
+      var fold = 1.5708 - 0.3176 * M.min(1, M.asin(s) / 0.17);   // the fold: none at rest (the picture as it is), 72 deg once the ball has turned 10 deg
+      gl.uniformMatrix3fv(T.u.Q, false, q); gl.uniform4f(T.u.K, (CORE[0] - EYE[0]) / ER, (CORE[1] - EYE[1]) / ER, sp, fold);
+      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+      g.drawImage(T.c, E.bx, E.by);
+      var k0 = (CORE[0] - EYE[0]) / ER, k1 = (CORE[1] - EYE[1]) / ER, k2 = M.sqrt(1 - k0 * k0 - k1 * k1);   // the core on the screen: turn . Rz(rot) . core
+      var u0 = cr * k0 - sr * k1, u1 = sr * k0 + cr * k1;
+      E.kv = [E.cx + (r00 * u0 + r01 * u1 + r02 * k2) * E.R, E.cy + (r01 * u0 + r11 * u1 + r12 * k2) * E.R, M.atan2(tr[1], tr[0]), c];
+      return true;
+    }
+    function pupilCut() {                                       // 1217n: the pupil = the core of the film's own end, cut out once with a soft edge (it widens and narrows whole)
+      var pC = cvs(E.bw, E.bh), px = pC.getContext('2d'), kx = E.kx - E.bx, ky = E.ky - E.by;
+      px.drawImage(E.dC, 0, 0); px.globalCompositeOperation = 'destination-in'; px.fillStyle = soft(px, kx, ky, 0.34 * E.R, 0.64 * E.R, true); px.fillRect(0, 0, E.bw, E.bh); px.globalCompositeOperation = 'source-over';
+      E.pC = pC;
+    }
     function whole() {                                          // 1217n THE WHOLE EYE (touch phones): the film's own end pixel for pixel, never sliced into rings (a
       var ra = ss(0, 3.2, ge), rot = ra * IROT * M.sin(6.2832 * ge / IROTT), sp = 1 + ra * PDIL * M.sin(6.2832 * ge / PDILT - 1.2);   // sliced turn breaks its
       g.save(); g.beginPath(); g.arc(E.cx, E.cy, E.R * FE1 + 2, 0, 6.2832); g.clip();   // fibres on a phone-sized eye): it turns whole, round as it is, and its pupil
@@ -461,6 +533,7 @@ document.documentElement.classList.add('hdr-mist', 'hx-gray');   // 1216a: the h
       g.globalCompositeOperation = 'lighter'; g.fillStyle = gr; g.fillRect(x - r, y - r, 2 * r, 2 * r); g.globalCompositeOperation = 'source-over';
     }
     function disc() {
+      if (auto && E.gt && turnDraw()) return;
       if (auto && E.pC) { whole(); return; }
       var p = pupil(), sn = M.sqrt(p[0] * p[0] + p[1] * p[1]);
       if (sn * E.R < 0.3 || !W.Path2D) { g.drawImage(E.dC, E.bx, E.by); return; }
@@ -478,11 +551,13 @@ document.documentElement.classList.add('hdr-mist', 'hx-gray');   // 1216a: the h
     function breathe() {
       if (reduce || grabMode) return;
       var b = BAMP * M.sin(now() / 1000 * 6.2832 / BREATH); if (M.abs(b) < 0.003) return;
-      var p = auto && E.pC ? [0, 0] : pupil(), sn = M.min(0.99, M.sqrt(p[0] * p[0] + p[1] * p[1])), co = M.sqrt(1 - sn * sn), s = cam.s * dpr;
-      var cx = E.cx + (CORE[0] - EYE[0]) * s + p[0] / co * E.R, cy = E.cy + (CORE[1] - EYE[1]) * s + p[1] / co * E.R, r = LOGO * 0.58 * s;
+      var p = auto && (E.pC || E.gt) ? [0, 0] : pupil(), sn = M.min(0.99, M.sqrt(p[0] * p[0] + p[1] * p[1])), co = M.sqrt(1 - sn * sn), s = cam.s * dpr;
+      var cx = E.cx + (CORE[0] - EYE[0]) * s + p[0] / co * E.R, cy = E.cy + (CORE[1] - EYE[1]) * s + p[1] / co * E.R, r = LOGO * 0.58 * s, kv = auto && E.gt && E.kv;
+      if (kv) { cx = 0; cy = 0; g.save(); g.translate(kv[0], kv[1]); g.rotate(kv[2]); g.scale(kv[3], 1); }   // 1218a: the breath sits on the turned core, squashed as it turns
       var gr = g.createRadialGradient(cx, cy, 0, cx, cy, r), cc = b > 0 ? '255,192,116,' : '0,0,0,', a = M.abs(b);
       gr.addColorStop(0, 'rgba(' + cc + a.toFixed(4) + ')'); gr.addColorStop(0.45, 'rgba(' + cc + (a * 0.85).toFixed(4) + ')'); gr.addColorStop(1, 'rgba(' + cc + '0)');
       g.globalCompositeOperation = b > 0 ? 'lighter' : 'source-over'; g.fillStyle = gr; g.fillRect(cx - r, cy - r, 2 * r, 2 * r); g.globalCompositeOperation = 'source-over';
+      if (kv) g.restore();
     }
     /* 1217a THE WAVE: the light layer revealed by a soft front from the eye's centre (first: to LREST, its edge at LEDGE; then a faint band) */
     function waveNow() {
@@ -572,7 +647,7 @@ document.documentElement.classList.add('hdr-mist', 'hx-gray');   // 1216a: the h
       }
       idleT = setTimeout(idle, 2600 + rnd() * 1600);
     }
-    function startEye() { if (reduce || grabMode) return; if (!WV.t0) WV.t0 = now() + WDELAY * 1000; if (AUTO) auto = true; kick(); if (!AUTO && !idleT) idleT = setTimeout(idle, 4000); }
+    function startEye() { if (reduce || grabMode) return; if (!WV.t0) WV.t0 = skip ? now() - (WAVE + 0.2) * 1000 : now() + WDELAY * 1000; if (AUTO) { auto = true; ge = GE0; } kick(); if (!AUTO && !idleT) idleT = setTimeout(idle, 4000); }
     function watch() {
       if ('IntersectionObserver' in W) new IntersectionObserver(function (es) { live = es[0].isIntersecting; if (live) kick(); }, { threshold: 0.1 }).observe(sec);
     }
@@ -690,7 +765,7 @@ document.documentElement.classList.add('hdr-mist', 'hx-gray');   // 1216a: the h
     W.__hx = {
       state: function () { return { mode: mode, phase: phase, f: +f.toFixed(2), k: +k.toFixed(3), tau: +tau.toFixed(3), tv: +tv.toFixed(3), lift: +(mode === 'c' && phase === 1 ? lift() : 0).toFixed(3), have: nHave, decoded: Object.keys(dec).length, t: t, vt: v && v.currentTime, d: v && v.duration, paused: v && v.paused, rs: v && v.readyState, done: done, phone: phone, kind: kind, cam: cam, on: cv.classList.contains('on') }; },
       geo: function () { var r = cv.getBoundingClientRect(), V = view(); return { cx: r.left + V.x0 + CORE[0] * V.s, cy: r.top + V.y0 + CORE[1] * V.s, R: SPH / 2 * V.s }; },
-      eye: function () { var p = pupil(), o = eyeAt(); return { done: done, ready: !!E, map: MAP, ground: gC ? (mapI && mapI.src.split('/').pop()) : 'film', lit: !!(liC && gL), cx: o[0], cy: o[1], R: E ? E.R / dpr : 0, gaze: [Gz.x, Gz.y], target: [Gz.tx, Gz.ty], pupil: p, rings: E ? E.rings.length : 0, pattern: !!PM, breath: !reduce && !grabMode, auto: auto, ge: +ge.toFixed(2), gray: gray, spot: SB, spots: E ? spotsNow().length : 0 }; },
+      eye: function () { var p = pupil(), o = eyeAt(); return { done: done, ready: !!E, map: MAP, ground: gC ? (mapI && mapI.src.split('/').pop()) : 'film', lit: !!(liC && gL), cx: o[0], cy: o[1], R: E ? E.R / dpr : 0, gaze: [Gz.x, Gz.y], target: [Gz.tx, Gz.ty], pupil: p, rings: E ? E.rings.length : 0, pattern: !!PM, breath: !reduce && !grabMode, auto: auto, ge: +ge.toFixed(2), gt: !!(E && E.gt), kv: E && E.kv, gray: gray, spot: SB, spots: E ? spotsNow().length : 0 }; },
       wave: function () { var e = WV.t0 ? (now() - WV.t0) / 1000 : null, wv = waveNow(); return { e: e, on: !!wv, p: wv ? wv.p : null, first: wv ? wv.first : null, lit: WV.lit, light: !!liC }; },
       same: function () {
         if (!E || !fC) return null;
@@ -706,7 +781,7 @@ document.documentElement.classList.add('hdr-mist', 'hx-gray');   // 1216a: the h
         });
       }
     };
-    if (!grabMode && (reduce || save || !v || !v.canPlayType || !v.canPlayType('video/mp4') || sec.getBoundingClientRect().bottom < 0)) { still(); return; }
+    if (!grabMode && (reduce || save || skip || !v || !v.canPlayType || !v.canPlayType('video/mp4') || sec.getBoundingClientRect().bottom < 0)) { still(); return; }
     v.muted = true; v.defaultMuted = true; v.playsInline = true; v.defaultPlaybackRate = RATE;
     v.addEventListener('loadedmetadata', function () { v.playbackRate = RATE; if (mode === 'c' && phase < 2 && !asked && !grabMode) v.currentTime = TX0 - LEAD; });   // parked before the ring
     v.addEventListener('playing', function () { v.playbackRate = RATE; if (mode === 'a') on(); loop(); });
