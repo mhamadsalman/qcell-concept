@@ -1,0 +1,298 @@
+/* 30-fiveg.css - the 5G opening (round 1207, the page's first section after the intro). Three pieces, compact (about two phone screens):
+   THE OPENING  one headline, one line, one button; behind her a living WebGL field of lamp particles (silk ribbons, depth of field) on a night-to-ocean ground.
+   THE DIAL     climbs by itself on arrival, a tap steps to the next plan; lamp particles orbit the ring at a speed tied to the Mbps; the film-time pill is real glass.
+   THE CARD     his pick C3 (samples\card): clear crystal glass with a strong blur, the glass-orange chip lit from behind, dots running a path to the picked plan.
+   The where-block (14 places) follows unchanged. Prefix fg- */
+#fiveg.fg-sec{overflow:hidden;overflow:clip;padding-top:clamp(70px,9vw,120px);
+  background:radial-gradient(70% 40% at 108% 36%,rgba(255,138,40,.30),rgba(255,138,40,0) 70%),radial-gradient(80% 44% at -14% 50%,rgba(130,108,94,.62),rgba(130,108,94,0) 70%),
+  radial-gradient(90% 30% at 50% 102%,rgba(89,61,47,.55),rgba(89,61,47,0) 72%),linear-gradient(180deg,rgba(21,12,5,0) 0,rgba(21,12,5,.5) 26vh,#150C05 50vh,#21120B calc(50vh + 6%),#301E15 34%,#402A1F 52%,#2E1C13 74%,#27170F 100%)}
+#fiveg.fg-sec::after{opacity:.55}
+/* NO EMPTY BAND (1207b, his note: the full screen of drifting lamps between the intro and 5G - «cut it»): the 5G section overlaps the intro's
+   last half screen with a ground that starts clear, so the 5G headline rises over the intro's end frame (its lamps) and the auto-open lands on it */
+#fiveg.fg-sec{margin-top:0;z-index:1}   /* 1209 one page: the hero is the normal top, no pinned overlap */
+/* the clear ground IS the join here: the two core.js feathers of this seam (the intro's dark foot, 5G's top melt) would paint a dark band over the lamps */
+#top>.dl-melt-b,#fiveg>.dl-melt-t{display:none}
+
+/* ---------- THE OPENING ---------- */
+.fg-hero{position:relative;isolation:isolate}
+.fg-field{position:absolute;left:0;right:0;top:-70px;width:100%;height:calc(100% + 150px);z-index:-1;pointer-events:none;
+  -webkit-mask-image:linear-gradient(180deg,transparent 0,#000 16%,#000 82%,transparent 100%);mask-image:linear-gradient(180deg,transparent 0,#000 16%,#000 82%,transparent 100%)}
+.fg-head{position:relative;display:grid;justify-items:start;gap:14px}
+#fiveg .fg-title{font-size:clamp(2.6rem,11.6vw,4.6rem);line-height:.98;letter-spacing:-.04em;font-weight:700}
+.fg-title .o{display:block}
+.fg-lead{max-width:21em;font:400 1.0625rem/1.5 var(--f-text);color:rgba(242,235,225,.78);letter-spacing:.005em}
+.fg-cta{margin-top:6px;display:inline-flex;align-items:center;gap:14px;height:54px;padding:0 7px 0 24px;border-radius:999px;font:700 1.0625rem/1 var(--f-text);color:#190E07;letter-spacing:.005em;
+  background:linear-gradient(180deg,#fff 0%,#FAF5EC 100%);box-shadow:inset 0 -2px 0 rgba(25,14,7,.08),0 0 0 1px rgba(255,255,255,.5),0 0 0 6px rgba(255,255,255,.08),0 14px 34px -10px rgba(130,108,94,.75),0 0 40px -6px rgba(255,236,205,.35);
+  -webkit-tap-highlight-color:transparent;transition:transform .3s var(--e-out)}
+.fg-cta:active{transform:scale(.97)}
+.fg-cta i{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;color:#fff;background:var(--lit);box-shadow:var(--lit-glow)}
+.fg-cta svg{width:19px;height:19px}
+.fg-her{position:relative;margin:8px calc(-1 * var(--pad)) 0;height:min(82vw,400px);pointer-events:none}
+.fg-her img{position:absolute;bottom:0;left:50%;width:min(118vw,580px);max-width:none;height:auto;transform:translateX(-57%)}
+.fg-her-img{-webkit-mask-image:linear-gradient(180deg,transparent 0,#000 6%,#000 60%,transparent 94%);mask-image:linear-gradient(180deg,transparent 0,#000 6%,#000 60%,transparent 94%);filter:contrast(1.04) saturate(1.04) brightness(.95)}
+.fg-rim{mix-blend-mode:screen;-webkit-mask-image:linear-gradient(180deg,transparent 0,#000 6%,#000 56%,transparent 90%);mask-image:linear-gradient(180deg,transparent 0,#000 6%,#000 56%,transparent 90%)}
+.fg-rim-b{opacity:.75}.fg-rim-w{opacity:.9}
+
+/* ---------- THE DIAL ---------- */
+.fg-speed{position:relative;display:grid;justify-items:center;margin-top:calc(-1 * min(15vw,70px));z-index:2}
+#fiveg .fg-dial{position:relative;display:block;width:min(84vw,340px);height:min(84vw,340px);aspect-ratio:1;padding:0;border:0;border-radius:50%;background:none;box-shadow:none;color:#fff;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:pan-y}
+.fg-dial::before{content:"";position:absolute;inset:9%;border-radius:50%;background:radial-gradient(closest-side,rgba(26,14,6,.92),rgba(26,14,6,.66) 64%,rgba(26,14,6,0));pointer-events:none}
+.fg-dial:focus-visible{outline:2px solid rgba(255,255,255,.8);outline-offset:4px}
+/* TRUE CIRCLE (1207b) - THE OVAL'S CAUSE: base.css gives every canvas max-width:100%, so the ring canvas (width 116%) was capped at the box width
+   while its height stayed 116%: 328 x 380 px, a square drawing squeezed into a tall box. max-width:none + the box itself width = height */
+.fg-dcv,.fg-dlb{position:absolute;left:-8%;top:-8%;width:116%;height:116%;max-width:none;aspect-ratio:1;pointer-events:none}
+.fg-read{position:absolute;left:0;right:0;top:27%;display:grid;justify-items:center;pointer-events:none}
+#fiveg .fg-n{font:800 clamp(4.4rem,23vw,6.1rem)/.86 var(--f-display);letter-spacing:-.055em;color:#fff;font-variant-numeric:tabular-nums;white-space:nowrap;transition:transform .45s var(--e-out)}
+.fg-dial:active .fg-n{transform:scale(.96)}
+.fg-u{margin-top:8px;font:600 .8125rem/1 var(--f-text);letter-spacing:.32em;text-indent:.32em;text-transform:uppercase;color:rgba(234,227,215,.72)}
+/* the pill: real glass over the lit ring - backdrop blur, a lit rim, an inner highlight, warm light bleeding from behind */
+.fg-pill{position:absolute;left:50%;top:73%;display:inline-flex;align-items:center;gap:8px;padding:10px 18px 10px 14px;border-radius:999px;transform:translate(-50%,-50%);isolation:isolate;pointer-events:none;
+  background:linear-gradient(180deg,rgba(255,255,255,.22) 0%,rgba(255,255,255,.07) 52%,rgba(255,214,160,.12) 100%);
+  -webkit-backdrop-filter:blur(14px) saturate(1.9) brightness(1.12);backdrop-filter:blur(14px) saturate(1.9) brightness(1.12);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.85),inset 0 12px 16px -12px rgba(255,255,255,.55),inset 0 -10px 16px -10px rgba(255,190,110,.55),inset 0 0 0 1px rgba(255,255,255,.14),0 12px 30px -10px rgba(13,6,2,.8),0 0 30px -6px rgba(255,140,40,.42)}
+.fg-pill::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;background:linear-gradient(160deg,rgba(255,255,255,.95),rgba(255,255,255,.2) 34%,rgba(255,255,255,.06) 62%,rgba(255,196,120,.8));
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
+.fg-pill::after{content:"";position:absolute;left:16%;right:16%;bottom:-10px;height:18px;border-radius:50%;z-index:-1;background:radial-gradient(closest-side,rgba(255,236,200,.9),rgba(255,150,40,.55) 45%,transparent);filter:blur(4px)}
+.fg-pill svg{width:17px;height:17px;flex:none;color:#FFD9A0}
+.fg-tm{font:800 1.3rem/1 var(--f-display);letter-spacing:-.02em;font-variant-numeric:tabular-nums;color:#fff;transition:opacity .25s}
+.fg-pill small{font:600 .8125rem/1 var(--f-text);color:rgba(255,255,255,.78);white-space:nowrap}
+.fg-pill.fg-flip .fg-tm{opacity:.25}
+.fg-cap{margin-top:-6px;max-width:22em;text-align:center;font:500 .9375rem/1.4 var(--f-text);color:rgba(234,227,215,.66)}
+.fg-cap b{color:#fff;font-weight:700}
+
+/* ---------- THE CARD (C3) ---------- */
+.fg-plans-w{margin-top:22px;scroll-margin-top:80px}
+.fg-cstage{position:relative;isolation:isolate;margin-inline:calc(-1 * var(--pad));padding:14px var(--pad) 26px}
+.fg-bgc{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;-webkit-mask-image:linear-gradient(180deg,transparent 0,#000 22%,#000 78%,transparent 100%);mask-image:linear-gradient(180deg,transparent 0,#000 22%,#000 78%,transparent 100%)}
+.fg-card{position:relative;z-index:1;max-width:400px;margin:0 auto;border-radius:34px;box-shadow:0 40px 70px -26px rgba(13,6,2,.8),0 2px 0 rgba(255,255,255,.06)}
+.fg-card.rv-in{clip-path:none}
+.fg-fx{position:absolute;inset:0;border-radius:inherit;overflow:hidden}
+.fg-glass,.fg-noise,.fg-sheen{position:absolute;inset:0;border-radius:inherit}
+.fg-glass{background:linear-gradient(135deg,rgba(255,255,255,.2),rgba(255,255,255,.05) 38%,rgba(255,255,255,.1));-webkit-backdrop-filter:blur(38px) saturate(2.1) brightness(1.08);backdrop-filter:blur(38px) saturate(2.1) brightness(1.08);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.75),inset 0 0 0 1px rgba(255,255,255,.1),inset 0 30px 46px -28px rgba(255,255,255,.4),inset 0 -22px 40px -26px rgba(255,255,255,.16)}
+.fg-inc{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.fg-sheen{background:linear-gradient(112deg,transparent 18%,rgba(255,255,255,.13) 30%,rgba(255,255,255,.02) 42%,transparent 60%);pointer-events:none}
+.fg-noise{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .6 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");opacity:.045;mix-blend-mode:overlay;pointer-events:none}
+.fg-rimc{position:absolute;inset:0;border-radius:inherit;padding:1px;pointer-events:none;background:linear-gradient(160deg,rgba(255,255,255,.95),rgba(255,255,255,.25) 30%,rgba(255,255,255,.08) 60%,rgba(255,255,255,.6));
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
+.fg-in{position:relative;padding:24px 18px 18px;text-align:center}
+.fg-eye{font:700 .6875rem/1 var(--f-text);letter-spacing:.16em;text-transform:uppercase;color:rgba(255,255,255,.72)}
+.fg-eye i{font-style:normal;color:rgba(255,255,255,.44)}
+.fg-seg{--i:3;--sp:5px;position:relative;margin-top:14px;display:grid;grid-template-columns:repeat(4,1fr);padding:var(--sp);border-radius:24px;background:rgba(31,17,10,.28);box-shadow:inset 0 0 0 1px rgba(255,255,255,.2),inset 0 2px 6px rgba(20,10,4,.4)}
+#fiveg .fg-plan{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;gap:4px;padding:12px 0 11px;border:0;border-radius:18px;background:none;box-shadow:none;color:rgba(255,255,255,.74);font-variant-numeric:tabular-nums;transition:color .35s ease;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.fg-plan b{font:800 1.45rem/1 var(--f-display);letter-spacing:-.03em}
+.fg-plan i{font:700 .75rem/1 var(--f-text);font-style:normal;opacity:.84}
+.fg-plan small{font-size:.8em;margin-right:1px;opacity:.85}
+.fg-plan:focus-visible{outline:2px solid #fff;outline-offset:2px}
+#fiveg .fg-plan[aria-pressed=true]{color:#fff;text-shadow:0 1px 2px rgba(120,30,0,.7)}
+.fg-chip,.fg-pool{position:absolute;left:var(--sp);width:calc((100% - 2 * var(--sp)) / 4);transform:translateX(calc(var(--i) * 100%));transition:transform .62s cubic-bezier(.22,.9,.24,1)}
+.fg-seg.fg-now .fg-chip,.fg-seg.fg-now .fg-pool{transition:none}
+.fg-chip{top:var(--sp);bottom:var(--sp);z-index:1;border-radius:19px;overflow:hidden;background:linear-gradient(180deg,rgba(255,160,30,.92),rgba(255,116,0,.84) 48%,rgba(232,74,6,.9));
+  -webkit-backdrop-filter:blur(9px) saturate(2);backdrop-filter:blur(9px) saturate(2);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.9),inset 0 10px 14px -8px rgba(255,236,190,.75),inset 0 -12px 16px -8px rgba(255,214,90,.7),inset 0 0 0 1px rgba(255,214,160,.55),0 8px 26px rgba(255,110,0,.5)}
+.fg-chip::before{content:"";position:absolute;left:8%;right:8%;top:0;height:1px;background:linear-gradient(90deg,transparent,#fff 30%,#fff 70%,transparent);opacity:.95}
+.fg-chip::after{content:"";position:absolute;left:18%;right:18%;bottom:-9px;height:20px;border-radius:50%;background:radial-gradient(closest-side,#fff,rgba(255,224,130,.8) 40%,transparent);filter:blur(3px)}
+.fg-pool{z-index:0;top:50%;height:86px;border-radius:50%;filter:blur(11px);pointer-events:none;background:radial-gradient(closest-side,rgba(255,170,40,.75),rgba(255,122,0,.25) 55%,transparent)}
+.fg-name{margin-top:50px;font:600 .9375rem/1.2 var(--f-text);color:rgba(255,255,255,.8);font-variant-numeric:tabular-nums}
+.fg-name b{font-weight:800;color:#fff}
+#fiveg .fg-price{margin-top:4px;font:800 clamp(3.6rem,18vw,4.6rem)/1 var(--f-display);letter-spacing:-.045em;font-variant-numeric:tabular-nums;white-space:nowrap;padding-bottom:.04em;color:#fff}
+.fg-price small{font-size:.44em;letter-spacing:0;margin-right:.14em;vertical-align:.52em}
+.fg-note2{margin:10px auto 0;max-width:22em;font:500 .9375rem/1.5 var(--f-text);color:rgba(255,255,255,.76)}
+.fg-act{margin-top:16px;display:flex;flex-direction:column;align-items:center;gap:4px}
+.fg-btn{position:relative;overflow:hidden;width:100%;display:flex;align-items:center;justify-content:center;gap:9px;height:54px;border-radius:20px;font:800 1.0625rem/1 var(--f-text);color:#fff;text-shadow:0 1px 2px rgba(120,30,0,.7);
+  background:linear-gradient(180deg,rgba(255,160,30,.96),rgba(255,116,0,.9) 48%,rgba(232,74,6,.95));-webkit-backdrop-filter:blur(9px) saturate(2);backdrop-filter:blur(9px) saturate(2);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.9),inset 0 10px 14px -8px rgba(255,236,190,.7),inset 0 -12px 16px -8px rgba(255,214,90,.65),inset 0 0 0 1px rgba(255,214,160,.55),0 12px 30px -6px rgba(255,110,0,.55)}
+.fg-btn svg{width:19px;height:19px;flex:none}
+.fg-btn::before{content:"";position:absolute;left:6%;right:6%;top:0;height:1px;background:linear-gradient(90deg,transparent,#fff 25%,#fff 75%,transparent);opacity:.95}
+/* 1209: the white/gold stripe sweep (.fg-btn::after) is retired - the lamp rim (88-lit.js + base.css THE LAMP RIM) lights this button now.
+   fg-sweep stays defined: 89-finish.css still runs it on .bd-ussd (not this section's file). */
+@keyframes fg-sweep{0%{transform:translateX(0) skewX(-18deg)}52%,100%{transform:translateX(540%) skewX(-18deg)}}
+.fg-lnk{display:inline-flex;align-items:center;min-height:44px;font:600 1rem/1.2 var(--f-text);color:#FFD9A0;text-decoration:underline;text-decoration-color:rgba(255,190,110,.6);text-underline-offset:5px}
+.fg-note .fg-lnk{display:inline;min-height:0;padding:6px 0;color:#fff}
+
+/* ---------- where: the 14 places over the photograph (unchanged) ---------- */
+.fg-more{position:relative;margin-top:clamp(26px,5vw,64px)}
+#fiveg .fg-where{position:relative;margin-inline:calc(8px - var(--pad));border-radius:30px;overflow:hidden;isolation:isolate;background:linear-gradient(180deg,#120A04 0%,#27170F 50%,#3D281D 100%);box-shadow:0 0 0 1px rgba(255,236,205,.14),0 40px 60px -34px rgba(7,3,1,.9)}
+#fiveg .fg-where.rv-in{clip-path:none}
+.fg-shot{position:absolute;left:0;right:0;top:0;height:330px;margin:0;overflow:hidden;z-index:-1}
+.fg-shot-img{position:absolute;left:0;top:-26px;width:100%;height:calc(100% + 52px);max-width:none;object-fit:cover;object-position:58% 50%;will-change:transform}
+.fg-shot::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(18,10,4,.25) 0%,rgba(18,10,4,0) 28%,rgba(35,20,13,.32) 62%,#27170F 98%)}
+/* HOUSE LIT (1209c): the Dot Light canvas over the photo - added light only (screen), under the card's fade (::after paints after it) */
+.fg-lit{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;mix-blend-mode:screen}
+.fg-where-in{position:relative;display:grid;gap:16px;padding:226px 10px 10px}
+.fg-where-h{padding:0 12px}
+.fg-quote{font:600 var(--fs-eyebrow)/1.3 var(--f-text);letter-spacing:.16em;text-transform:uppercase;color:var(--orange);margin-bottom:8px}
+.fg-where-p{border-radius:24px;padding:8px 18px 16px}
+.fg-places{display:grid;grid-template-columns:1fr 1fr;gap:0 18px}
+.fg-places li{display:flex;align-items:center;gap:11px;min-height:44px;font:500 1.0625rem/1.15 var(--f-text)}
+/* every place is a tap to Google Maps (his note 1207b: «add a map icon so they click and it takes them to Google Maps») - the shops section's link pattern */
+.fg-pl{display:flex;align-items:center;gap:9px;width:100%;min-height:44px;color:#fff;text-decoration:none;-webkit-tap-highlight-color:transparent;transition:opacity .2s}
+.fg-pl:active{opacity:.6}
+.fg-pl span{border-bottom:1px solid rgba(255,217,160,.3);padding-bottom:2px}
+.fg-maps-tip{display:flex;align-items:center;gap:8px;margin-top:6px;font:700 .75rem/1.2 var(--f-text);letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.86)}
+.fg-maps-tip svg{width:17px;height:17px;flex:none;color:#FFA94D}
+.fg-maps-tip span{font-weight:500;letter-spacing:.01em;text-transform:none;font-size:.9375rem;color:rgba(234,227,215,.7);margin-left:4px}
+#fiveg .fg-note{margin-top:0;padding-top:14px;font-size:1.0625rem;line-height:1.5;color:var(--text-soft)}
+
+@media (min-width:700px){
+  #fiveg .fg-where{margin-inline:0}
+  .fg-shot{height:440px}
+  .fg-where-in{padding:300px 24px 24px}
+  .fg-places{grid-template-columns:1fr 1fr 1fr}
+}
+@media (min-width:960px){
+  .fg-hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);align-items:end;min-height:600px}
+  .fg-head{padding-bottom:150px}
+  .fg-her{margin:0;height:560px}
+  .fg-her img{width:860px;left:44%}
+  .fg-speed{margin-top:-150px}
+  #fiveg .fg-dial{width:400px;height:400px}
+  .fg-card{max-width:440px}
+  #fiveg .fg-where{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);border-radius:40px;min-height:560px}
+  .fg-shot{height:auto;bottom:0;right:40%;-webkit-mask-image:linear-gradient(90deg,#000 55%,transparent 100%);mask-image:linear-gradient(90deg,#000 55%,transparent 100%)}
+  .fg-shot::after{background:linear-gradient(180deg,rgba(18,10,4,.3),rgba(18,10,4,0) 30%,rgba(35,20,13,.7) 100%)}
+  .fg-where-in{grid-column:1/-1;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:end;gap:44px;padding:40px}
+  .fg-where-h{padding:0 0 8px}
+  .fg-where-p{padding:14px 28px 22px}
+  .fg-places{grid-template-columns:1fr 1fr}
+}
+@media (prefers-reduced-motion:reduce){.fg-chip,.fg-pool{transition:none}}
+
+/* THE UPGRADE BURST (1207c, his «when we switch from lower to higher, there should be some effect ... the audience will SEE that»): added layers only,
+   driven by 30-fiveg.js with the Web Animations API (transform + opacity). The sweep crosses the picked tab, the price rolls inside a reserved width,
+   the glow wash rings the card edge on the 50 and 100 steps. Reduced motion: the layers do not exist. */
+.fg-swc{position:absolute;inset:0;border-radius:inherit;overflow:hidden;pointer-events:none;z-index:3}
+.fg-sw{position:absolute;top:-20%;bottom:-20%;left:0;width:46%;opacity:0;transform:translateX(-130%) skewX(-18deg);background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,246,226,.85) 45%,rgba(255,255,255,.95) 50%,rgba(255,246,226,.85) 55%,rgba(255,255,255,0))}
+.fg-plan b{transform-origin:50% 60%}
+#fiveg .fg-price{position:relative;z-index:0;isolation:isolate}
+.fg-pv{display:inline-block;text-align:left}
+#fiveg .fg-price{transform-origin:50% 70%}
+.fg-pglow{position:absolute;inset:-34% -6% -24%;z-index:-1;border-radius:50%;pointer-events:none;opacity:0;background:radial-gradient(closest-side,rgba(255,196,110,.62),rgba(255,122,0,.26) 52%,rgba(255,122,0,0))}
+.fg-name b{display:inline-block;transform-origin:50% 60%}
+.fg-nv{display:inline-block;text-align:right}
+.fg-wash{position:absolute;inset:0;z-index:3;border-radius:inherit;pointer-events:none;opacity:0;box-shadow:0 0 0 1.5px rgba(255,206,130,.95),0 0 0 3px rgba(255,170,60,.5),0 0 54px 10px rgba(255,133,0,.7),inset 0 0 64px rgba(255,146,40,.55)}
+@media (prefers-reduced-motion:reduce){.fg-swc,.fg-pglow,.fg-wash{display:none}}
+
+/* 1208i - THE DIAL SAYS «DRAG ME» (his «write on the dot 'scroll it' something like this so they understand»): the grip rides the handle dot
+   (30-fiveg.js moves it with one transform), a 48 px hit area that takes the whole touch (touch-action:none) so the handle turns in every direction.
+   After the climb lands at 25, a small glass pill sits on the dot - a glowing core, «Drag me», a curved arrow along the ring - breathing gently;
+   the first drag or tap sends it away for good. */
+#fiveg .fg-grip{position:absolute;left:0;top:0;z-index:3;width:48px;height:48px;margin:-24px 0 0 -24px;border-radius:50%;touch-action:none;cursor:grab;pointer-events:auto;will-change:transform}
+#fiveg .fg-cue{position:absolute;left:50%;top:50%;display:inline-flex;align-items:center;gap:6px;padding:7px 9px 7px 8px;border-radius:999px;white-space:nowrap;isolation:isolate;pointer-events:none;
+  opacity:0;transform:translate(-50%,-50%) scale(.55);filter:blur(4px);transition:opacity .45s ease-out,transform .7s cubic-bezier(.34,1.5,.5,1),filter .45s ease-out;
+  background:linear-gradient(180deg,rgba(255,255,255,.26) 0%,rgba(255,255,255,.09) 55%,rgba(255,214,160,.16) 100%);
+  -webkit-backdrop-filter:blur(10px) saturate(1.8) brightness(1.1);backdrop-filter:blur(10px) saturate(1.8) brightness(1.1);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.9),inset 0 0 0 1px rgba(255,255,255,.18),inset 0 -8px 12px -8px rgba(255,190,110,.6),0 8px 22px -8px rgba(13,6,2,.85),0 0 22px -4px rgba(255,150,50,.55)}
+#fiveg .fg-cue::after{content:"";position:absolute;inset:-1px;border-radius:inherit;z-index:-1;box-shadow:0 0 0 0 rgba(255,214,150,.55);opacity:0}
+#fiveg .fg-cue.on{opacity:1;filter:none;transform:translate(-50%,-50%) scale(1);animation:fg-cue-breathe 2.4s ease-in-out .8s infinite}
+#fiveg .fg-cue.on::after{animation:fg-cue-ring 2.4s ease-out .8s infinite}
+#fiveg .fg-cue.off{opacity:0;filter:blur(3px);transform:translate(-50%,-50%) scale(.7);transition-duration:.28s,.3s,.28s;animation:none}
+#fiveg .fg-cue-dot{display:block;flex:none;width:10px;height:10px;border-radius:50%;background:radial-gradient(circle,#fff 0,#FFF3DC 32%,#FFB54A 66%,rgba(255,133,0,0) 100%);box-shadow:0 0 8px 2px rgba(255,176,80,.75)}
+#fiveg .fg-cue b{font:700 .8125rem/1 var(--f-text);letter-spacing:.01em;color:#fff;text-shadow:0 1px 6px rgba(13,6,2,.5)}
+#fiveg .fg-cue-arr{display:block;flex:none;width:19px;height:13px;color:#FFD9A0;overflow:visible}
+#fiveg .fg-cue.on .fg-cue-arr g{animation:fg-cue-go 2.4s ease-in-out .8s infinite}
+@keyframes fg-cue-breathe{0%,100%{transform:translate(-50%,-50%) scale(1)}50%{transform:translate(-50%,-50%) scale(1.06)}}
+@keyframes fg-cue-ring{0%{opacity:.9;box-shadow:0 0 0 0 rgba(255,214,150,.55)}70%,100%{opacity:0;box-shadow:0 0 0 9px rgba(255,214,150,0)}}
+@keyframes fg-cue-go{0%,100%{transform:translateX(-1px)}50%{transform:translateX(2.5px)}}
+@media (prefers-reduced-motion:reduce){#fiveg .fg-cue.on,#fiveg .fg-cue.on::after,#fiveg .fg-cue.on .fg-cue-arr g{animation:none}}
+/* 1212h THE JOIN (his note on 1212g: «transition here should be better» - the plan cards cut into a grey band). The 5G opening is born out of
+   chapter 1: one night across the seam (its ground starts in the plan cards' own foot colour, #402A1F, and deepens to the 5G night under her),
+   no band, no melt strip, no added height. The silk field's canvas reaches 110 px up over the cards' foot and fades in there while the cards'
+   lamp ground fades out (85-streams.js fade), so the same lamps glide on over the seam; as the opening comes up the screen the lamps shed
+   sparks that scatter and organise into the silk (30-fiveg.js THE FIELD, uArr). x stays clipped (her image is 118vw), y opens for the canvas. */
+#fiveg.fg-sec{overflow:hidden;overflow:clip;overflow-y:visible;background-repeat:repeat,no-repeat;
+  background-image:var(--grain),radial-gradient(70% 40% at 108% 36%,rgba(255,138,40,.30),rgba(255,138,40,0) 70%),radial-gradient(80% 44% at -14% 50%,rgba(130,108,94,.62),rgba(130,108,94,0) 70%),
+  radial-gradient(90% 30% at 50% 102%,rgba(89,61,47,.55),rgba(89,61,47,0) 72%),
+  linear-gradient(180deg,#402A1F 0,#38241A 130px,#26170F 330px,#150C05 520px,#21120B 620px,#301E15 max(34%,700px),#402A1F max(52%,900px),#2E1C13 max(74%,1100px),#27170F 100%)}
+#bundles>.dl-melt-b{display:none}
+.fg-field{top:calc(-110px - clamp(70px,9vw,120px));height:calc(100% + 190px + clamp(70px,9vw,120px));
+  -webkit-mask-image:linear-gradient(180deg,transparent 0,#000 110px,#000 84%,transparent 100%);mask-image:linear-gradient(180deg,transparent 0,#000 110px,#000 84%,transparent 100%)}
+
+
+/* MAP GLASS 1217k - round 2 of the piece (the sealed eye's lowest line, NOT BASIC: «a new asset: the 14 places on real ground ... each
+   place lighting up where it stands as the wave runs down the list»). B's best kept: the photo whole, the white headline on its dark foot,
+   the light frosted sheet with the 14 names. NEW: THE WEST COAST OF THE GAMBIA AT DUSK behind the sheet, Banjul -> Brikama from orbit
+   (Copernicus Sentinel-2 through the intro's map pipeline 1:1 - his warm grade, then dusk; the 14 places = Blender's lamps at their real
+   positions, the main roads faint gold threads; _look/map-glass-1217k/src). The map sharp around the sheet, blurred through it (one real
+   backdrop blur). As the list's wave reaches a name, its lamp lights where it stands: lamp.webp = the light one lamp adds when it lights
+   (the LIT render minus the ember - rendered, never drawn), added by plus-lighter at its place, the beads' own 4.2 s period and 0.3 s
+   step; opacity + transform only. No dot grid, no loose discs: the card's back is one plain night gradient.
+   1217k2 (his words 12-16 «white background ... to not make the website depressing ... white glacier», 12-17 «I need that contrast,
+   but to make the white appear as a glass»): the coast in the intro's own LIGHT daylight grade (peach land, lavender sea, gold road threads),
+   the lamps x1.5 and brand orange on it (rendered, normal blend), the map drifting a few px (transform only), the sheet white glass over it. */
+#fiveg .fg-where{background:linear-gradient(180deg,#190E06 0%,#0E0703 42%,#0F0703 100%);color:#fff;
+  box-shadow:0 0 0 1px rgba(255,255,255,.14),0 48px 80px -38px rgba(0,0,0,.95)}
+#fiveg .fg-shot{-webkit-mask-image:linear-gradient(180deg,#000 0,#000 52%,transparent 96%);mask-image:linear-gradient(180deg,#000 0,#000 52%,transparent 96%)}
+#fiveg .fg-shot::after{background:linear-gradient(180deg,rgba(18,10,4,.25) 0%,rgba(18,10,4,0) 28%,rgba(18,10,4,.35) 80%)}
+#fiveg .fg-quote{color:#FFB463}
+#fiveg .fg-where-in{gap:12px}
+
+/* the stage: the map bleeds to the card's edges, the lamp zone (the top 46.6 % of the frame = all 14 lamps) stays clear, the sheet floats below */
+#fiveg .mg-stage{--mg-pad:12px;container-type:inline-size;position:relative;isolation:isolate;overflow:hidden;margin:-12px -10px 0;padding:0 var(--mg-pad) 14px}
+#fiveg .mg-stage::before{content:"";display:block;margin:0 calc(-1 * var(--mg-pad));aspect-ratio:1080/1090}
+#fiveg .mg-stage::after{content:"";position:absolute;z-index:-1;left:0;right:0;bottom:0;height:72px;pointer-events:none;background:linear-gradient(0deg,#0F0703,rgba(15,7,3,0))}
+#fiveg .mg-map{position:absolute;z-index:-1;left:0;right:0;top:0;aspect-ratio:1080/2340;background:#E3B9A2;transform-origin:52% 26%;animation:mg-drift 28s ease-in-out infinite alternate;   /* the light map drifts a few px */
+  -webkit-mask-image:linear-gradient(180deg,transparent 0,rgba(0,0,0,.6) 2.4%,#000 4.6%);mask-image:linear-gradient(180deg,transparent 0,rgba(0,0,0,.6) 2.4%,#000 4.6%)}   /* the sea melts into the photo's dark foot */
+#fiveg .mg-img{display:block;width:100%;height:100%;max-width:none}
+#fiveg .mg-lamps{position:absolute;inset:0}
+#fiveg .mg-lamp{position:absolute;left:var(--x);top:var(--y);width:34.26%;height:auto;aspect-ratio:1;margin:-17.13% 0 0 -17.13%;max-width:none;
+  pointer-events:none;opacity:0;animation:mg-lamp 4.2s linear var(--mg-d,0s) infinite both}
+@keyframes mg-lamp{0%{opacity:0;transform:scale(.7)}4%{opacity:1;transform:scale(1.12)}12%{opacity:1;transform:scale(1)}30%{opacity:.45;transform:scale(.98)}44%,100%{opacity:0;transform:scale(.9)}}
+@keyframes mg-drift{0%{transform:translate3d(0,0,0) scale(1.03)}100%{transform:translate3d(-6px,-4px,0) scale(1.05)}}
+
+/* the light frosted sheet: the real blur of the map behind it - PAINTED (base.css: no live blur on a phone): glass.webp = this map through
+   blur(16px) saturate(1.8) brightness(1.1), done once by finish17k.py, laid in the sheet at the map's own offset (100cqw = the stage);
+   a bright rim where the light hits, a sheen, a deep shadow and a warm spill from the lamps above */
+#fiveg .mg-stage .fg-where-p.glass{position:relative;margin:0;border:0;border-radius:24px;padding:8px 16px 12px;color:#190E07;--text:#190E07;--text-soft:rgba(25,14,7,.74);
+  background:linear-gradient(118deg,rgba(255,255,255,.52) 0%,rgba(255,255,255,0) 32%),
+    linear-gradient(180deg,rgba(255,252,244,.36) 0%,rgba(253,248,240,.3) 50%,rgba(250,245,236,.42) 100%),
+    url(../img/30-fiveg/v1217k/glass.webp) calc(-1 * var(--mg-pad)) calc(-100cqw * 1090 / 1080)/100cqw auto no-repeat,#20120A;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.95),inset 0 0 0 1px rgba(255,255,255,.4),inset 0 -14px 28px -18px rgba(60,40,90,.28),0 0 0 1px rgba(46,30,70,.12),0 26px 50px -22px rgba(34,18,52,.6),0 -10px 44px -18px rgba(255,166,84,.32);
+  -webkit-backdrop-filter:none;backdrop-filter:none}
+#fiveg .mg-stage .fg-where-p.glass::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1.25px;pointer-events:none;
+  background:linear-gradient(160deg,rgba(255,255,255,.98),rgba(255,255,255,.3) 26%,rgba(255,255,255,.08) 52%,rgba(255,226,190,.42) 82%,rgba(255,214,170,.9));
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
+#fiveg .fg-pl{color:#190E07}
+#fiveg .fg-pl span{border-bottom-color:rgba(25,14,7,.22)}
+#fiveg .fg-places li{background:none}
+#fiveg .fg-maps-tip svg{color:#E35F12}
+#fiveg .fg-maps-tip{color:rgba(25,14,7,.9)}
+#fiveg .fg-maps-tip span{color:rgba(25,14,7,.8)}
+#fiveg .fg-where-in>.fg-note{padding:4px 12px 4px;color:rgba(240,234,224,.8);background:none}
+#fiveg .fg-where-in>.fg-note .fg-lnk{color:#fff;text-decoration-color:rgba(255,169,77,.8)}
+
+/* MAP GLASS 1217j - THE LIVE DOTS (his words 2026-12-17: «I see the orange dot also playing there. I like that ... Add them to the appear»):
+   each of the 14 places is a lamp bead (white-hot core, brand orange, a halo) and one ring opens from it; they light in reading order,
+   0.3 s apart (a 4.2 s wave) - the map's lamp lights with its bead (1217k). transform + opacity only (compositor), no paint per frame. */
+#fiveg .fg-pl{position:relative;gap:12px}
+#fiveg .fg-pl::before{content:"";flex:none;width:14px;height:14px;margin-left:2px;border-radius:50%;
+  background:radial-gradient(circle at 36% 32%,#FFF9F0 0 14%,#FFC680 30%,#FB8F2A 58%,#E8590F 100%);
+  box-shadow:0 0 0 3.5px rgba(247,143,33,.22),0 0 10px 1px rgba(250,130,30,.9),0 0 26px 2px rgba(242,101,41,.42);
+  animation:mg-bead 4.2s linear var(--mg-d,0s) infinite both}
+#fiveg .fg-pl::after{content:"";position:absolute;left:2px;top:50%;width:14px;height:14px;margin-top:-7px;border-radius:50%;
+  border:2px solid #F47216;box-shadow:0 0 12px rgba(250,141,37,.55),inset 0 0 6px rgba(250,141,37,.35);opacity:0;pointer-events:none;
+  animation:mg-ring 4.2s linear var(--mg-d,0s) infinite both}
+@keyframes mg-bead{0%{transform:scale(1)}5%{transform:scale(1.36)}16%,100%{transform:scale(1)}}
+@keyframes mg-ring{0%{transform:scale(1);opacity:0}4%{transform:scale(1.3);opacity:1}18%{transform:scale(2.1);opacity:.88}30%{transform:scale(2.7);opacity:.5}42%,100%{transform:scale(3);opacity:0}}
+#fiveg .fg-places li:nth-child(2){--mg-d:0.3s}#fiveg .fg-places li:nth-child(3){--mg-d:0.6s}#fiveg .fg-places li:nth-child(4){--mg-d:0.9s}#fiveg .fg-places li:nth-child(5){--mg-d:1.2s}
+#fiveg .fg-places li:nth-child(6){--mg-d:1.5s}#fiveg .fg-places li:nth-child(7){--mg-d:1.8s}#fiveg .fg-places li:nth-child(8){--mg-d:2.1s}#fiveg .fg-places li:nth-child(9){--mg-d:2.4s}#fiveg .fg-places li:nth-child(10){--mg-d:2.7s}
+#fiveg .fg-places li:nth-child(11){--mg-d:3.0s}#fiveg .fg-places li:nth-child(12){--mg-d:3.3s}#fiveg .fg-places li:nth-child(13){--mg-d:3.6s}#fiveg .fg-places li:nth-child(14){--mg-d:3.9s}
+@media (prefers-reduced-motion:reduce){#fiveg .fg-pl::before,#fiveg .fg-pl::after,#fiveg .mg-lamp,#fiveg .mg-map{animation:none}}
+.is-still #fiveg .fg-pl::before,.is-still #fiveg .fg-pl::after,.is-still #fiveg .mg-lamp,.is-still #fiveg .mg-map{animation:none}
+
+@media (min-width:700px) and (max-width:959px){       /* the tablet: the stage a window of its own, not 768 px of map */
+  #fiveg .mg-stage{--mg-pad:16px;width:min(100%,600px);margin:4px auto 0;padding:0 var(--mg-pad) 18px;border-radius:28px}
+  #fiveg .mg-stage .fg-places{grid-template-columns:1fr 1fr}
+}
+@media (min-width:960px){
+  /* the desk: the photo the left column's full height (the masts lit), the headline on its dark foot, the note under it; the map window right */
+  #fiveg .fg-where{container-type:inline-size;min-height:0}
+  #fiveg .fg-shot{right:auto;bottom:0;width:50%;height:auto;
+    -webkit-mask-image:linear-gradient(180deg,#000 0,#000 46%,transparent 84%),linear-gradient(90deg,#000 0,#000 70%,transparent 100%);-webkit-mask-composite:source-in;
+    mask-image:linear-gradient(180deg,#000 0,#000 46%,transparent 84%),linear-gradient(90deg,#000 0,#000 70%,transparent 100%);mask-composite:intersect}
+  #fiveg .fg-where-in{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:1fr auto;align-items:start;column-gap:44px;row-gap:14px;padding:40px}
+  #fiveg .fg-where-h{grid-column:1;grid-row:1;align-self:end;padding:0}
+  #fiveg .fg-where-in>.fg-note{grid-column:1;grid-row:2;padding:0;max-width:34em}
+  #fiveg .mg-stage{--mg-pad:18px;grid-column:2;grid-row:1/span 2;margin:0;-webkit-mask-image:none;padding:0 var(--mg-pad) 20px;border-radius:30px;box-shadow:0 0 0 1px rgba(255,255,255,.1)}
+  #fiveg .mg-stage .fg-where-p.glass{padding:10px 20px 14px}
+}

@@ -1,0 +1,35 @@
+/* glow-a.css - ONE TYPE LOOK = "THE 7" (his words 2026-12-07, after four rejected rounds: «I want THAT glow ... this should be all the font and
+   text»; the sample is _reports\glow-samples\glow-orange-2.png, the white 7 on orange, «that's what I am talking about»).
+   EVERY display text - every headline line AND its key word, every big number and price, their units (D, Mbps, GB) - wears the 7, on every ground:
+   - the letter is FILLED white to 38% of its height, then falls to a warm pale #FFE3BC at its foot (background-clip:text; the edge stays sharp,
+     no -webkit-text-stroke, no text-shadow - a text-shadow would paint over the fill);
+   - behind it a soft white halo in two layers (filter:drop-shadow): inner sigma max(.0215em,1px) at .80, outer sigma max(.054em,3px) at .64.
+     In em it scales like the 7; the px floors keep it a visible glow on a 27-40 px headline instead of a hairline. Under 34 px the inner layer
+     drops to .55 so the haze never fills the letter counters (.tg-s, set by core.js).
+   NO role variants: no navy/ink title, no orange word, no orange numeral. Orange lives only on buttons, small labels and dots.
+   ON A LIGHT GROUND (paper/white) white cannot read: core.js gives that title a NIGHT PLATE (.tg-plate) and the 7 sits on it.
+   core.js (litType) marks at ready: .tg titles (+ .tg-plate on paper, + .tg-s when small), their words wrapped as .tgw, .tg-n numbers (+ .tg-nc on
+   their inner pieces, so the number's own fill shows through them). The hero's lines are named here, so the first paint already has its light.
+   site\_qa\t_play.py (GLOW) accepts exactly this recipe. Do not tune a number here without his word. */
+.hero-title{letter-spacing:-.04em;text-shadow:none}
+.ftr-slogan,.tg{text-shadow:none}
+/* THE HALO BY GROUND (1207b, his note: «The glow text on the blue background is still not perfect in my eyes. Photo 3, this is what I want» - photo 3 =
+   "Pick your bundle." on orange). On orange the white halo mixes with the orange behind it into a warm cream; on navy the same white mixes into a cold
+   grey-blue. So on every night ground the halo is PRE-WARMED to the colour it reads as on orange: same sigmas, same strength, warm cream. */
+/* 1207g his note «Want clean white blur»: the night grounds now wear the SAME white halo as orange - no warm/amber tint */
+:root{--g7f:#fff;--g7a:rgba(255,255,255,.8);--g7b:rgba(255,255,255,.64);--g7s:rgba(255,255,255,.55)}
+.t-orange{--g7f:#FFE3BC;--g7a:rgba(255,255,255,.8);--g7b:rgba(255,255,255,.64);--g7s:rgba(255,255,255,.55)}
+.t-orange .bd-lens{--g7a:rgba(255,255,255,.8);--g7b:rgba(255,255,255,.64);--g7s:rgba(255,255,255,.55)}   /* the bundle dial's navy lens is a night ground */
+/* 1207h - HIS PICK (2026-12-07, after «forget all the font ... clean white glow ... change the font»): font = Satoshi (base.css vars),
+   glow = Satoshi sample 2 «stronger glow, wider blur»: SOLID white letter + a white text-shadow bloom. No gradient fill, no drop-shadow filter.
+   text-shadow inherits into inner pieces and never doubles. Sample page: _pub\s\satoshi\ (version 2). */
+.hero-title .hero-w,.hm-tier.hm-sel,.tg .tgw,.tg .o,.ftr-slogan .tgw,.ftr-slogan span,.tg-n,.tg-n *,.fi-year .fi-yf,.tg-nc{
+  background:none!important;-webkit-text-fill-color:#fff!important;color:#fff!important;-webkit-text-stroke:0!important;filter:none!important;
+  text-shadow:0 0 1px rgba(255,255,255,.7),0 0 .08em rgba(255,255,255,.6),0 0 .25em rgba(255,255,255,.4),0 0 .7em rgba(255,255,255,.22)!important}
+/* the night chip (1207a): a display number on a light ground (tariff prices) sits on a piece of night glass, so its white 7 reads */
+.tg-chip{display:inline-block;background:radial-gradient(120% 90% at 30% 0,rgba(255,236,205,.16),rgba(255,236,205,0) 60%),linear-gradient(180deg,#2D1C13 0%,#190E07 100%);
+  padding:.1em .28em .14em;border-radius:.26em;border:1px solid rgba(255,255,255,.14);border-top-color:rgba(255,236,205,.45);box-shadow:0 .3em .8em -.3em rgba(25,14,7,.5);line-height:1}
+.tg-chip>.tg-n{display:block}
+/* the night plate: a title on a light ground stands on a piece of night, so the white 7 can read */
+.tg-plate{background:linear-gradient(180deg,#2D1C13 0%,#190E07 100%);padding:.26em .42em .32em;border-radius:.3em;width:fit-content;max-width:100%;box-sizing:border-box;
+  box-shadow:0 .3em .9em -.3em rgba(25,14,7,.45)}

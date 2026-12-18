@@ -1,0 +1,112 @@
+/* 89-grounds.css - THE RHYTHM OF GROUNDS (1213, the owner: «the website look dark, all same dark blue background, why we didnt use orange brighter
+   background, mix it up and white and dark also»). Loaded after every section's css (number order, after 89-finish), before the type glow.
+   The page now reads   hero (night) · bundles ORANGE · 5G TRUE NIGHT (+ the doors) · home GLACIER · 83 ORANGE · QMoney GLACIER · QPower NIGHT ·
+   devices ORANGE · tariffs GLACIER · firsts NIGHT · shops ORANGE · footer NIGHT   - no two neighbours share a ground.
+   ORANGE = the panel he loved («Turn the Q. Pick your bundle.», his words 2026-12-12: «This orange panel colors should be the main on all other orange
+   panels»): the exact .t-orange recipe of base.css + its white type glow (glow-a.css .t-orange) - never re-painted here.
+   GLACIER = his words 2026-12-12 «Panel above make it white glacier background not dark»: cold white with a breath of ice blue, ink text, orange lamps.
+   The section classes (t-orange / t-white + g-orange / g-glacier) sit in the parts; core.js reads them for the feathers (NO HARD CUTS) and the type. */
+
+/* ---- GLACIER: cold white, ice-blue breath, one warm lamp corner; the day dot horizon stays at the foot ---- */
+.g-glacier{background:var(--grain),url(../assets/dl-day.webp) center bottom/max(100%,760px) auto no-repeat,
+  radial-gradient(640px 480px at 104% -40px,rgba(250,141,37,.13),rgba(250,141,37,0) 64%),
+  radial-gradient(860px 720px at -200px 58%,rgba(196,173,157,.26),rgba(196,173,157,0) 66%),
+  radial-gradient(700px 520px at 110% 92%,rgba(220,197,183,.22),rgba(220,197,183,0) 66%),
+  linear-gradient(180deg,#FFFFFF 0%,#FDF8F0 46%,#F7F1E8 100%);
+  background-repeat:repeat,no-repeat,no-repeat,no-repeat,no-repeat,no-repeat;
+  color:var(--ink);--text:#190E07;--text-soft:rgba(25,14,7,.74);--line:rgba(25,14,7,.12)}
+.g-glacier .eyebrow{color:#C2560F}                     /* orange label on white: #C2560F = 4.9:1 on #fff (AA) */
+.g-glacier .glass{background:linear-gradient(172deg,rgba(255,255,255,.92),rgba(255,255,255,.62) 52%,rgba(255,255,255,.8));border-color:rgba(25,14,7,.08);
+  box-shadow:inset 0 1px 0 #fff,0 24px 50px -30px rgba(60,39,28,.35),0 2px 6px -2px rgba(60,39,28,.08)}
+
+/* ---- ORANGE: white lamps (the logo's dots read white-hot on orange); text ink or white ---- */
+.g-orange{--lamp:radial-gradient(circle,#fff 0,#FFF7EC 46%,#FFE6C8 100%);
+  --lamp-glow:0 0 0 .22em rgba(255,255,255,.22),0 0 .7em rgba(255,255,255,.9),0 0 1.6em rgba(255,250,240,.45)}
+
+/* ---- 5G: TRUE night - near-black navy, no grey-blue fog; the Dot Light field (canvas) and her picture stay as they are ---- */
+#fiveg.fg-sec{background-image:var(--grain),radial-gradient(70% 34% at 108% 38%,rgba(255,138,40,.16),rgba(255,138,40,0) 70%),
+  linear-gradient(180deg,#150C05 0,#0F0703 300px,#0C0603 48%,#0E0703 82%,#150C05 100%);background-repeat:repeat,no-repeat,no-repeat}
+#doors.t-night{background:var(--grain),linear-gradient(180deg,#150C05 0%,#1F110A 100%);background-repeat:repeat,no-repeat}
+
+/* ---- TEXT ON ORANGE (measured: white on #FA8D25 = 2.4:1 FAILS AA, ink #190E07 on it = 7.9:1): the display titles and the big GB numbers keep his
+   white 7 (the loved recipe); every word you READ on orange is ink. ---- */
+.g-orange.nx{--nx-dim:rgba(25,14,7,.8);--nx-soft:rgba(25,14,7,.88);--nx-lampg:radial-gradient(circle,#fff 0 22%,#FFF8EE 40%,rgba(255,255,255,.55) 62%,rgba(255,255,255,0) 76%)}
+#bundles.g-orange .bx-gauge i::after{box-shadow:0 0 10px rgba(255,255,255,.85)}
+#bundles.g-orange .bx-fams{background:rgba(25,14,7,.1);box-shadow:inset 0 0 0 1px rgba(25,14,7,.12)}
+#bundles.g-orange .bx-fam{color:rgba(25,14,7,.86)}
+#bundles.g-orange .bx-fam[aria-selected="true"]{color:#fff;text-shadow:none}
+#bundles.g-orange .bx-thumb{background:linear-gradient(165deg,#3B261C,#190E07);box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 10px 24px -10px rgba(60,16,0,.55)}
+#bundles.g-orange .bx-pick .bx-price,#bundles.g-orange .bx-pick .bx-price small{color:rgba(25,14,7,.82)}
+#bundles.g-orange .bx-pick[aria-pressed="true"] .bx-price{color:#190E07}
+#bundles.g-orange .bx-pick[aria-pressed="true"]::after{background:#190E07;box-shadow:none}
+#bundles.g-orange .bx-days,#bundles.g-orange .bx-note,#bundles.g-orange .bx-call small{color:rgba(25,14,7,.8)}
+#bundles.g-orange .bx-now,#bundles.g-orange .bx-sunu{color:rgba(25,14,7,.88)}
+#bundles.g-orange .bx-now b{color:#190E07}
+#bundles.g-orange .bx-sunu a{color:#190E07;text-decoration-color:rgba(25,14,7,.45)}
+#bundles.g-orange .bx-dial,#bundles.g-orange .bx-card.bx-hi .bx-dial{background:linear-gradient(165deg,#3B261C,#190E07);color:#fff;text-shadow:none;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 0 0 1px rgba(255,255,255,.18),0 16px 34px -12px rgba(60,16,0,.6)}
+#bundles.g-orange .bx-call{color:#190E07;background:rgba(255,255,255,.22);box-shadow:inset 0 0 0 1px rgba(25,14,7,.16)}
+#bundles.g-orange .bx-call svg{color:#190E07}
+.g-orange .sheet-row,.g-orange .bd-all-btn{color:#190E07}
+
+/* the 83 on orange: the ground is the loved panel; the number tool is a piece of night on it (its white digits keep their light) */
+#prefix.px-sec{background:var(--grain),radial-gradient(760px 600px at 78% 60px,rgba(255,243,220,.82),rgba(255,217,160,.4) 38%,rgba(255,203,0,0) 70%),radial-gradient(860px 720px at -140px 52%,rgba(242,101,41,.34),rgba(242,101,41,0) 68%),radial-gradient(900px 760px at 108% 100%,rgba(242,101,41,.4),rgba(242,101,41,0) 66%),linear-gradient(168deg,#FFB14E 0%,#FA8D25 46%,#F26F22 100%);
+  background-repeat:repeat,no-repeat,no-repeat,no-repeat,no-repeat}
+#prefix .px-lead,#prefix .px-lead *{color:rgba(255,255,255,.84)}   /* 1214a: the lead now sits in the navy pool */
+#prefix .px-card.glass{background:radial-gradient(120% 70% at 18% 0,rgba(255,236,205,.14),rgba(255,236,205,0) 58%),linear-gradient(180deg,#2D1C13 0%,#190E07 100%);border-color:rgba(255,236,205,.28)}
+
+/* devices on orange: the tab row reads in ink */
+#devices .dv-tabs{background:rgba(25,14,7,.1);box-shadow:inset 0 0 0 1px rgba(25,14,7,.12)}
+#devices .dv-tab{color:rgba(25,14,7,.86)}
+#devices .dv-tab[aria-selected="true"]{color:#190E07}
+
+/* shops on orange: the head-office card is a piece of night */
+#shops .sh-card{background:radial-gradient(120% 70% at 18% 0,rgba(255,236,205,.14),rgba(255,236,205,0) 58%),linear-gradient(180deg,#2D1C13 0%,#190E07 100%);color:#fff;
+  border:1px solid rgba(255,236,205,.22);box-shadow:0 24px 50px -26px rgba(60,16,0,.6);--text-soft:rgba(255,255,255,.78)}
+#shops .sh-card .sh-card-n{color:#fff}
+#shops .sh-card .sh-card-k{color:#FFB467}
+.g-orange .eyebrow{color:#190E07}
+
+/* ---- TEXT ON GLACIER: ink; the QMoney code cards are pieces of night; the action labels lose their dark shadow ---- */
+.g-glacier .eyebrow{color:#A9480B}                     /* 5.6:1 on the glacier */
+#qmoney .am-code,#qmoney a.am-code{background:radial-gradient(90% 80% at 50% 0,rgba(250,141,37,.3),rgba(250,141,37,0) 70%),linear-gradient(180deg,#2D1C13 0%,#190E07 100%);color:#fff}
+#qmoney .am-code small{color:#FFB467}
+#qmoney .am-acts li{color:#190E07;text-shadow:none}
+#qmoney .am-acts i{background:linear-gradient(180deg,#2D1C13 0%,#190E07 100%)}
+#qmoney .am-stores,#qmoney .am-stores *:not(.btn-primary):not(.btn-primary *){text-shadow:none}
+
+/* ---- 1214a THE 83 MELTS, 1216e: the 83's navy is no longer a painted pool. Phone: the pool IS the ground (15-ground.js stop 'pool', #1F110A),
+   so nothing is painted here and the canvas draws only its light (24-prefix.js clears to transparent). Desk: the 83 sits on the orange ground and
+   the number tool keeps its piece of night - one soft round pool, never a straight edge. ---- */
+#prefix .px-head{isolation:isolate}
+#prefix .px-cv{-webkit-mask-image:linear-gradient(180deg,transparent 0,#000 18px,#000 calc(100% - 18px),transparent 100%);mask-image:linear-gradient(180deg,transparent 0,#000 18px,#000 calc(100% - 18px),transparent 100%)}
+@media (min-width:900px){
+  #prefix .px-scene::before{content:"";position:absolute;pointer-events:none;left:-60px;right:-60px;top:-70px;bottom:-150px;background:radial-gradient(closest-side,#1F110A 0,#1F110A 58%,rgba(31,17,10,.6) 76%,rgba(31,17,10,0) 100%)}
+  #prefix .px-cv{-webkit-mask-image:radial-gradient(closest-side,#000 72%,transparent 100%);mask-image:radial-gradient(closest-side,#000 72%,transparent 100%)}
+}
+
+/* ---- 1214a THE UNITS READ (his note on the QFiber card: «MBPS ... Hard»): the unit next to a big number is a solid white word at a readable size,
+   on the number's baseline, a tight lift instead of the wide bloom that blurred it. ---- */
+#home .hm-big small{font:700 1.3rem/1 var(--f-text);letter-spacing:.04em;margin-left:.32em;vertical-align:baseline;
+  -webkit-text-fill-color:#fff!important;color:#fff!important;text-shadow:0 1px 2px rgba(25,14,7,.6),0 0 .5em rgba(255,255,255,.28)!important}
+#home .price small{opacity:1;-webkit-text-fill-color:#fff;color:#fff}
+
+/* ---- 1214a THE SHOP LABELS: white words with a soft ink lift (a white halo on white type blurred them); the picked one stays white, bolder ---- */
+#shops .sh-tag{color:#fff;text-shadow:0 1px 2px rgba(25,14,7,.55),0 0 8px rgba(25,14,7,.25)}
+#shops .sh-sel .sh-tag{color:#fff;font-weight:700}
+
+/* ---- 1216b «WHERE 5G IS ON, BY NAME» ON WHITE GLACIER -> replaced 1217j by the light glass in 30-fiveg.css (MAP GLASS 1217j, his words: «make the white appear as a glass»). The old block: clients\qcell-concept\_look\map-glass-1217j\89-grounds.css.pre1217j ---- */
+
+/* ---- 1216e THE MELTS ARE GONE (his words 2026-12-16: «make it smooth and make it unnoticeable ... zoom out and restart»): every 1213-1216d melt,
+   ramp, foot feather and the 66 px / 44 px pushes they needed left this file. One fixed ground follows the scroll (15-ground.css / 15-ground.js);
+   the section grounds above stay as the no-script fallback. ---- */
+
+/* ---- 1216d SMALL LABELS STAY CRISP (law 16, site_check SMALLGLOW): the units and small numbers next to a lit number lose the white bloom;
+   a tight ink lift keeps them readable. Display type (22 px+) keeps THE 7. ---- */
+#bundles .bx-big small.tg-nc,#fiveg .fg-pill b.fg-tm,#home .hm-big small,#home .hm-tier.hm-sel,#qmoney .num i.tg-nc,#qmoney .price small.tg-nc,
+#qpower p strong.tg-n,#tariffs .price small.tg-nc,#bundles .price small.tg-nc,#home .price small.tg-nc{text-shadow:0 1px 2px rgba(25,14,7,.45)!important}
+
+/* ---- 1216d THE «GO STRAIGHT TO» ROW: the doors are lit from the floor (1212h) and their bright glass foot ruled a line across the band, right
+   above the melt into Home internet. The light now sits inside the glass and fades out at its foot too (clear top, clear foot), the floor rim stays. ---- */
+#doors .dr{background:radial-gradient(90% 64% at 50% 44%,rgba(250,141,37,.2),rgba(250,141,37,0) 70%),
+  linear-gradient(180deg,rgba(255,255,255,0) 0,rgba(255,255,255,.05) 20px,rgba(255,255,255,.09) 48%,rgba(255,255,255,.02) 82%,rgba(255,255,255,0) 100%)}

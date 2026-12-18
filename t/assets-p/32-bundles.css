@@ -1,0 +1,158 @@
+/* 32-bundles.css - THE PLAN CARDS (1210f): screen 2, right under the hero. Three cards, each = the GB in big lit type, the days, the price in
+   dalasi, a row of ten Dot Light lamps (the GB, lit one by one when the card comes on), and one big tap that opens the dialler.
+   One night (25-night.css), solid plates with the coast line on top, no glass, no canvas. Phone first at 375. */
+/* 1211b: the plan cards sit in the 1209c site (no 21-world.css): the few tokens they read, scoped here */
+#bundles{--qw-t1:#FFFDF8;--nx-soft:rgba(247,241,232,.86);--nx-dim:rgba(231,223,210,.66);--nx-gold:#FFD9A0;
+  --nx-plate:linear-gradient(180deg,#28180F 0%,#20120A 42%,#190E06 100%);
+  --nx-plate-hi:radial-gradient(90% 150px at 50% 0,rgba(250,141,37,.17),rgba(250,141,37,0) 100%),linear-gradient(180deg,#28180F 0%,#20120A 42%,#190E06 100%);
+  --nx-edge:inset 0 1px 0 rgba(255,236,214,.12),0 30px 50px -32px rgba(5,2,0,.95),0 2px 8px rgba(5,2,0,.22);
+  --nx-lampg:radial-gradient(circle,#FFFFF9 0 17%,#FFF0DF 27%,#FFC27A 44%,#FA8D25 64%,rgba(250,141,37,0) 76%)}
+#bundles{padding-block:76px 64px}
+#bundles .bx-head{margin-bottom:22px}
+#bundles .bx-title{max-width:9.5em}
+#bundles .bx-lead{font-size:1.04rem;line-height:1.5;color:var(--nx-soft);margin-top:.75rem;max-width:30em}
+
+/* the family row: one line, the lit thumb slides under the picked one */
+.bx-fams{position:relative;display:flex;gap:2px;padding:4px;margin:0 0 16px;border-radius:999px;background:rgba(255,255,255,.05);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08);width:max-content;max-width:100%}
+.bx-fam{position:relative;z-index:1;min-height:44px;padding:0 1.05rem;border-radius:999px;font:600 .97rem/1 var(--f-text);color:rgba(255,255,255,.76);white-space:nowrap;transition:color .3s}
+.bx-fam[aria-selected="true"]{color:#fff;text-shadow:var(--lit-ts)}
+.bx-thumb{position:absolute;z-index:0;top:4px;bottom:4px;left:0;width:0;border-radius:999px;background:var(--lit);box-shadow:var(--lit-glow);transition:transform .5s var(--e-out),width .5s var(--e-out)}
+
+/* the cards */
+.bx-cards{display:grid;gap:12px;list-style:none;margin:0;padding:0}
+.bx-card{position:relative;padding:18px 18px 16px;border-radius:24px;background:var(--nx-plate);box-shadow:var(--nx-edge);overflow:hidden;
+  transition:opacity .45s var(--e-out),transform .55s var(--e-out)}
+.bx-card::before{content:"";position:absolute;left:22px;right:22px;top:0;height:1px;background:linear-gradient(90deg,rgba(250,141,37,0),rgba(250,141,37,.7) 25%,rgba(255,228,190,.9) 50%,rgba(250,141,37,.7) 75%,rgba(250,141,37,0));opacity:.55}
+.bx-card::after{content:"";position:absolute;right:-60px;top:-80px;width:220px;height:200px;pointer-events:none;border-radius:50%;
+  background:radial-gradient(closest-side,rgba(250,141,37,.2),rgba(250,141,37,0));opacity:calc(var(--n,1) / 10)}
+.bx-card.bx-hi{background:var(--nx-plate-hi)}
+.bx-card.bx-hi::before{opacity:1}
+.bx-top{display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
+.bx-big{margin:0;font:700 3.35rem/.86 var(--f-display);letter-spacing:-.045em;color:#fff;white-space:nowrap}
+.bx-big b{font-weight:700}
+.bx-big small{font-size:1.2rem;font-weight:650;letter-spacing:-.01em;margin-left:.22em;color:rgba(255,255,255,.86)}
+.bx-big.bx-word{font-size:2.35rem;line-height:.95}
+.bx-price{margin:0 0 2px;font:700 2.2rem/.9 var(--f-display);letter-spacing:-.035em;color:#fff;white-space:nowrap}
+.bx-price small{font-size:.62em;font-weight:650;margin-right:.06em;vertical-align:.32em;color:rgba(255,255,255,.88)}
+.bx-meta{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;margin:12px 0 12px;font-size:.97rem;color:var(--nx-soft)}
+.bx-meta b{font-weight:650;color:var(--nx-gold)}
+.bx-meta span{position:relative;padding-left:14px}
+.bx-meta span::before{content:"";position:absolute;left:0;top:50%;width:4px;height:4px;margin-top:-2px;border-radius:50%;background:rgba(255,255,255,.4)}
+
+/* THE LAMP GAUGE: ten lamps, the GB lit - they switch on one by one when the card comes on (opacity + scale only) */
+.bx-gauge{display:flex;gap:7px;margin:0 0 14px;height:12px;align-items:center}
+.bx-gauge i{position:relative;width:9px;height:9px;border-radius:50%;flex:none;background:rgba(255,255,255,.1);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
+.bx-gauge i::after{content:"";position:absolute;inset:-4px;border-radius:50%;background:var(--nx-lampg);box-shadow:0 0 10px rgba(250,141,37,.7);opacity:0;transform:scale(.4);
+  transition:opacity .35s var(--e-out),transform .45s var(--e-out);transition-delay:calc(var(--i,0) * 70ms + 120ms)}
+.bx-card.bx-on .bx-gauge i.on::after{opacity:1;transform:scale(1)}
+.bx-gauge.bx-all i::after{animation:bx-breath 3.6s ease-in-out infinite;animation-delay:calc(var(--i,0) * 140ms)}
+@keyframes bx-breath{50%{transform:scale(.82)}}
+
+/* the dial tap: one line, 54 px, the whole card's width */
+.bx-dial{display:flex;align-items:center;justify-content:center;gap:10px;min-height:54px;padding:0 18px;border-radius:999px;font:700 1.08rem/1 var(--f-text);color:#FFE6C6;
+  background:linear-gradient(180deg,rgba(250,141,37,.14),rgba(250,141,37,.05));box-shadow:inset 0 0 0 1px rgba(250,141,37,.62),inset 0 1px 0 rgba(255,220,170,.25),0 10px 26px -16px rgba(250,141,37,.6);
+  transition:transform .18s var(--e-out)}
+.bx-dial svg{width:19px;height:19px;flex:none}
+.bx-dial b{font-weight:800;letter-spacing:.01em}
+.bx-dial small{font-size:.8rem;font-weight:600;color:rgba(255,230,198,.72);white-space:nowrap}
+.bx-card.bx-hi .bx-dial{background:var(--lit);box-shadow:var(--lit-glow);color:#fff;text-shadow:var(--lit-ts)}
+.bx-card.bx-hi .bx-dial small{color:rgba(255,255,255,.86)}
+.bx-dial:active{transform:scale(.97)}
+
+/* the switch: the old three leave, the new three come in, their lamps relight */
+.bx-cards.bx-swap .bx-card{opacity:0;transform:translate3d(0,14px,0)}
+
+.bx-note{margin:12px 2px 0;font-size:.88rem;line-height:1.45;color:var(--nx-dim)}
+
+/* under the cards: Call 111, the *303# line, the whole list */
+.bx-foot{display:grid;gap:14px;margin-top:22px}
+.bx-call{display:flex;align-items:center;justify-content:center;gap:10px;min-height:54px;border-radius:999px;font:800 1.06rem/1 var(--f-text);color:#fff;
+  background:rgba(255,255,255,.06);box-shadow:inset 0 0 0 1px rgba(255,255,255,.16),inset 0 1px 0 rgba(255,255,255,.12)}
+.bx-call svg{width:19px;height:19px;color:#FFC27A}
+.bx-call small{font-size:.82rem;font-weight:500;color:var(--nx-dim)}
+.bx-call:active{transform:scale(.97)}
+.bx-sunu{font-size:.95rem;line-height:1.5;color:var(--nx-soft);text-align:center}
+.bx-sunu a{color:#FFD9A0;font-weight:700;text-decoration:underline;text-decoration-color:rgba(255,217,160,.45);text-underline-offset:.22em;padding:10px 0}
+#bundles .bx-all{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:54px;padding:0 20px;border-radius:18px;font:600 1rem/1 var(--f-text);color:#fff;
+  background:rgba(255,255,255,.04);box-shadow:inset 0 0 0 1px rgba(255,255,255,.09)}
+#bundles .bx-all i{width:9px;height:9px;border-right:2px solid #FFC27A;border-bottom:2px solid #FFC27A;transform:rotate(-45deg)}
+
+/* the whole list, in the sheet */
+.bx-sheet .bx-fam-b{padding:16px 0 18px;border-top:1px solid rgba(255,255,255,.1)}
+.bx-sheet .bx-fam-b:first-child{border-top:0;padding-top:4px}
+.bx-sheet h4{font:700 1.15rem/1.2 var(--f-display);letter-spacing:-.02em;color:#fff;margin:0}
+.bx-sheet .bx-fk{font-size:.88rem;color:var(--nx-dim);margin:3px 0 10px}
+.bx-sheet .bx-code{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:999px;font:700 .98rem/1 var(--f-text);color:#FFE6C6;
+  box-shadow:inset 0 0 0 1px rgba(250,141,37,.6);background:rgba(250,141,37,.08);margin-bottom:10px}
+.bx-sheet .bx-code small{font-weight:500;color:rgba(255,230,198,.75)}
+.bx-sheet table{width:100%;border-collapse:collapse;font-size:.93rem}
+.bx-sheet th{font:600 .7rem/1.2 var(--f-text);letter-spacing:.1em;text-transform:uppercase;color:var(--nx-dim);text-align:left;padding:6px 6px 6px 0}
+.bx-sheet td{padding:9px 6px 9px 0;border-top:1px solid rgba(255,255,255,.07);color:rgba(255,255,255,.86)}
+.bx-sheet td:first-child{font-weight:700;color:#fff}
+.bx-sheet .bx-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 18px;list-style:none;margin:0;padding:0}
+.bx-sheet .bx-grid li{display:flex;justify-content:space-between;padding:8px 0;border-top:1px solid rgba(255,255,255,.07);font-size:.93rem;color:rgba(255,255,255,.8)}
+.bx-sheet .bx-grid b{color:#fff}
+.bx-sheet .bx-ff{font-size:.84rem;color:var(--nx-dim);margin-top:8px}
+
+@media (min-width:860px){
+  #bundles{padding-block:120px 100px}
+  #bundles .bx-head{display:flex;align-items:flex-end;justify-content:space-between;gap:40px;margin-bottom:28px}
+  #bundles .bx-title{font-size:clamp(3.2rem,5.6vw,4.8rem)}
+  .bx-cards{grid-template-columns:repeat(3,1fr);gap:18px}
+  .bx-card{padding:26px 24px 22px}
+  .bx-big{font-size:4.4rem}
+  .bx-foot{grid-template-columns:auto 1fr auto;align-items:center;gap:24px}
+  .bx-call{padding:0 28px}
+  .bx-sunu{text-align:left}
+  #bundles .bx-all{width:auto;gap:24px}
+}
+@media (prefers-reduced-motion:reduce){.bx-gauge i::after{transition:none}.bx-gauge.bx-all i::after{animation:none}}
+/* 1210f gate: SEAM band (a dark strip straddling the edge) retired 1212h: the 5G ground now starts in this section's own foot colour and the lamps carry over (30-fiveg.css THE JOIN) */
+@media (min-width:860px){.bx-dial{flex-wrap:wrap;gap:2px 10px;padding:10px 16px}.bx-dial span{white-space:nowrap}.bx-dial small{flex-basis:100%;text-align:center}}
+/* 1212h THE JOIN: the cards' foot settles to one even colour (#402A1F, where the 5G ground starts) over its last 170 px, so the left blue glow
+   (base.css t-night) never meets the 5G ground as a step on a wide screen (desktop: 20 summed RGB at the left edge). Paint only, no height. */
+#bundles.t-night{background-image:var(--grain),url(../assets/dl-night.webp),linear-gradient(180deg,rgba(64,42,31,0) 0,rgba(64,42,31,0) calc(100% - 170px),#402A1F 100%),
+  radial-gradient(760px 560px at 96% -40px,rgba(250,141,37,.2),rgba(250,141,37,0) 64%),radial-gradient(820px 760px at -160px 420px,rgba(130,108,94,.36),rgba(130,108,94,0) 66%),
+  linear-gradient(180deg,#1F110A 0%,#301E15 48%,#402A1F 100%);background-repeat:repeat,no-repeat,no-repeat,no-repeat,no-repeat,no-repeat}
+#bundles.t-night.qs-ground{background-size:auto,0 0,auto,auto,auto,auto}
+/* 1212h r2 THE BUNDLE CHOICE IN THE ORB NIGHT (the eye's lowest line, THE MENU 3/10: «a plain list with buttons ... the orb-and-tower world of
+   screen 1 is gone»). The stacked glass cards go: the country at night in live lamps (.bx-night, 32-bundles.js), the orb breathing top right;
+   the three bundles stand under it as big type (GB, price, days), one tap fires the orb's beam onto Banjul and the light runs up the river,
+   farther per size; one lit Dial button carries the picked bundle. */
+#bundles .bx-head{margin-bottom:14px}
+#bundles .bx-fams{margin-bottom:0}
+.bx-night{position:relative;height:clamp(250px,70vw,440px);margin-top:-4px;pointer-events:none;
+  -webkit-mask-image:linear-gradient(180deg,transparent 0,#000 14%,#000 84%,transparent 100%);mask-image:linear-gradient(180deg,transparent 0,#000 14%,#000 84%,transparent 100%)}
+.bx-map{position:absolute;inset:0;width:100%;height:100%;display:block;max-width:none}
+.bx-low{position:relative;z-index:1}
+#bundles .bx-cards{grid-template-columns:repeat(3,1fr);gap:4px;margin-top:-30px}
+#bundles .bx-card{padding:0;border-radius:0;background:none;box-shadow:none;overflow:visible}
+#bundles .bx-card::before,#bundles .bx-card::after{content:none}
+.bx-pick{position:relative;width:100%;min-height:124px;display:grid;justify-items:center;align-content:start;gap:7px;padding:10px 2px 16px;border:0;border-radius:22px;background:none;color:#fff;font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation;transition:transform .2s var(--e-out)}
+.bx-pick:active{transform:scale(.96)}
+.bx-pick:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.bx-pick .bx-big{font:700 3.1rem/.84 var(--f-display);letter-spacing:-.055em;color:rgba(255,255,255,.5);transition:color .3s,text-shadow .3s}
+.bx-pick .bx-big small{font-size:.9rem;margin-left:.12em;color:inherit}
+.bx-pick .bx-big.bx-word{font-size:1.7rem;line-height:1}
+.bx-pick .bx-price{margin:0;font:700 1.3rem/1 var(--f-display);letter-spacing:-.02em;color:rgba(255,255,255,.62);transition:color .3s}
+.bx-pick .bx-price small{font-size:.64em;vertical-align:.3em;margin-right:.04em;color:inherit}
+.bx-days{font:600 .8rem/1 var(--f-text);color:var(--nx-dim);white-space:nowrap}
+.bx-pick .bx-gauge{gap:3px;margin:2px 0 0;height:7px}
+.bx-pick .bx-gauge i{width:5px;height:5px}
+.bx-pick .bx-gauge i::after{inset:-2px}
+.bx-pick[aria-pressed="true"] .bx-big{color:#fff;text-shadow:0 0 18px rgba(250,141,37,.55),0 0 2px rgba(255,220,170,.7)}
+.bx-pick[aria-pressed="true"] .bx-price{color:#FFD9A0}
+.bx-pick[aria-pressed="true"]::after{content:"";position:absolute;left:28%;right:28%;bottom:4px;height:3px;border-radius:3px;background:var(--lit);box-shadow:0 0 12px rgba(250,141,37,.8)}
+.bx-now{margin:10px 0 12px;text-align:center;font:500 .98rem/1.4 var(--f-text);color:var(--nx-soft)}
+.bx-now b{color:#fff;font-weight:700}
+#bx-dial.bx-dial{min-height:56px;background:var(--lit);box-shadow:var(--lit-glow);color:#fff;text-shadow:var(--lit-ts)}
+#bx-dial.bx-dial small{color:rgba(255,255,255,.9)}
+@media (min-width:860px){
+  .bx-night{height:440px}
+  #bundles .bx-cards{max-width:720px;margin-inline:auto;gap:16px}
+  #bundles .bx-card{padding:0}
+  .bx-pick .bx-big{font-size:4.6rem}
+  .bx-now,#bx-dial.bx-dial{max-width:440px;margin-inline:auto}
+  #bx-dial.bx-dial{flex-wrap:nowrap;padding:0 22px}
+  #bx-dial.bx-dial small{flex-basis:auto}
+}

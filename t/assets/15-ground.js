@@ -8,8 +8,8 @@
    ground (html.gr-lt / html.gr-dk).
    1217h PHONE FIRST (his words 2026-12-17: «on the computer if you swipe you see those transitions smoothly, but on the phone it's fast and you
    don't see them and it backfire ... optimize for the phone first»): the bundles take HIS BROWN #4A2D20 (the ember he caught mid-walk on his
-   iPhone; the intro's foot walks into it through the copper ember, warm all the way); the walk to the 5G is brown -> navy (its own stage) ->
-   black, black when «The Gambia's first 5G.» is at 74% of the screen; the 4 tabs -> white and «Lights out?» -> «Take QCell with you.» walk longer.
+   iPhone; the intro's foot walks into it through the copper ember, warm all the way); the walk to the 5G is brown -> black (1218b: the navy
+   stage gone, his words «remove that navy in between the scroll ... its way cleaner and way mor premeuim»), black when «The Gambia's first 5G.» is at 74% of the screen; the 4 tabs -> white and «Lights out?» -> «Take QCell with you.» walk longer.
    A flick crosses a 400 px walk in ~0.1 s, so on a touch screen the shown ground chases the scroll's colour in TIME: a critically damped ease
    (no overshoot), each walk at its own pace (0.42 s; the navy and the ember walks 0.8 s), never more than one walk behind - a fast flick still
    shows every colour. The desk keeps the direct scroll link. THE WORDS WAIT FOR THEIR GROUND: going down, the incoming section's reveals
@@ -22,9 +22,9 @@
   var main = d.querySelector('main');
   if (!main || !d.body || d.querySelector('.gr')) return;
 
-  var KEYS = ['mist', 'brown', 'night', 'fiveg', 'glacier', 'orange', 'pool', 'foot'];
-  var HEX = { mist: '#E7C8B3', brown: '#4A2D20', night: '#032A47', fiveg: '#010C17', glacier: '#F5F9FD', orange: '#FA8D25', pool: '#041A2E', foot: '#02182A' };
-  var DARK = { brown: 1, night: 1, fiveg: 1, pool: 1, foot: 1 };
+  var KEYS = ['mist', 'brown', 'night', 'fiveg', 'glacier', 'orange', 'pool', 'foot', 'esp'];
+  var HEX = { mist: '#E7C8B3', brown: '#4A2D20', night: '#032A47', fiveg: '#010C17', glacier: '#F5F9FD', orange: '#FA8D25', pool: '#041A2E', foot: '#02182A', esp: '#17100B' };
+  var DARK = { brown: 1, night: 1, fiveg: 1, pool: 1, foot: 1, esp: 1 };
   /* 1216e-B3 the first screen is the Gambia from orbit (20-hero.js, map-v3): its ground = the map's own colour at the hero's foot, measured
      (finish16e.py foot.json: phone / desk) */
   var MIST = { phone: '#E7C8B3', desk: '#D3AA9C' }, HERO_DESK = '(min-width:760px) and (min-aspect-ratio:4/5)';   // the hero's own desk query
@@ -34,11 +34,11 @@
     var phone = W.matchMedia('(max-width:899px)').matches;
     return [['top', 'mist'],
       ['bundles', 'brown', { a: 0.9, b: 0.42, dur: 0.4 }],               // 1217h his brown, reached while «Pick a bundle.» is still low on the screen
-      ['fiveg', 'fiveg', { at: 'fg-h', a: 1.32, b: 0.74, dur: 0.8 }],     // 1217h brown -> navy -> black, black when the 5G title is at 74%
+      ['fiveg', 'fiveg', { at: 'fg-h', a: 1.32, b: 0.74, dur: 0.8 }],     // 1218b his brown -> black, no navy between; black when the 5G title is at 74%
       ['doors', 'fiveg'],
       ['home', 'glacier', { a: 0.9, b: 0.3, dur: 0.5 }],                  // 1217h the 4 tabs -> white: a longer walk, a slower ease
       ['prefix', phone ? 'pool' : 'orange'],     // the 83: the phone's screen is its navy pool, the desk's is the orange with the pool on it
-      ['qmoney', 'glacier'], ['qpower', 'night'],
+      ['qmoney', 'glacier'], ['qpower', 'esp'],                          // 1218b «Lights out?» on ESPRESSO BLACK (his brown taken to night), not navy
       ['devices', 'orange', { a: 1.15, b: 0.28, dur: 0.8 }],             // 1217h «Lights out?» -> «Take QCell with you.»: the long ember walk
       ['tariffs', 'glacier'], ['firsts', 'night'], ['shops', 'orange'], ['footer', 'foot']];
   }
@@ -61,12 +61,13 @@
   function lum(c) { var v = lrgb(c).map(function (x) { return M.max(0, M.min(1, x)); }); return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2]; }
   function mix(a, b, t) { return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t]; }
   var LAB = {}; KEYS.forEach(function (k) { LAB[k] = lab(HEX[k]); });
-  var E1 = lab('#3A2119'), E2 = lab('#93421A'), NAVY = lab('#032A47');   // the deep ember and the ember between night and orange; the navy stage
+  var E1 = lab('#3A2119'), E2 = lab('#93421A'), EB = lab('#26170F');    // the deep ember and the ember between night and orange; 1218b his brown at dusk (the walk into the black)
   function path(from, to) {                              // the stages a walk passes: [where 0..1, colour]
     var p = from + '>' + to, warm = function (k) { return k === 'orange' || k === 'mist'; };
     if (p === 'mist>brown') return [[0.35, E2]];                    // warm all the way: mist -> copper ember -> his brown (dark early: the words wait less)
     if (p === 'brown>mist') return [[0.65, E2]];
-    if (p === 'brown>fiveg' || p === 'fiveg>brown') return [[0.4, NAVY], [0.6, NAVY]];  // the navy is a stage of its own, never a passing tint
+    if (p === 'brown>fiveg') return [[0.55, EB]];                   // 1218b his brown darkens in its own hue, then black - no navy between (his words: «remove that navy in between»)
+    if (p === 'fiveg>brown') return [[0.45, EB]];
     return DARK[from] && warm(to) ? [[1 / 3, E1], [2 / 3, E2]] : warm(from) && DARK[to] ? [[1 / 3, E2], [2 / 3, E1]] : [];
   }
   function walk(a, P, b, u) {                            // the colour from ground a toward ground b through the stages P, u 0..1

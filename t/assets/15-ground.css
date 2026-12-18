@@ -33,6 +33,12 @@ html.gr-on .doors::before{-webkit-mask-image:linear-gradient(180deg,transparent 
 .gr-night{background:var(--grain),url(dl-night.webp) center bottom/max(100%,760px) auto,radial-gradient(760px 560px at 96% -40px,rgba(250,141,37,.2),rgba(250,141,37,0) 64%),
   radial-gradient(820px 760px at -160px 420px,rgba(27,117,187,.36),rgba(27,117,187,0) 66%),linear-gradient(180deg,#021A2D 0%,#032A47 48%,#053961 100%);
   background-repeat:repeat,no-repeat,no-repeat,no-repeat,no-repeat}
+/* 1218b ESPRESSO BLACK (his words 2026-12-18: «switch the color fo navy to black - or somethign darker but premeuim rather than basic balck like we
+   have thatcolor in chapter 1»): «Lights out?» on his chapter-1 brown taken to night - the lamps' field, the orange glow, a cognac glow where the
+   night had its blue one */
+.gr-esp{background:var(--grain),url(dl-night.webp) center bottom/max(100%,760px) auto,radial-gradient(760px 560px at 96% -40px,rgba(250,141,37,.18),rgba(250,141,37,0) 64%),
+  radial-gradient(820px 760px at -160px 420px,rgba(150,92,52,.24),rgba(150,92,52,0) 66%),linear-gradient(180deg,#120C08 0%,#17100B 48%,#21160F 100%);
+  background-repeat:repeat,no-repeat,no-repeat,no-repeat,no-repeat}
 .gr-brown{background:var(--grain),radial-gradient(760px 560px at 96% -40px,rgba(250,141,37,.12),rgba(250,141,37,0) 64%),#4A2D20;background-repeat:repeat,no-repeat}
 /* 1217h HIS BROWN (his iPhone screenshot of «Pick a bundle. Dial it.», 2026-12-17: «it's so beautiful ... This should be the color from it»): the
    median of his frame, #4A2D20, flat as he caught it, the ember's light in the top corner; the bundles' streams canvas draws the dots */

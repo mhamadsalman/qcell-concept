@@ -1,0 +1,357 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#17100B">
+<title>QCell - the premium colours</title>
+<link rel="icon" href="data:,">
+<link rel="preload" href="../assets/fonts/satoshi-700.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:"Satoshi";font-style:normal;font-weight:400;font-display:swap;src:url(../assets/fonts/satoshi-400.woff2) format("woff2")}
+@font-face{font-family:"Satoshi";font-style:normal;font-weight:500;font-display:swap;src:url(../assets/fonts/satoshi-500.woff2) format("woff2")}
+@font-face{font-family:"Satoshi";font-style:normal;font-weight:700;font-display:swap;src:url(../assets/fonts/satoshi-700.woff2) format("woff2")}
+@font-face{font-family:"Satoshi";font-style:normal;font-weight:900;font-display:swap;src:url(../assets/fonts/satoshi-900.woff2) format("woff2")}
+:root{--bg:#17100B;--ink:#FDF8F0;--mute:rgba(253,248,240,.62);--line:rgba(253,248,240,.09);--or:#FA8D25;--pad:20px;
+  --f:Satoshi,system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:var(--bg);-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+body{font:400 15px/1.5 var(--f);color:var(--ink);-webkit-font-smoothing:antialiased;min-height:100vh;
+  background:radial-gradient(820px 560px at 100% -140px,rgba(250,141,37,.15),rgba(250,141,37,0) 64%),
+             radial-gradient(760px 640px at -20% -80px,rgba(74,45,32,.7),rgba(74,45,32,0) 70%),var(--bg);background-repeat:no-repeat}
+a{color:inherit}
+img{display:block;max-width:100%;height:auto}
+code{font:500 13px/1.3 var(--f);font-variant-numeric:tabular-nums;letter-spacing:.03em;color:var(--mute)}
+.wrap{max-width:1160px;margin:0 auto;padding:0 var(--pad) calc(40px + env(safe-area-inset-bottom))}
+.lab{font:700 10.5px/1 var(--f);letter-spacing:.16em;text-transform:uppercase;color:var(--mute);white-space:nowrap}
+.lab.or{color:var(--or)}
+
+/* top */
+.top{padding:26px 0 0}
+h1{font-weight:700;font-size:clamp(31px,8.5vw,64px);line-height:1.02;letter-spacing:-.03em;margin:16px 0 0}
+h1 .nm{display:block;font-weight:900;letter-spacing:-.01em;margin-top:4px}
+h1 .hx{font-weight:500;color:var(--or);font-variant-numeric:tabular-nums;letter-spacing:0}
+.alias{color:var(--mute);font-size:13.5px;margin-top:12px}
+.alias b{color:var(--ink);font-weight:500}
+.hero{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:22px}
+.tile{border-radius:22px;background:#4A2D20;box-shadow:inset 0 0 0 1px rgba(253,248,240,.1),0 24px 50px -24px rgba(0,0,0,.9);
+  display:flex;flex-direction:column;justify-content:flex-end;padding:16px;min-height:100%}
+.tile b{font:900 21px/1 var(--f);letter-spacing:.02em}
+.tile code{color:rgba(253,248,240,.78);margin-top:6px;display:block}
+.tile small{display:block;margin-top:10px;font-size:12.5px;line-height:1.35;color:rgba(253,248,240,.72)}
+
+/* shots */
+.shots{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+.hero .shot,.shots .shot{min-width:0}
+.shot .lab{display:flex;align-items:center;gap:7px;margin:0 0 9px 2px}
+.shot .lab::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.shot .ph{border-radius:18px;overflow:hidden;background:#0E0703;box-shadow:0 0 0 1px rgba(253,248,240,.1),0 22px 44px -22px rgba(0,0,0,.95)}
+
+/* sections */
+section{padding-top:60px}
+h2{font-weight:700;font-size:clamp(25px,6.6vw,42px);line-height:1.04;letter-spacing:-.025em}
+.sub{color:var(--mute);font-size:14px;margin-top:8px}
+.cards{display:grid;gap:14px;margin-top:22px}
+.card{background:rgba(253,248,240,.035);border:1px solid var(--line);border-radius:24px;padding:18px}
+.rh{display:flex;gap:12px;align-items:flex-start}
+.num{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font:700 13px/1 var(--f);
+  background:rgba(253,248,240,.07);color:var(--mute);font-variant-numeric:tabular-nums;margin-top:-3px}
+h3{font-weight:700;font-size:19px;line-height:1.15;letter-spacing:-.015em}
+h3 small{display:block;font-weight:500;font-size:13px;color:var(--mute);letter-spacing:0;margin-top:4px}
+.tag{display:inline-block;vertical-align:2px;margin-left:6px;font:700 9.5px/1 var(--f);letter-spacing:.14em;text-transform:uppercase;
+  color:#190E07;background:var(--or);border-radius:999px;padding:5px 8px}
+
+/* now / instead swatches */
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+.sw i{display:block;height:56px;border-radius:14px;background:var(--c);box-shadow:inset 0 0 0 1px rgba(253,248,240,.14);margin-top:8px}
+.sw i.duo{background:linear-gradient(90deg,var(--c) 0 58%,var(--k) 58% 100%)}
+.sw b{display:block;font-weight:700;font-size:14.5px;line-height:1.2;margin-top:9px}
+.sw code{display:block;margin-top:2px}
+.sw em{display:block;font-style:normal;font-size:12.5px;color:var(--mute);line-height:1.35;margin-top:3px}
+.walk i{display:block;height:44px;border-radius:12px;box-shadow:inset 0 0 0 1px rgba(253,248,240,.14);margin-top:8px}
+.walk p{font-size:13px;color:var(--mute);margin-top:7px}
+.walk p b{color:var(--ink);font-weight:500}
+.walk .lab{margin-top:16px}
+.up{display:inline-flex;align-items:center;min-height:44px;margin-top:6px;font-weight:700;font-size:14px;color:var(--or);text-decoration:none}
+
+/* ink sample */
+.ink{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+.ink div{border-radius:16px;padding:16px 14px;min-height:118px;display:flex;flex-direction:column;justify-content:space-between}
+.ink strong{font-weight:700;font-size:18px;line-height:1.1;letter-spacing:-.015em}
+.ink span{font-size:12.5px;line-height:1.35;opacity:.8;margin-top:10px}
+
+/* palette */
+.pal{display:grid;grid-template-columns:1fr 1fr;gap:18px 12px;margin-top:22px}
+.pt i{display:block;aspect-ratio:4/3;border-radius:18px;background:var(--c);box-shadow:inset 0 0 0 1px rgba(253,248,240,.14)}
+.pt b{display:block;font-weight:700;font-size:15px;margin-top:10px}
+.pt p{font-size:12.5px;line-height:1.4;color:var(--mute);margin-top:4px}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:54px;padding:0 22px;border-radius:999px;
+  background:var(--or);color:#190E07;font:700 clamp(14px,4vw,17px)/1 var(--f);text-decoration:none;white-space:nowrap;
+  box-shadow:0 14px 34px -14px rgba(250,141,37,.75);transition:transform .2s ease}
+.btn:active{transform:scale(.98)}
+.btn.ghost{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1px rgba(253,248,240,.24)}
+.btn.wide{display:flex;width:100%}
+.act{margin-top:18px}
+.end{padding-top:64px;text-align:center}
+.end h2{max-width:14ch;margin:0 auto}
+.end .act{display:grid;gap:12px;margin:26px auto 0;max-width:480px}
+.foot{color:rgba(253,248,240,.42);font-size:12px;text-align:center;margin-top:48px}
+
+@media (min-width:720px){
+  :root{--pad:40px}
+  .pal{grid-template-columns:repeat(3,1fr)}
+  .top{display:grid;grid-template-columns:1.15fr .85fr;gap:48px;align-items:end;padding-top:56px}
+  .hero{margin-top:0}
+  .done .cards{grid-template-columns:1fr 1fr}
+  .act .btn{min-width:320px}
+}
+@media (min-width:960px){
+  .chap .cards{grid-template-columns:1fr 1fr;align-items:start}
+  .chap .card.slim{grid-column:1/-1}
+  .chap .card.slim .pair{max-width:520px}
+}
+@media (min-width:1100px){.pal{grid-template-columns:repeat(6,1fr)}}
+</style>
+</head>
+<body>
+<main class="wrap">
+
+<header class="top">
+  <div>
+    <p class="lab">QCell concept <span aria-hidden="true">&middot;</span> the premium colours</p>
+    <h1>Chapter 1's colour: <span class="nm">ESPRESSO <span class="hx">#4A2D20</span></span></h1>
+    <p class="alias">Nearest standard names: <b>Cafe Noir #4B3621</b> &middot; <b>Pantone 4625 C</b></p>
+  </div>
+  <div class="hero">
+    <div class="tile"><b>Espresso</b><code>#4A2D20</code><small>His colour. Chapter 1, kept.</small></div>
+    <figure class="shot">
+      <figcaption class="lab">Chapter 1</figcaption>
+      <div class="ph"><img src="img/new-bundles.webp" width="780" height="1688" fetchpriority="high" decoding="async" alt="Chapter 1, Pick a bundle, on the Espresso ground"></div>
+    </figure>
+  </div>
+</header>
+
+<section class="done" id="done">
+  <h2>Done on the test site</h2>
+  <p class="sub">Build 1218b &middot; rows 3 and 8</p>
+  <div class="cards">
+    <article class="card">
+      <div class="rh"><span class="num">3</span><h3>Chapter 1 &rarr; 2, the scroll<small>Navy in between: gone. Brown straight to black.</small></h3></div>
+      <div class="walk">
+        <p class="lab">Now</p>
+        <i style="background:linear-gradient(90deg,#4A2D20,#032A47 50%,#010C17)"></i>
+        <p><b>Espresso</b> &rarr; <b>Navy #032A47</b> &rarr; black</p>
+        <p class="lab or">After</p>
+        <i style="background:linear-gradient(90deg,#4A2D20,#26170F 55%,#010C17)"></i>
+        <p><b>Espresso</b> &rarr; black, no navy</p>
+      </div>
+      <div class="shots">
+        <figure class="shot"><figcaption class="lab">Now</figcaption><div class="ph"><img src="img/now-walk-1.webp" width="780" height="1688" loading="lazy" decoding="async" alt="Now: navy in the middle of the scroll"></div></figure>
+        <figure class="shot"><figcaption class="lab or">After</figcaption><div class="ph"><img src="img/new-walk-1.webp" width="780" height="1688" loading="lazy" decoding="async" alt="After: the scroll goes from brown to black"></div></figure>
+      </div>
+    </article>
+    <article class="card">
+      <div class="rh"><span class="num">8</span><h3>Lights out? Not for long.<small>QPower</small></h3></div>
+      <div class="pair">
+        <div class="sw"><p class="lab">Now</p><i style="--c:#032A47"></i><b>Navy</b><code>#032A47</code></div>
+        <div class="sw"><p class="lab or">After</p><i style="--c:#17100B"></i><b>Espresso Black</b><code>#17100B</code></div>
+      </div>
+      <div class="shots">
+        <figure class="shot"><figcaption class="lab">Now</figcaption><div class="ph"><img src="img/now-qpower.webp" width="780" height="1688" loading="lazy" decoding="async" alt="Now: QPower on navy"></div></figure>
+        <figure class="shot"><figcaption class="lab or">After</figcaption><div class="ph"><img src="img/new-qpower.webp" width="780" height="1688" loading="lazy" decoding="async" alt="After: QPower on espresso black"></div></figure>
+      </div>
+    </article>
+  </div>
+  <div class="act"><a class="btn wide" href="../?v=1218b">Open the test site &rarr;</a></div>
+</section>
+
+<section class="palette">
+  <h2>The palette</h2>
+  <p class="sub">His brown, taken to night and to day.</p>
+  <div class="pal">
+    <div class="pt"><i style="--c:#4A2D20"></i><b>Espresso</b><code>#4A2D20</code><p>Chapter 1. His colour, kept.</p></div>
+    <div class="pt"><i style="--c:#17100B"></i><b>Espresso Black</b><code>#17100B</code><p>The night grounds: QPower, 5G, the 83, the footer. This page.</p></div>
+    <div class="pt"><i style="--c:#301E15"></i><b>Cacao</b><code>#301E15</code><p>The raised dark: First in The Gambia.</p></div>
+    <div class="pt"><i style="--c:#FDF8F0"></i><b>Pearl</b><code>#FDF8F0</code><p>The light grounds, instead of glacier white.</p></div>
+    <div class="pt"><i style="--c:#190E07"></i><b>Espresso Ink</b><code>#190E07</code><p>Text and title boxes on the light grounds.</p></div>
+    <div class="pt"><i style="--c:#FA8D25"></i><b>QCell Orange</b><code>#FA8D25</code><p>The one accent. Kept.</p></div>
+  </div>
+</section>
+
+<section class="chap">
+  <h2>Every chapter: now &rarr; instead</h2>
+  <p class="sub">Left the site today, right the premium twin.</p>
+  <div class="cards">
+
+    <article class="card slim">
+      <div class="rh"><span class="num">1</span><h3>Intro<small>The first screen</small></h3></div>
+      <div class="pair">
+        <div class="sw"><p class="lab">Now</p><i style="--c:#C9C5BF"></i><b>Pearl Gray</b><code>#C9C5BF</code></div>
+        <div class="sw"><p class="lab or">Instead</p><i style="--c:#C9C5BF"></i><b>Keep</b><code>#C9C5BF</code></div>
+      </div>
+    </article>
+
+    <article class="card slim">
+      <div class="rh"><span class="num">2</span><h3>Pick a bundle. Dial it.<small>Chapter 1</small></h3></div>
+      <div class="pair">
+        <div class="sw"><p class="lab">Now</p><i style="--c:#4A2D20"></i><b>Espresso</b><code>#4A2D20</code><em>His colour. Nearest names: Cafe Noir #4B3621, Pantone 4625 C</em></div>
+        <div class="sw"><p class="lab or">Instead</p><i style="--c:#4A2D20"></i><b>Keep</b><code>#4A2D20</code></div>
+      </div>
+    </article>
+
+    <article class="card slim">
+      <div class="rh"><span class="num">3</span><h3>Chapter 1 &rarr; 2, the scroll <span class="tag">Applied</span></h3></div>
+      <div class="pair">
+        <div class="sw"><p class="lab">Now</p><i style="--c:#032A47"></i><b>Navy</b><code>#032A47</code><em>Between the brown and the black</em></div>
+        <div class="sw"><p class="lab or">Instead</p><i style="--c:#4A2D20;background:linear-gradient(90deg,#4A2D20,#26170F 55%,#010C17)"></i><b>Gone</b><em>Brown straight to black</em></div>
+      </div>
+      <a class="up" href="#done">Pictures above &uarr;</a>
+    </article>
+
+    <article class="card">
+      <div class="rh"><span class="num">4</span><h3>The Gambia's first 5G.<small>Chapter 2 + the 4 tabs</small></h3></div>
+      <div class="pair">
+        <div class="sw"><p class="lab">Now</p><i style="--c:#010C17"></i><b>Navy Black</b><code>#010C17</code></div>
+        <div class="sw"><p class="lab or">Instead</p><i style="--c:#0E0703"></i><b>Espresso Black</b><code>#0E0703</code></div>
+      </div>
+      <div class="shots">
+        <figure class="shot"><figcaption class="lab">Now</figcaption><div class="ph"><img src="img/now-fiveg.webp" width="780" height="1688" loading="lazy" decoding="async" alt="Now: the 5G chapter on navy black"></div></figure>
+        <figure class="shot"><figcaption class="lab or">Premium</figcaption><div class="ph"><img src="img/prem-fiveg.webp" width="780" height="1688" loading="lazy" decoding="async" alt="Premium: the 5G chapter on espresso black"></div></figure>
+      </div>
+    </article>
+
+    <article class="card">
+      <div class="rh"><span class="num">5</span><h3>Light up the whole house.<small>Home internet</small></h3></div>
+      <div class="pair">
+        <div class="sw"><p class="lab">Now</p><i style="--c:#F5F9FD"></i><b>Glacier White</b><code>#F5F9FD</code><em>+ navy title boxes</em></div>
+        <div class="sw"><p class="lab or">Instead</p><i style="--c:#FDF8F0"></i><b>Pearl</b><code>#FDF8F0</code><em>+ espresso boxes</em></div>
+      </div>
+      <div class="shots">
+        <figure class="shot"><figcaption class="lab">Now</figcaption><div class="ph"><img src="img/now-home.webp" width="780" height="1688" loading="lazy" decoding="async" alt="Now: home internet on glacier white"></div></figure>
+        <figure class="shot"><figcaption class="lab or">Premium</figcaption><div class="ph"><img src="img/prem-home.webp" width="780" height="1688" loading="lazy" decoding="async" alt="Premium: home internet on pearl"></div></figure>
+      </div>
+    </article>
+
+    <article class="card">
+      <div class="rh"><span class="num">6</span><h3>Your number, now with 83.<small>The new prefix</small></h3></div>
+      <div class="pair">
+        <div class="sw"><p class="lab">Now</p><i style="--c:#041A2E"></i><b>Navy Pool</b><code>#041A2E</code></div>
+        <div class="sw"><p class="lab or">Instead</p><i style="--c:#1F110A"></i><b>Espresso Black</b><code>#1F110A</code></div>
+      </div>
+      <div class="shots">
+        <figure class="shot"><figcaption class="lab">Now</figcaption><div class="ph"><img src="img/now-prefix.webp" width="780" height="1688" loading="lazy" decoding="async" alt="Now: the 83 prefix on navy pool"></div></figure>
+        <figure class="shot"><figcaption class="lab or">Premium</figcaption><div class="ph"><img src="img/prem-prefix.webp" width="780" height="1688" loading="lazy" decoding="async" alt="Premium: the 83 prefix on espresso black"></div></figure>
+      </div>
+    </article>
+
+    <article class="card">
+      <div class="rh"><span class="num">7</span><h3>One app. Your wallet inside.<small>QMoney</small></h3></div>
+      <div class="pair">
+        <div class="sw"><p class="lab">Now</p><i style="--c:#F5F9FD"></i><b>Glacier White</b><code>#F5F9FD</code></div>
+        <div class="sw"><p class="lab or">Instead</p><i style="--c:#FDF8F0"></i><b>Pearl</b><code>#FDF8F0</code></div>
+      </div>
+      <div class="shots">
+        <figure class="shot"><figcaption class="lab">Now</figcaption><div class="ph"><img src="img/now-qmoney.webp" width="780" height="1688" loading="lazy" decoding="async" alt="Now: QMoney on glacier white"></div></figure>
+        <figure class="shot"><figcaption class="lab or">Premium</figcaption><div class="ph"><img src="img/prem-qmoney.webp" width="780" height="1688" loading="lazy" decoding="async" alt="Premium: QMoney on pearl"></div></figure>
+      </div>
+    </article>
+
+    <article class="card slim">
+      <div class="rh"><span class="num">8</span><h3>Lights out? Not for long. <span class="tag">Applied</span><small>QPower</small></h3></div>
+      <div class="pair">
+        <div class="sw"><p class="lab">Now</p><i style="--c:#032A47"></i><b>Navy</b><code>#032A47</code></div>
+        <div class="sw"><p class="lab or">Instead</p><i style="--c:#17100B"></i><b>Espresso Black</b><code>#17100B</code></div>
+      </div>
+      <a class="up" href="#done">Pictures above &uarr;</a>
+    </article>
+
+    <article class="card">
+      <div class="rh"><span class="num">9</span><h3>Take QCell with you.<small>Devices &middot; the orange ground, kept</small></h3></div>
+      <div class="pair">
+        <div class="sw"><p class="lab">Now</p><i class="duo" style="--c:#FA8D25;--k:#031624"></i><b>Navy Ink</b><code>#031624</code><em>Its ink and cards, on QCell Orange #FA8D25</em></div>
+        <div class="sw"><p class="lab or">Instead</p><i class="duo" style="--c:#FA8D25;--k:#190E07"></i><b>Espresso Ink</b><code>#190E07</code><em>QCell Orange kept</em></div>
+      </div>
+      <div class="shots">
+        <figure class="shot"><figcaption class="lab">Now</figcaption><div class="ph"><img src="img/now-devices.webp" width="780" height="1688" loading="lazy" decoding="async" alt="Now: devices with navy ink on orange"></div></figure>
+        <figure class="shot"><figcaption class="lab or">Premium</figcaption><div class="ph"><img src="img/prem-devices.webp" width="780" height="1688" loading="lazy" decoding="async" alt="Premium: devices with espresso ink on orange"></div></figure>
+      </div>
+    </article>
+
+    <article class="card">
+      <div class="rh"><span class="num">10</span><h3>The price of a call, in plain sight.<small>Tariffs</small></h3></div>
+      <div class="pair">
+        <div class="sw"><p class="lab">Now</p><i style="--c:#F5F9FD"></i><b>Glacier White</b><code>#F5F9FD</code></div>
+        <div class="sw"><p class="lab or">Instead</p><i style="--c:#FDF8F0"></i><b>Pearl</b><code>#FDF8F0</code></div>
+      </div>
+      <div class="shots">
+        <figure class="shot"><figcaption class="lab">Now</figcaption><div class="ph"><img src="img/now-tariffs.webp" width="780" height="1688" loading="lazy" decoding="async" alt="Now: tariffs on glacier white"></div></figure>
+        <figure class="shot"><figcaption class="lab or">Premium</figcaption><div class="ph"><img src="img/prem-tariffs.webp" width="780" height="1688" loading="lazy" decoding="async" alt="Premium: tariffs on pearl"></div></figure>
+      </div>
+    </article>
+
+    <article class="card">
+      <div class="rh"><span class="num">11</span><h3>First in The Gambia.<small>The firsts</small></h3></div>
+      <div class="pair">
+        <div class="sw"><p class="lab">Now</p><i style="--c:#032A47"></i><b>Navy</b><code>#032A47</code></div>
+        <div class="sw"><p class="lab or">Instead</p><i style="--c:#301E15"></i><b>Cacao</b><code>#301E15</code></div>
+      </div>
+      <div class="shots">
+        <figure class="shot"><figcaption class="lab">Now</figcaption><div class="ph"><img src="img/now-firsts.webp" width="780" height="1688" loading="lazy" decoding="async" alt="Now: the firsts on navy"></div></figure>
+        <figure class="shot"><figcaption class="lab or">Premium</figcaption><div class="ph"><img src="img/prem-firsts.webp" width="780" height="1688" loading="lazy" decoding="async" alt="Premium: the firsts on cacao"></div></figure>
+      </div>
+    </article>
+
+    <article class="card">
+      <div class="rh"><span class="num">12</span><h3>Walk in, or call 111.<small>Shops</small></h3></div>
+      <div class="pair">
+        <div class="sw"><p class="lab">Now</p><i style="--c:#FA8D25"></i><b>QCell Orange</b><code>#FA8D25</code></div>
+        <div class="sw"><p class="lab or">Instead</p><i style="--c:#FA8D25"></i><b>Keep</b><code>#FA8D25</code></div>
+      </div>
+      <div class="shots">
+        <figure class="shot"><figcaption class="lab">Now</figcaption><div class="ph"><img src="img/now-shops.webp" width="780" height="1688" loading="lazy" decoding="async" alt="Now: shops on orange"></div></figure>
+        <figure class="shot"><figcaption class="lab or">Premium</figcaption><div class="ph"><img src="img/prem-shops.webp" width="780" height="1688" loading="lazy" decoding="async" alt="Premium: shops on orange"></div></figure>
+      </div>
+    </article>
+
+    <article class="card">
+      <div class="rh"><span class="num">13</span><h3>We innovate. Others follow.<small>Footer</small></h3></div>
+      <div class="pair">
+        <div class="sw"><p class="lab">Now</p><i style="--c:#02182A"></i><b>Footer Navy</b><code>#02182A</code></div>
+        <div class="sw"><p class="lab or">Instead</p><i style="--c:#1C0F08"></i><b>Espresso Black</b><code>#1C0F08</code></div>
+      </div>
+      <div class="shots">
+        <figure class="shot"><figcaption class="lab">Now</figcaption><div class="ph"><img src="img/now-footer.webp" width="780" height="1688" loading="lazy" decoding="async" alt="Now: the footer on footer navy"></div></figure>
+        <figure class="shot"><figcaption class="lab or">Premium</figcaption><div class="ph"><img src="img/prem-footer.webp" width="780" height="1688" loading="lazy" decoding="async" alt="Premium: the footer on espresso black"></div></figure>
+      </div>
+    </article>
+
+    <article class="card">
+      <div class="rh"><span class="num">Aa</span><h3>Text on light grounds<small>Every chapter on white</small></h3></div>
+      <div class="pair">
+        <div class="sw"><p class="lab">Now</p><i style="--c:#031624"></i><b>Navy Ink</b><code>#031624</code></div>
+        <div class="sw"><p class="lab or">Instead</p><i style="--c:#190E07"></i><b>Espresso Ink</b><code>#190E07</code></div>
+      </div>
+      <div class="ink">
+        <div style="background:#F5F9FD;color:#031624"><strong>The price of a call, in plain sight.</strong><span>Navy Ink on Glacier White</span></div>
+        <div style="background:#FDF8F0;color:#190E07"><strong>The price of a call, in plain sight.</strong><span>Espresso Ink on Pearl</span></div>
+      </div>
+    </article>
+
+  </div>
+</section>
+
+<section class="end">
+  <h2>See it moving</h2>
+  <div class="act">
+    <a class="btn wide" href="../premium.html">Scroll the whole site in these colours &rarr;</a>
+    <a class="btn wide ghost" href="../?v=1218b">The test site, build 1218b</a>
+  </div>
+</section>
+
+<p class="foot">QCell concept &middot; not the official QCell website &middot; 18 Dec 2026</p>
+</main>
+</body>
+</html>
